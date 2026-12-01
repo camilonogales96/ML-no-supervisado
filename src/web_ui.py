@@ -1,0 +1,346 @@
+"""Servidor web ligero en Python puro (sin dependencias externas) para el
+Sistema de Síntesis de Pedidos con Aprendizaje No Supervisado (DBSCAN).
+
+Endpoints:
+- GET  /                  -> Interfaz web (src/ui/index.html)
+- GET  /api/status        -> Estado del modelo DBSCAN, hiperparámetros y métricas
+- GET  /api/train/status  -> Estado en vivo del entrenamiento y logs
+- GET  /api/plots/png     -> Imagen PNG generada por matplotlib (reports/graficas_dbscan.png)
+- POST /api/predict       -> Sintetiza un pedido sobre {"texto": "..."}
+- POST /api/train/start   -> Entrena DBSCAN con nuevos hiperparámetros en segundo plano
+"""
+
+import json
+import os
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Dict, Optional
+
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+from src.dbscan_model import SintetizadorPedidosDBSCAN
+from src.train_dbscan import cargar_textos_sin_etiquetas
+
+UI_HTML_PATH = os.path.join(CURRENT_DIR, "ui", "index.html")
+ONTOLOGY_PATH = os.path.join(PROJECT_ROOT, "data", "menu_ontology.json")
+DATASET_DIR = os.path.join(PROJECT_ROOT, "data", "dataset")
+MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
+MODEL_PATH = os.path.join(MODELS_DIR, "dbscan_modelo.joblib")
+METRICS_PATH = os.path.join(MODELS_DIR, "dbscan_metrics.json")
+PNG_PLOT_PATH = os.path.join(PROJECT_ROOT, "reports", "graficas_dbscan.png")
+
+
+class DBSCANService:
+    """Gestiona el modelo DBSCAN en memoria, inferencia y entrenamiento en vivo."""
+
+    def __init__(self) -> None:
+        self.model: Optional[SintetizadorPedidosDBSCAN] = None
+        self.load_error: Optional[str] = None
+        self._lock = threading.Lock()
+        self._train_state: Dict[str, Any] = self._default_train_state()
+        self._load_or_bootstrap()
+
+    def _default_train_state(self) -> Dict[str, Any]:
+        return {
+            "running": False,
+            "stage": "idle",
+            "stage_label": "Listo para entrenar DBSCAN",
+            "active_node": "idle",
+            "progress_pct": 0.0,
+            "eps_config": 0.42,
+            "min_samples_config": 4,
+            "max_features_config": 800,
+            "ngram_max_config": 2,
+            "sweep_history": [],
+            "logs": [],
+            "error": None,
+            "started_at": None,
+            "finished_at": None,
+        }
+
+    def _log(self, msg: str) -> None:
+        ts = time.strftime("%H:%M:%S")
+        with self._lock:
+            self._train_state["logs"].append(f"[{ts}] {msg}")
+            self._train_state["logs"] = self._train_state["logs"][-80:]
+
+    def _load_or_bootstrap(self) -> None:
+        try:
+            if os.path.exists(MODEL_PATH):
+                self.model = SintetizadorPedidosDBSCAN.cargar(MODEL_PATH)
+                self.load_error = None
+                if not os.path.exists(PNG_PLOT_PATH):
+                    self.model.generar_graficas_png(PNG_PLOT_PATH)
+                self._sync_train_state_from_model()
+            else:
+                self.model = None
+                self.load_error = "Aún no existe models/dbscan_modelo.joblib. Entrena desde la pestaña Entrenamiento o ejecuta python src/train_dbscan.py."
+        except Exception as exc:
+            self.model = None
+            self.load_error = f"{type(exc).__name__}: {exc}"
+
+    def _sync_train_state_from_model(self) -> None:
+        if self.model is None:
+            return
+        m = self.model.metrics
+        hp = m.get("hyperparams", {})
+        with self._lock:
+            self._train_state["eps_config"] = hp.get("eps", 0.42)
+            self._train_state["min_samples_config"] = hp.get("min_samples", 4)
+            self._train_state["max_features_config"] = hp.get("max_features", 800)
+            self._train_state["ngram_max_config"] = hp.get("ngram_max", 2)
+            self._train_state["sweep_history"] = m.get("eps_sweep", [])
+            self._train_state["stage"] = "done"
+            self._train_state["stage_label"] = "Modelo DBSCAN entrenado y cargado"
+            self._train_state["active_node"] = "done"
+            self._train_state["progress_pct"] = 100.0
+            self._train_state["finished_at"] = m.get("trained_at")
+
+    def get_status(self) -> Dict[str, Any]:
+        if self.model is not None:
+            return {
+                "model_loaded": True,
+                "engine": f"DBSCAN (eps={self.model.eps}, min={self.model.min_samples}, cosine)",
+                "load_error": None,
+                "has_png": os.path.exists(PNG_PLOT_PATH),
+                "metrics": self.model.metrics,
+            }
+        return {
+            "model_loaded": False,
+            "engine": "DBSCAN no entrenado",
+            "load_error": self.load_error,
+            "has_png": False,
+            "metrics": None,
+        }
+
+    def get_training_status(self) -> Dict[str, Any]:
+        with self._lock:
+            return dict(self._train_state)
+
+    def predict(self, texto: str) -> Dict[str, Any]:
+        if self.model is None:
+            return {
+                "ok": False,
+                "error": self.load_error or "El modelo DBSCAN no está cargado.",
+            }
+        return self.model.procesar_mensaje(texto)
+
+    def start_training(
+        self,
+        eps: float = 0.42,
+        min_samples: int = 4,
+        max_features: int = 800,
+        ngram_max: int = 2,
+    ) -> Dict[str, Any]:
+        eps = max(0.05, min(0.95, float(eps)))
+        min_samples = max(2, min(30, int(min_samples)))
+        max_features = max(100, min(5000, int(max_features)))
+        ngram_max = 1 if int(ngram_max) <= 1 else 2
+
+        with self._lock:
+            if self._train_state["running"]:
+                return {"ok": False, "error": "Ya hay un entrenamiento de DBSCAN en curso."}
+            self._train_state = self._default_train_state()
+            self._train_state.update(
+                {
+                    "running": True,
+                    "stage": "segmentacion",
+                    "stage_label": "Iniciando pipeline no supervisado DBSCAN...",
+                    "active_node": "corpus",
+                    "eps_config": eps,
+                    "min_samples_config": min_samples,
+                    "max_features_config": max_features,
+                    "ngram_max_config": ngram_max,
+                    "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                }
+            )
+
+        worker = threading.Thread(
+            target=self._run_training_worker,
+            args=(eps, min_samples, max_features, ngram_max),
+            daemon=True,
+        )
+        worker.start()
+        return {"ok": True, "status": self.get_training_status()}
+
+    def _run_training_worker(
+        self,
+        eps: float,
+        min_samples: int,
+        max_features: int,
+        ngram_max: int,
+    ) -> None:
+        try:
+            self._log(
+                f"Iniciando DBSCAN sobre data/dataset/*.json | eps={eps}, min_samples={min_samples}, "
+                f"max_features={max_features}, ngram=(1,{ngram_max}), metric=cosine"
+            )
+            with open(ONTOLOGY_PATH, "r", encoding="utf-8") as f:
+                ontologia = json.load(f)
+            mensajes = cargar_textos_sin_etiquetas(DATASET_DIR)
+
+            modelo = SintetizadorPedidosDBSCAN(
+                ontologia=ontologia,
+                eps=eps,
+                min_samples=min_samples,
+                max_features=max_features,
+                ngram_max=ngram_max,
+            )
+
+            def on_progress(etapa: str, msg: str, pct: float, extra: Optional[Dict[str, Any]] = None):
+                self._log(msg)
+                with self._lock:
+                    self._train_state["stage"] = etapa
+                    self._train_state["stage_label"] = msg
+                    self._train_state["active_node"] = etapa
+                    self._train_state["progress_pct"] = round(pct, 1)
+                    if extra and "sweep_point" in extra:
+                        self._train_state["sweep_history"].append(extra["sweep_point"])
+                # Pequeña pausa visual para observar el flujo de nodos en vivo
+                time.sleep(0.12)
+
+            metricas = modelo.entrenar(mensajes, callback=on_progress)
+            metricas["dataset_source"] = "data/dataset/train.json + val.json (solo texto, sin etiquetas)"
+            modelo.guardar(MODEL_PATH, METRICS_PATH)
+            modelo.generar_graficas_png(PNG_PLOT_PATH)
+
+            self.model = modelo
+            self.load_error = None
+            self._log(
+                f"Modelo guardado en models/dbscan_modelo.joblib | "
+                f"Clústeres={metricas['n_clusters']} | Silhouette={metricas['silhouette_score']} | "
+                f"Ruido={metricas['noise_pct']}%"
+            )
+
+            with self._lock:
+                self._train_state["running"] = False
+                self._train_state["stage"] = "done"
+                self._train_state["stage_label"] = "Entrenamiento DBSCAN completado"
+                self._train_state["active_node"] = "done"
+                self._train_state["progress_pct"] = 100.0
+                self._train_state["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        except Exception as exc:
+            err = f"{type(exc).__name__}: {exc}"
+            self._log(f"ERROR: {err}")
+            with self._lock:
+                self._train_state["running"] = False
+                self._train_state["stage"] = "error"
+                self._train_state["stage_label"] = "Error durante el entrenamiento"
+                self._train_state["active_node"] = "error"
+                self._train_state["error"] = err
+
+
+def create_handler(service: DBSCANService):
+    class DBSCANUIHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            sys.stdout.write(f"[WEB] {self.address_string()} - {format % args}\n")
+
+        def _send_json(self, payload: Dict[str, Any], status: int = 200) -> None:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            path = self.path.split("?")[0]
+            if path in ("/", "/index.html"):
+                if not os.path.exists(UI_HTML_PATH):
+                    self.send_error(404, "No se encontró src/ui/index.html")
+                    return
+                with open(UI_HTML_PATH, "rb") as f:
+                    html = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
+                self.end_headers()
+                self.wfile.write(html)
+                return
+
+            if path == "/api/status":
+                self._send_json(service.get_status())
+                return
+
+            if path == "/api/train/status":
+                self._send_json(service.get_training_status())
+                return
+
+            if path == "/api/plots/png":
+                if not os.path.exists(PNG_PLOT_PATH):
+                    self.send_error(404, "Gráfica PNG no generada aún")
+                    return
+                with open(PNG_PLOT_PATH, "rb") as f:
+                    img = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(img)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(img)
+                return
+
+            self.send_error(404, "Ruta no encontrada")
+
+        def do_POST(self) -> None:
+            path = self.path.split("?")[0]
+            content_len = int(self.headers.get("Content-Length", 0))
+            raw = self.rfile.read(content_len) if content_len > 0 else b"{}"
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except Exception:
+                self._send_json({"ok": False, "error": "JSON inválido"}, status=400)
+                return
+
+            if path == "/api/predict":
+                texto = str(data.get("texto", "")).strip()
+                if not texto:
+                    self._send_json({"ok": False, "error": "Ingresa un mensaje para analizar."}, status=400)
+                    return
+                res = service.predict(texto)
+                self._send_json(res, status=200 if res.get("ok") else 503)
+                return
+
+            if path == "/api/train/start":
+                res = service.start_training(
+                    eps=float(data.get("eps", 0.42)),
+                    min_samples=int(data.get("min_samples", 4)),
+                    max_features=int(data.get("max_features", 800)),
+                    ngram_max=int(data.get("ngram_max", 2)),
+                )
+                self._send_json(res, status=200 if res.get("ok") else 409)
+                return
+
+            self.send_error(404, "Ruta no encontrada")
+
+    return DBSCANUIHandler
+
+
+def launch_web_ui(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    open_browser: bool = True,
+) -> None:
+    service = DBSCANService()
+    server = ThreadingHTTPServer((host, port), create_handler(service))
+    url = f"http://{host}:{port}"
+    print(f"Servidor DBSCAN activo en {url}")
+    print("Presiona Ctrl+C para detener el servidor.")
+    if open_browser:
+        threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nServidor detenido.")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    launch_web_ui()

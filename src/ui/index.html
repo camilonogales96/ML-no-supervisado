@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Pedidos · Aprendizaje No Supervisado DBSCAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f2ea;
+      --bg-subtle: #ede6d8;
+      --paper: #fffdf9;
+      --ink: #1e1a17;
+      --ink-muted: #5d554d;
+      --border: #dfd6c7;
+      --accent: #c84b31;
+      --accent-dark: #a33822;
+      --basil: #2b6b3e;
+      --basil-bg: #e7f3ea;
+      --amber: #9c5d0f;
+      --amber-bg: #fdf1dc;
+      --slate: #264d7a;
+      --slate-bg: #e5eff9;
+      --crimson: #9b2626;
+      --crimson-bg: #fbe8e8;
+      --plum: #6d3b6e;
+      --plum-bg: #f4eaf5;
+      --radius: 14px;
+      --shadow-sm: 0 2px 8px rgba(30, 26, 23, 0.05);
+      --shadow-md: 0 12px 30px rgba(30, 26, 23, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 90% 8%, rgba(200, 75, 49, 0.07), transparent 32%),
+        radial-gradient(circle at 8% 92%, rgba(43, 107, 62, 0.06), transparent 36%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--paper);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .dot.ok { background: var(--basil); box-shadow: 0 0 0 3px rgba(43, 107, 62, 0.18); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 0 3px rgba(156, 93, 15, 0.18); }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .banner {
+      display: none;
+      padding: 13px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      border: 1px solid #e6c78f;
+      background: var(--amber-bg);
+      color: #6b3d06;
+    }
+    .banner.visible { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 126px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fcfaf5;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: vertical;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.14);
+      background: #fff;
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.16s ease;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--ink); }
+
+    .examples-label {
+      margin: 20px 0 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover { border-color: var(--accent); background: #fff; color: var(--accent-dark); }
+
+    /* Ticket */
+    .ticket {
+      background: #fffefb;
+      border: 1.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+    }
+    .ticket-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px dashed var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .ticket-id { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: var(--ink-muted); }
+
+    .intent-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .intent-pedido { background: var(--basil-bg); color: var(--basil); }
+    .intent-cortesia { background: var(--slate-bg); color: var(--slate); }
+    .intent-consulta_o_ruido { background: var(--amber-bg); color: var(--amber); }
+
+    .order-text {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 4px 0 8px;
+      word-break: break-word;
+    }
+    .ticket-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Clauses DBSCAN ribbon */
+    .clause-list { display: flex; flex-direction: column; gap: 8px; }
+    .clause-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fcfaf5;
+      flex-wrap: wrap;
+    }
+    .clause-card.retenido_pedido { background: var(--basil-bg); border-color: #b4d8be; }
+    .clause-card.descartado_cortesia { background: var(--slate-bg); border-color: #b9d2eb; opacity: 0.88; }
+    .clause-card.nota_atipica { background: var(--amber-bg); border-color: #eccd98; }
+    .clause-text { font-weight: 600; font-size: 0.88rem; }
+    .clause-meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+
+    pre.json-box {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #1f1c19;
+      color: #f3ede2;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      max-height: 260px;
+    }
+
+    .queue-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fcfaf5;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .queue-item:hover { border-color: var(--accent); background: #fff; }
+    .queue-item .q-text {
+      font-size: 0.84rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72%;
+    }
+
+    .empty-state { text-align: center; padding: 24px 14px; color: var(--ink-muted); font-size: 0.9rem; }
+
+    /* Views */
+    .telemetry-view, .training-view { display: none; }
+    .telemetry-view.active, .training-view.active { display: block; }
+    .workspace-view.hidden { display: none; }
+
+    /* KPIs & Charts */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-card .label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .kpi-card .value {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 4px 0 2px;
+    }
+    .kpi-card .sub { font-size: 0.76rem; color: var(--ink-muted); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 190px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .metrics-table th, .metrics-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .metrics-table th {
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pill-rol {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill-producto { background: var(--basil-bg); color: var(--basil); }
+    .pill-cortesia { background: var(--slate-bg); color: var(--slate); }
+
+    /* Training Controls */
+    .train-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 860px) {
+      .train-controls { grid-template-columns: 1fr 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+    .field select, .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fcfaf5;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    .field select:focus, .field input:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+    .progress-wrap { margin-top: 16px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .progress-track {
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--basil));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .graph-stage {
+      background: #fcfaf5;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .graph-node rect { transition: all 0.25s ease; }
+    .graph-node.active rect {
+      stroke: var(--accent) !important;
+      stroke-width: 2.8px !important;
+      filter: drop-shadow(0 0 8px rgba(200, 75, 49, 0.4));
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    .edge-animated { stroke-dasharray: 6 6; animation: dashFlow 0.9s linear infinite; }
+
+    .log-box {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #1f1c19;
+      color: #e8e0d2;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .png-preview {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <h1>Gestor de Pedidos · DBSCAN</h1>
+        <p>Síntesis no supervisada de pedidos en lenguaje natural · TF-IDF + Distancia Coseno + Levenshtein</p>
+      </div>
+      <div class="header-meta">
+        <div class="status-pill" id="engineStatus">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Verificando motor...</span>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="workspace" type="button">Analizador</button>
+          <button class="tab-btn" data-tab="telemetry" type="button">Métricas y Gráficas</button>
+          <button class="tab-btn" data-tab="training" type="button">Entrenamiento</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="banner" id="warningBanner">
+      <span id="warningText"></span>
+    </div>
+
+    <!-- TAB 1: ANALIZADOR -->
+    <main class="workspace-view" id="workspaceView">
+      <div class="workspace">
+        <section>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Mensaje del Cliente</span>
+              <span style="font-weight:500;text-transform:none;letter-spacing:0;">Ctrl + Enter para enviar</span>
+            </div>
+            <textarea id="msgInput" placeholder="Ej.: Hola buenas tardes, disculpe la molestia, me gustaría pedir 2 hamburguesas dobles sin cebolla y una porción de papitas, muchas gracias..."></textarea>
+
+            <div class="composer-actions">
+              <button class="btn-ghost" id="clearBtn" type="button">Limpiar</button>
+              <button class="btn-primary" id="analyzeBtn" type="button">Sintetizar Pedido</button>
+            </div>
+
+            <div class="examples-label">Escenarios de prueba rápida</div>
+            <div class="chips">
+              <button class="chip" type="button" data-sample="Hola buenas tardes, disculpe la molestia, me gustaría pedir 2 hamburguesas dobles sin cebolla y una porción de papitas, muchas gracias por su atención">Pedido largo amable</button>
+              <button class="chip" type="button" data-sample="Buenas noches, quisiera ordenar 1 hamburgesa especial sin sebolla y 2 cervesas, por favor gracias">Errores de tipeo (Levenshtein)</button>
+              <button class="chip" type="button" data-sample="Hola, quiero pedir 1 cheeseburger con extra queso, 1 aros de cebolla y 2 cocas sin hielo, hoy es el cumpleaños de mi mamá si pueden pongan una velita">Pedido + Nota Ruido (-1)</button>
+              <button class="chip" type="button" data-sample="Hola buenas tardes, muchas gracias por su atención, que tengan un lindo día">Solo cortesía (Filtrado)</button>
+              <button class="chip" type="button" data-sample="Hola, ¿aceptan pagos con tarjeta o QR al entregar?">Consulta (Ruido)</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top: 20px;">
+            <div class="panel-title">
+              <span>Historial de Mensajes</span>
+              <button class="btn-ghost" id="clearQueueBtn" type="button" style="padding:4px 10px;">Vaciar</button>
+            </div>
+            <div id="queueList" class="queue-list">
+              <div class="empty-state" style="padding:18px 8px;">Aún no hay mensajes analizados en esta sesión.</div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="ticket" id="ticketCard">
+            <div class="ticket-head">
+              <span class="ticket-id" id="ticketMeta">COMANDA #000</span>
+              <span class="intent-badge intent-cortesia" id="intentBadge">EN ESPERA</span>
+            </div>
+            <div class="order-text" id="orderOutput">Escribe un mensaje para sintetizar el pedido con DBSCAN...</div>
+            <div class="ticket-foot">
+              <span id="reductionInfo">Reducción de lectura: —</span>
+              <span id="latencyInfo">Latencia: —</span>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom: 18px;">
+            <div class="panel-title">
+              <span>Cláusulas Asignadas por DBSCAN (Densidad + Coseno)</span>
+              <span style="font-weight:500;text-transform:none;letter-spacing:0;">Verde=Pedido · Azul=Cortesía · Ámbar=Ruido (-1)</span>
+            </div>
+            <div id="clauseList" class="clause-list">
+              <div class="empty-state" style="padding:12px;">El desglose por cláusula y clúster DBSCAN aparecerá aquí.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>Contrato JSON del Pedido</span>
+              <button class="btn-ghost" id="copyJsonBtn" type="button" style="padding:4px 10px;">Copiar JSON</button>
+            </div>
+            <pre class="json-box" id="jsonOutput">{}</pre>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: MÉTRICAS Y GRÁFICAS -->
+    <section class="telemetry-view" id="telemetryView">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Proyección 2D de Clústeres DBSCAN (TruncatedSVD)</span>
+            <span id="svdVarLabel" style="font-weight:500;text-transform:none;letter-spacing:0;"></span>
+          </div>
+          <div id="scatterChart"></div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#2b6b3e;"></span>Clúster Producto</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#264d7a;"></span>Clúster Cortesía/Relleno</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#9b2626;"></span>Ruido / Outliers (-1)</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Composición de Puntos DBSCAN (Core / Borde / Ruido)</span>
+          </div>
+          <div id="donutChart" class="donut-wrap"></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Curva k-Distance (Selección del radio eps)</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0;">Línea verde = eps actual</span>
+          </div>
+          <div id="kDistChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Sensibilidad a eps (Silhouette Score vs. % Ruido)</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0;">Métrica coseno</span>
+          </div>
+          <div id="sweepMetricsChart"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 22px;">
+        <div class="panel-title">
+          <span>Top Clústeres Descubiertos sin Etiquetas</span>
+          <span style="font-weight:500;text-transform:none;letter-spacing:0;">Perfilado automático contra el menú</span>
+        </div>
+        <div id="clusterBarChart" style="margin-bottom: 18px;"></div>
+        <div style="overflow-x:auto;">
+          <table class="metrics-table" id="clustersTable"></table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Gráficas Generadas con Matplotlib (reports/graficas_dbscan.png)</span>
+          <a class="btn-ghost" href="/api/plots/png" download="graficas_dbscan.png">Descargar PNG</a>
+        </div>
+        <img id="matplotlibPng" class="png-preview" src="/api/plots/png" alt="Gráficas DBSCAN generadas con Matplotlib" />
+      </div>
+    </section>
+
+    <!-- TAB 3: ENTRENAMIENTO -->
+    <section class="training-view" id="trainingView">
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-title">
+          <span>Control de Entrenamiento No Supervisado (DBSCAN · scikit-learn)</span>
+          <span id="trainTimeInfo" style="font-weight:500;text-transform:none;letter-spacing:0;">Estado: en espera</span>
+        </div>
+
+        <div class="train-controls">
+          <div class="field">
+            <label for="inputEps">Radio eps (coseno)</label>
+            <input id="inputEps" type="number" min="0.10" max="0.90" step="0.02" value="0.42" />
+          </div>
+          <div class="field">
+            <label for="inputMinSamples">min_samples</label>
+            <input id="inputMinSamples" type="number" min="2" max="25" step="1" value="6" />
+          </div>
+          <div class="field">
+            <label for="inputMaxFeatures">Vocabulario TF-IDF</label>
+            <input id="inputMaxFeatures" type="number" min="200" max="3000" step="100" value="1000" />
+          </div>
+          <div class="field">
+            <label for="inputNgram">N-gramas</label>
+            <select id="inputNgram">
+              <option value="2" selected>Unigramas + Bigramas (1, 2)</option>
+              <option value="1">Solo Unigramas (1, 1)</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="trainBtn" type="button" style="height:42px;padding:0 24px;">Entrenar DBSCAN</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <strong id="trainStageLabel">Listo para entrenar DBSCAN</strong>
+            <span id="trainProgressText" style="font-family:'JetBrains Mono',monospace;">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="trainProgressBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-title">
+          <span>Flujo del Pipeline No Supervisado DBSCAN</span>
+          <span style="font-weight:500;text-transform:none;letter-spacing:0;">Etapas iluminadas en tiempo real durante el ajuste</span>
+        </div>
+        <div class="graph-stage" id="trainingGraph"></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span>Barrido en Vivo: Silhouette Score vs. eps</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0;">Mayor es mejor (máx 1.0)</span>
+          </div>
+          <div id="liveSilhouetteChart">
+            <div class="empty-state">Presiona <strong>Entrenar DBSCAN</strong> para visualizar la curva de Silhouette.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Barrido en Vivo: Clústeres Descubiertos y % Ruido</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0;">Sensibilidad al radio eps</span>
+          </div>
+          <div id="liveClustersChart">
+            <div class="empty-state">Las curvas de clústeres y ruido aparecerán durante el barrido de eps.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Registro de Entrenamiento en Vivo</span>
+        </div>
+        <pre class="log-box" id="trainLogBox">Esperando ejecución... Haz clic en "Entrenar DBSCAN" para ajustar el modelo.</pre>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const msgInput = document.getElementById("msgInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyJsonBtn = document.getElementById("copyJsonBtn");
+    const clearQueueBtn = document.getElementById("clearQueueBtn");
+    const trainBtn = document.getElementById("trainBtn");
+    const queueList = document.getElementById("queueList");
+    const orderOutput = document.getElementById("orderOutput");
+    const intentBadge = document.getElementById("intentBadge");
+    const ticketMeta = document.getElementById("ticketMeta");
+    const reductionInfo = document.getElementById("reductionInfo");
+    const latencyInfo = document.getElementById("latencyInfo");
+    const clauseList = document.getElementById("clauseList");
+    const jsonOutput = document.getElementById("jsonOutput");
+    const warningBanner = document.getElementById("warningBanner");
+    const warningText = document.getElementById("warningText");
+
+    let orderCounter = 0;
+    let historyItems = [];
+    let lastJsonString = "{}";
+    let trainPollTimer = null;
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("workspaceView").classList.toggle("hidden", target !== "workspace");
+        document.getElementById("telemetryView").classList.toggle("active", target === "telemetry");
+        document.getElementById("trainingView").classList.toggle("active", target === "training");
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        msgInput.value = chip.dataset.sample;
+        msgInput.focus();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => { msgInput.value = ""; msgInput.focus(); });
+    clearQueueBtn.addEventListener("click", () => { historyItems = []; renderQueue(); });
+
+    copyJsonBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastJsonString);
+        copyJsonBtn.textContent = "Copiado";
+        setTimeout(() => (copyJsonBtn.textContent = "Copiar JSON"), 1400);
+      } catch {
+        copyJsonBtn.textContent = "Error al copiar";
+      }
+    });
+
+    msgInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") analyzeMessage();
+    });
+
+    analyzeBtn.addEventListener("click", analyzeMessage);
+    trainBtn.addEventListener("click", startTraining);
+
+    async function loadStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const dot = document.getElementById("statusDot");
+        const statusText = document.getElementById("statusText");
+
+        if (data.model_loaded && data.metrics) {
+          dot.className = "dot ok";
+          statusText.textContent = data.engine;
+          warningBanner.classList.remove("visible");
+          renderMetricsDashboard(data.metrics);
+          const png = document.getElementById("matplotlibPng");
+          png.src = `/api/plots/png?t=${Date.now()}`;
+        } else {
+          dot.className = "dot warn";
+          statusText.textContent = "Modelo DBSCAN no entrenado";
+          warningText.textContent = data.load_error || "Entrena el modelo desde la pestaña Entrenamiento.";
+          warningBanner.classList.add("visible");
+        }
+      } catch {
+        document.getElementById("statusText").textContent = "Error de conexión";
+      }
+    }
+
+    async function analyzeMessage() {
+      const texto = msgInput.value.trim();
+      if (!texto) return;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analizando...";
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          orderOutput.textContent = data.error || "Error al procesar el mensaje.";
+          return;
+        }
+        orderCounter += 1;
+        renderPrediction(data, orderCounter);
+        historyItems.unshift({ id: orderCounter, texto, data });
+        historyItems = historyItems.slice(0, 15);
+        renderQueue();
+      } catch (err) {
+        orderOutput.textContent = "No se pudo conectar con el servidor Python.";
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Sintetizar Pedido";
+      }
+    }
+
+    function renderPrediction(data, num) {
+      ticketMeta.textContent = `COMANDA #${String(num).padStart(3, "0")}`;
+      orderOutput.textContent = data.comanda_cocina;
+
+      const tipo = data.tipo_detectado || "cortesia";
+      intentBadge.className = `intent-badge intent-${tipo}`;
+      intentBadge.textContent = tipo === "pedido" ? "PEDIDO SINTETIZADO" : (tipo === "consulta_o_ruido" ? "RUIDO / CONSULTA" : "CORTESÍA FILTRADA");
+
+      reductionInfo.textContent = `Reducción de lectura: ${data.reduccion_lectura_pct}%`;
+      latencyInfo.textContent = `Latencia: ${data.latency_ms} ms`;
+
+      if (data.clausulas && data.clausulas.length) {
+        clauseList.innerHTML = data.clausulas.map((c) => {
+          const cidTxt = c.cluster_id === -1 ? "Ruido (-1)" : `Clúster #${c.cluster_id}`;
+          const accTxt = c.accion === "retenido_pedido" ? "RETENIDO (Ítem)" : (c.accion === "nota_atipica" ? "NOTA ATÍPICA" : "DESCARTADO");
+          const matchTxt = c.producto_detectado ? ` · ${c.producto_detectado} [${c.metodo_match}]` : "";
+          return `
+            <div class="clause-card ${c.accion}">
+              <div>
+                <div class="clause-text">"${escapeHtml(c.clausula)}"</div>
+                <div class="clause-meta">${cidTxt} · ${escapeHtml(c.etiqueta_cluster)}${escapeHtml(matchTxt)}</div>
+              </div>
+              <div class="clause-meta" style="text-align:right;">
+                <strong>${accTxt}</strong><br />
+                tipo=${c.tipo_punto} · d_cos=${c.distancia_coseno}
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        clauseList.innerHTML = `<div class="empty-state">No se detectaron cláusulas.</div>`;
+      }
+
+      lastJsonString = JSON.stringify(data.contrato_json, null, 2);
+      jsonOutput.textContent = lastJsonString;
+    }
+
+    function renderQueue() {
+      if (!historyItems.length) {
+        queueList.innerHTML = `<div class="empty-state" style="padding:18px 8px;">Aún no hay mensajes analizados en esta sesión.</div>`;
+        return;
+      }
+      queueList.innerHTML = historyItems.map((it, idx) => `
+        <button class="queue-item" type="button" data-idx="${idx}">
+          <span class="q-text">#${String(it.id).padStart(3, "0")} · ${escapeHtml(it.texto)}</span>
+          <span class="intent-badge intent-${it.data.tipo_detectado}" style="font-size:0.68rem;padding:3px 8px;">${it.data.tipo_detectado}</span>
+        </button>
+      `).join("");
+      queueList.querySelectorAll(".queue-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const item = historyItems[Number(el.dataset.idx)];
+          msgInput.value = item.texto;
+          renderPrediction(item.data, item.id);
+        });
+      });
+    }
+
+    // ---------- METRICS DASHBOARD ----------
+    function renderMetricsDashboard(m) {
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="label">Corpus Sin Etiquetas</div>
+          <div class="value">${m.total_clauses.toLocaleString("es")}</div>
+          <div class="sub">${m.corpus_messages} mensajes · Vocab ${m.vocab_size}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Clústeres DBSCAN</div>
+          <div class="value">${m.n_clusters}</div>
+          <div class="sub">${m.n_product_clusters} producto · ${m.n_courtesy_clusters} cortesía</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Silhouette Score</div>
+          <div class="value">${m.silhouette_score !== null ? m.silhouette_score : "N/A"}</div>
+          <div class="sub">Distancia coseno (sin ruido)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Davies-Bouldin</div>
+          <div class="value">${m.davies_bouldin_index !== null ? m.davies_bouldin_index : "N/A"}</div>
+          <div class="sub">Menor es mejor separación</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Ruido / Outliers (-1)</div>
+          <div class="value">${m.noise_pct}%</div>
+          <div class="sub">${m.noise_points} cláusulas atípicas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Reducción Lectura</div>
+          <div class="value">${m.avg_text_reduction_pct}%</div>
+          <div class="sub">Ahorro promedio en comanda</div>
+        </div>
+      `;
+
+      document.getElementById("svdVarLabel").textContent = `Varianza 2D: ${m.svd_explained_variance}%`;
+      renderScatter2D(m.scatter_points || []);
+      renderPointsDonut(m.core_points, m.border_points, m.noise_points);
+      renderKDistChart(m.k_distance_curve || [], m.hyperparams.eps);
+      renderSweepChart("sweepMetricsChart", m.eps_sweep || [], m.hyperparams.eps);
+      renderClustersSummary(m.clusters || []);
+    }
+
+    function renderScatter2D(points) {
+      if (!points.length) {
+        document.getElementById("scatterChart").innerHTML = `<div class="empty-state">Sin puntos para graficar.</div>`;
+        return;
+      }
+      const W = 520, H = 290, pad = 34;
+      const xs = points.map(p => p.x), ys = points.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs) || 1;
+      const minY = Math.min(...ys), maxY = Math.max(...ys) || 1;
+      const sx = (v) => pad + ((v - minX) / Math.max(1e-6, maxX - minX)) * (W - 2 * pad);
+      const sy = (v) => H - pad - ((v - minY) / Math.max(1e-6, maxY - minY)) * (H - 2 * pad);
+
+      const dots = points.map((p) => {
+        const cx = sx(p.x).toFixed(1), cy = sy(p.y).toFixed(1);
+        const col = p.cluster === -1 ? "#9b2626" : (p.rol === "producto" ? "#2b6b3e" : "#264d7a");
+        const r = p.cluster === -1 ? 3.2 : (p.tipo === "core" ? 4.2 : 3.4);
+        const op = p.cluster === -1 ? 0.65 : 0.82;
+        const tip = `${p.cluster === -1 ? "Ruido (-1)" : "C" + p.cluster} [${p.tipo}]: ${escapeHtml(p.texto)}`;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="${op}"><title>${tip}</title></circle>`;
+      }).join("");
+
+      document.getElementById("scatterChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
+          <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          ${dots}
+          <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d554d">Componente SVD 1</text>
+          <text x="12" y="${H/2}" text-anchor="middle" font-size="11" fill="#5d554d" transform="rotate(-90 12 ${H/2})">Componente SVD 2</text>
+        </svg>
+      `;
+    }
+
+    function renderPointsDonut(core, border, noise) {
+      const total = Math.max(1, core + border + noise);
+      const r = 58, circ = 2 * Math.PI * r;
+      const lCore = (core / total) * circ;
+      const lBorder = (border / total) * circ;
+      const lNoise = (noise / total) * circ;
+
+      document.getElementById("donutChart").innerHTML = `
+        <svg width="164" height="164" viewBox="0 0 164 164">
+          <circle cx="82" cy="82" r="${r}" fill="none" stroke="#ede6d8" stroke-width="22"></circle>
+          <circle cx="82" cy="82" r="${r}" fill="none" stroke="#2b6b3e" stroke-width="22"
+            stroke-dasharray="${lCore} ${circ}" stroke-dashoffset="0" transform="rotate(-90 82 82)"></circle>
+          <circle cx="82" cy="82" r="${r}" fill="none" stroke="#264d7a" stroke-width="22"
+            stroke-dasharray="${lBorder} ${circ}" stroke-dashoffset="${-lCore}" transform="rotate(-90 82 82)"></circle>
+          <circle cx="82" cy="82" r="${r}" fill="none" stroke="#9b2626" stroke-width="22"
+            stroke-dasharray="${lNoise} ${circ}" stroke-dashoffset="${-(lCore + lBorder)}" transform="rotate(-90 82 82)"></circle>
+          <text x="82" y="78" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="19" font-weight="700" fill="#1e1a17">${((core/total)*100).toFixed(1)}%</text>
+          <text x="82" y="96" text-anchor="middle" font-size="11" fill="#5d554d">Core Points</text>
+        </svg>
+        <div style="font-size:0.86rem;display:flex;flex-direction:column;gap:8px;">
+          <div><span class="legend-swatch" style="background:#2b6b3e;margin-right:8px;"></span><strong>Core (Núcleo):</strong> ${core} (${((core/total)*100).toFixed(1)}%)</div>
+          <div><span class="legend-swatch" style="background:#264d7a;margin-right:8px;"></span><strong>Borde:</strong> ${border} (${((border/total)*100).toFixed(1)}%)</div>
+          <div><span class="legend-swatch" style="background:#9b2626;margin-right:8px;"></span><strong>Ruido (-1):</strong> ${noise} (${((noise/total)*100).toFixed(1)}%)</div>
+        </div>
+      `;
+    }
+
+    function renderKDistChart(curve, eps) {
+      if (!curve.length) return;
+      const W = 500, H = 220, pad = 38;
+      const maxIdx = Math.max(1, curve[curve.length - 1].idx);
+      const maxD = Math.max(1.0, ...curve.map(p => p.dist));
+      const sx = (i) => pad + (i / maxIdx) * (W - 2 * pad);
+      const sy = (d) => H - pad - (d / maxD) * (H - 2 * pad);
+      const pathD = curve.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.idx).toFixed(1)},${sy(p.dist).toFixed(1)}`).join(" ");
+      const yEps = sy(eps).toFixed(1);
+
+      document.getElementById("kDistChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
+          <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <line x1="${pad}" y1="${yEps}" x2="${W-pad}" y2="${yEps}" stroke="#2b6b3e" stroke-width="1.6" stroke-dasharray="5 5" />
+          <text x="${W-pad-4}" y="${Number(yEps)-5}" text-anchor="end" font-size="10.5" fill="#2b6b3e" font-weight="600">eps = ${eps}</text>
+          <path d="${pathD}" fill="none" stroke="#c84b31" stroke-width="2.4" />
+          <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d554d">Cláusulas ordenadas</text>
+          <text x="12" y="${H/2}" text-anchor="middle" font-size="11" fill="#5d554d" transform="rotate(-90 12 ${H/2})">Distancia coseno</text>
+        </svg>
+      `;
+    }
+
+    function renderSweepChart(containerId, sweep, currentEps) {
+      if (!sweep.length) return;
+      const W = 500, H = 220, pad = 38;
+      const epsVals = sweep.map(p => p.eps);
+      const minE = Math.min(...epsVals), maxE = Math.max(...epsVals) || 1;
+      const sx = (e) => pad + ((e - minE) / Math.max(1e-6, maxE - minE)) * (W - 2 * pad);
+      const sy = (v) => H - pad - Math.max(0, Math.min(1, v)) * (H - 2 * pad);
+
+      const silPath = sweep.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.eps).toFixed(1)},${sy(p.silhouette ?? 0).toFixed(1)}`).join(" ");
+      const noisePath = sweep.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.eps).toFixed(1)},${sy((p.noise_pct || 0) / 100).toFixed(1)}`).join(" ");
+      const silDots = sweep.map((p) => `<circle cx="${sx(p.eps).toFixed(1)}" cy="${sy(p.silhouette ?? 0).toFixed(1)}" r="${p.selected ? 5.5 : 3.5}" fill="#2b6b3e"><title>eps=${p.eps} | Silhouette=${p.silhouette}</title></circle>`).join("");
+      const noiseDots = sweep.map((p) => `<circle cx="${sx(p.eps).toFixed(1)}" cy="${sy((p.noise_pct || 0)/100).toFixed(1)}" r="3.2" fill="#9b2626"><title>eps=${p.eps} | Ruido=${p.noise_pct}%</title></circle>`).join("");
+      const xCurr = sx(currentEps).toFixed(1);
+
+      document.getElementById(containerId).innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
+          <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <line x1="${xCurr}" y1="${pad}" x2="${xCurr}" y2="${H-pad}" stroke="#c84b31" stroke-dasharray="4 4" />
+          <path d="${silPath}" fill="none" stroke="#2b6b3e" stroke-width="2.3" />
+          <path d="${noisePath}" fill="none" stroke="#9b2626" stroke-width="1.8" stroke-dasharray="5 4" />
+          ${silDots}${noiseDots}
+          <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d554d">Radio eps (verde=Silhouette, rojo=Ruido)</text>
+        </svg>
+      `;
+    }
+
+    function renderClustersSummary(clusters) {
+      const top = clusters.slice(0, 10);
+      const maxSz = Math.max(1, ...top.map(c => c.size));
+      document.getElementById("clusterBarChart").innerHTML = top.map((c) => {
+        const w = ((c.size / maxSz) * 100).toFixed(1);
+        const col = c.rol === "producto" ? "#2b6b3e" : "#264d7a";
+        return `
+          <div class="bar-row">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(c.etiqueta)}"><strong>C${c.cluster_id}</strong> · ${escapeHtml(c.etiqueta)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${col};"></div></div>
+            <span style="font-family:'JetBrains Mono',monospace;text-align:right;">${c.size}</span>
+          </div>
+        `;
+      }).join("");
+
+      const rows = clusters.slice(0, 18).map((c) => `
+        <tr>
+          <td style="font-family:'JetBrains Mono',monospace;">#${c.cluster_id}</td>
+          <td><span class="pill-rol ${c.rol === "producto" ? "pill-producto" : "pill-cortesia"}">${c.rol === "producto" ? "Producto" : "Cortesía"}</span></td>
+          <td><strong>${escapeHtml(c.etiqueta)}</strong></td>
+          <td style="font-family:'JetBrains Mono',monospace;">${c.size}</td>
+          <td style="font-family:'JetBrains Mono',monospace;font-size:0.76rem;">${escapeHtml((c.top_terms || []).join(", "))}</td>
+          <td style="font-size:0.78rem;color:var(--ink-muted);">${escapeHtml((c.ejemplos || []).slice(0, 2).join(" | "))}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("clustersTable").innerHTML = `
+        <thead>
+          <tr><th>ID</th><th>Rol</th><th>Perfil Automático</th><th>Cláusulas</th><th>Top Términos TF-IDF</th><th>Ejemplos</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      `;
+    }
+
+    // ---------- TRAINING TAB ----------
+    function renderPipelineGraph(activeNode, running) {
+      const nodes = [
+        { id: "segmentacion", label: "1. Segmentar", sub: "Cláusulas", x: 18 },
+        { id: "tfidf", label: "2. TF-IDF", sub: "Vectores", x: 158 },
+        { id: "kdist", label: "3. Coseno", sub: "k-Distance", x: 298 },
+        { id: "sweep", label: "4. Barrido eps", sub: "Sensibilidad", x: 438 },
+        { id: "dbscan", label: "5. DBSCAN", sub: "Densidad", x: 578 },
+        { id: "svd", label: "6. SVD + Perfil", sub: "Menú/Ruido", x: 718 },
+      ];
+      const edges = nodes.slice(0, -1).map((n, i) => {
+        const x1 = n.x + 118, x2 = nodes[i + 1].x;
+        const cls = running ? "edge-animated" : "";
+        return `<line x1="${x1}" y1="48" x2="${x2}" y2="48" stroke="#c84b31" stroke-width="2" class="${cls}" />`;
+      }).join("");
+
+      const boxes = nodes.map((n) => {
+        const isActive = activeNode === n.id;
+        return `
+          <g class="graph-node ${isActive ? "active" : ""}">
+            <rect x="${n.x}" y="18" width="118" height="60" rx="10" fill="#fffdf9" stroke="${isActive ? "#c84b31" : "#dfd6c7"}" stroke-width="1.6" />
+            <text x="${n.x + 59}" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e1a17">${n.label}</text>
+            <text x="${n.x + 59}" y="62" text-anchor="middle" font-size="10" fill="#5d554d">${n.sub}</text>
+          </g>
+        `;
+      }).join("");
+
+      document.getElementById("trainingGraph").innerHTML = `
+        <svg viewBox="0 0 855 96" width="100%" style="min-width:680px;">${edges}${boxes}</svg>
+      `;
+    }
+
+    function renderLiveClustersChart(sweep) {
+      if (!sweep.length) return;
+      const W = 500, H = 220, pad = 38;
+      const epsVals = sweep.map(p => p.eps);
+      const minE = Math.min(...epsVals), maxE = Math.max(...epsVals) || 1;
+      const maxCl = Math.max(5, ...sweep.map(p => p.n_clusters));
+      const sx = (e) => pad + ((e - minE) / Math.max(1e-6, maxE - minE)) * (W - 2 * pad);
+      const sy = (c) => H - pad - (c / maxCl) * (H - 2 * pad);
+      const clPath = sweep.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.eps).toFixed(1)},${sy(p.n_clusters).toFixed(1)}`).join(" ");
+      const dots = sweep.map((p) => `<circle cx="${sx(p.eps).toFixed(1)}" cy="${sy(p.n_clusters).toFixed(1)}" r="4" fill="#264d7a"><title>eps=${p.eps} | Clústeres=${p.n_clusters}</title></circle>`).join("");
+
+      document.getElementById("liveClustersChart").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
+          <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#dfd6c7" />
+          <path d="${clPath}" fill="none" stroke="#264d7a" stroke-width="2.4" />
+          ${dots}
+          <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d554d">Cantidad de clústeres descubiertos según eps</text>
+        </svg>
+      `;
+    }
+
+    async function startTraining() {
+      const payload = {
+        eps: parseFloat(document.getElementById("inputEps").value || "0.42"),
+        min_samples: parseInt(document.getElementById("inputMinSamples").value || "4", 10),
+        max_features: parseInt(document.getElementById("inputMaxFeatures").value || "800", 10),
+        ngram_max: parseInt(document.getElementById("inputNgram").value || "2", 10),
+      };
+      trainBtn.disabled = true;
+      const res = await fetch("/api/train/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert(data.error || "No se pudo iniciar el entrenamiento.");
+        trainBtn.disabled = false;
+        return;
+      }
+      pollTraining();
+    }
+
+    async function pollTraining() {
+      if (trainPollTimer) clearTimeout(trainPollTimer);
+      try {
+        const res = await fetch("/api/train/status");
+        const st = await res.json();
+        document.getElementById("trainStageLabel").textContent = st.stage_label || "";
+        document.getElementById("trainProgressText").textContent = `${st.progress_pct || 0}%`;
+        document.getElementById("trainProgressBar").style.width = `${st.progress_pct || 0}%`;
+        document.getElementById("trainTimeInfo").textContent = st.running ? "Entrenando..." : (st.finished_at ? `Último ajuste: ${st.finished_at}` : "Estado: en espera");
+
+        renderPipelineGraph(st.active_node, st.running);
+        if (st.sweep_history && st.sweep_history.length) {
+          renderSweepChart("liveSilhouetteChart", st.sweep_history, st.eps_config);
+          renderLiveClustersChart(st.sweep_history);
+        }
+        if (st.logs && st.logs.length) {
+          const box = document.getElementById("trainLogBox");
+          box.textContent = st.logs.join("\n");
+          box.scrollTop = box.scrollHeight;
+        }
+
+        if (st.running) {
+          trainBtn.disabled = true;
+          trainPollTimer = setTimeout(pollTraining, 300);
+        } else {
+          trainBtn.disabled = false;
+          if (st.stage === "done") loadStatus();
+        }
+      } catch {
+        trainBtn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Init
+    renderPipelineGraph("idle", false);
+    loadStatus();
+    pollTraining();
+  </script>
+</body>
+</html>
