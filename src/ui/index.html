@@ -551,8 +551,8 @@
       padding: 14px;
       overflow-x: auto;
     }
-    .graph-node rect { transition: all 0.25s ease; }
-    .graph-node.active rect {
+    .graph-node rect, .graph-node circle { transition: all 0.25s ease; }
+    .graph-node.active rect, .graph-node.active circle {
       stroke: var(--accent) !important;
       stroke-width: 2.8px !important;
       filter: drop-shadow(0 0 8px rgba(200, 75, 49, 0.4));
@@ -785,8 +785,8 @@
 
       <div class="panel" style="margin-bottom: 20px;">
         <div class="panel-title">
-          <span>Flujo del Pipeline No Supervisado DBSCAN</span>
-          <span style="font-weight:500;text-transform:none;letter-spacing:0;">Etapas iluminadas en tiempo real durante el ajuste</span>
+          <span>Grafo de Entrenamiento DBSCAN (Nodos, Vecindad Coseno y Barrido de Densidad)</span>
+          <span style="font-weight:500;text-transform:none;letter-spacing:0;">Nodos y conexiones iluminadas en tiempo real durante el ajuste</span>
         </div>
         <div class="graph-stage" id="trainingGraph"></div>
       </div>
@@ -1181,35 +1181,164 @@
       `;
     }
 
-    // ---------- TRAINING TAB ----------
+    // ---------- TRAINING TAB: GRAFO DE NODOS Y CONEXIONES DBSCAN ----------
     function renderPipelineGraph(activeNode, running) {
-      const nodes = [
-        { id: "segmentacion", label: "1. Segmentar", sub: "Cláusulas", x: 18 },
-        { id: "tfidf", label: "2. TF-IDF", sub: "Vectores", x: 158 },
-        { id: "kdist", label: "3. Coseno", sub: "k-Distance", x: 298 },
-        { id: "sweep", label: "4. Barrido eps", sub: "Sensibilidad", x: 438 },
-        { id: "dbscan", label: "5. DBSCAN", sub: "Densidad", x: 578 },
-        { id: "svd", label: "6. SVD + Perfil", sub: "Menú/Ruido", x: 718 },
-      ];
-      const edges = nodes.slice(0, -1).map((n, i) => {
-        const x1 = n.x + 118, x2 = nodes[i + 1].x;
-        const cls = running ? "edge-animated" : "";
-        return `<line x1="${x1}" y1="48" x2="${x2}" y2="48" stroke="#c84b31" stroke-width="2" class="${cls}" />`;
-      }).join("");
+      const active = activeNode || "idle";
+      const edgeAnim = running ? "edge-animated" : "";
 
-      const boxes = nodes.map((n) => {
-        const isActive = activeNode === n.id;
-        return `
-          <g class="graph-node ${isActive ? "active" : ""}">
-            <rect x="${n.x}" y="18" width="118" height="60" rx="10" fill="#fffdf9" stroke="${isActive ? "#c84b31" : "#dfd6c7"}" stroke-width="1.6" />
-            <text x="${n.x + 59}" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e1a17">${n.label}</text>
-            <text x="${n.x + 59}" y="62" text-anchor="middle" font-size="10" fill="#5d554d">${n.sub}</text>
-          </g>
-        `;
-      }).join("");
+      const layers = [
+        {
+          id: "segmentacion",
+          title: "Cláusulas",
+          sub: "Texto → Frases",
+          x: 78,
+          fill: "#fffdf9",
+          stroke: "#8b8176",
+          nodes: ["c₁", "c₂", "c₃", "c₄"],
+        },
+        {
+          id: "tfidf",
+          title: "TF-IDF",
+          sub: "N-gramas (1,2)",
+          x: 235,
+          fill: "#fdf1dc",
+          stroke: "#9c5d0f",
+          nodes: ["v₁", "v₂", "v₃", "v₄", "v₅"],
+        },
+        {
+          id: "kdist",
+          title: "Vecindad cos",
+          sub: "d(i,j) ≤ eps",
+          x: 405,
+          fill: "#e7f3ea",
+          stroke: "#2b6b3e",
+          nodes: ["d₁", "d₂", "d₃", "d₄", "d₅", "d₆"],
+        },
+        {
+          id: "dbscan",
+          title: "DBSCAN",
+          sub: "Core/Borde/-1",
+          x: 575,
+          fill: "#e5eff9",
+          stroke: "#264d7a",
+          nodes: ["CR₁", "CR₂", "BRD", "CR₃", "RUI"],
+        },
+        {
+          id: "svd",
+          title: "Clústeres",
+          sub: "SVD + Menú",
+          x: 745,
+          fill: "#f4eaf5",
+          stroke: "#6d3b6e",
+          nodes: ["PRO₁", "PRO₂", "CORT", "-1"],
+        },
+      ];
+
+      const topY = 46;
+      const bottomY = 236;
+      const layerCoords = layers.map((layer) => {
+        const count = layer.nodes.length;
+        const step = count > 1 ? (bottomY - topY) / (count - 1) : 0;
+        const pts = layer.nodes.map((lbl, idx) => ({
+          x: layer.x,
+          y: topY + idx * step,
+          label: lbl,
+        }));
+        return { ...layer, pts };
+      });
+
+      // Aristas entre capas adyacentes
+      let edgesSvg = [];
+      for (let li = 0; li < layerCoords.length - 1; li++) {
+        const srcLayer = layerCoords[li];
+        const dstLayer = layerCoords[li + 1];
+        const isHighlighted = running && (active === srcLayer.id || active === dstLayer.id);
+        const strokeColor = isHighlighted ? "#c84b31" : "#cfc5b4";
+        const strokeOpacity = isHighlighted ? "0.75" : "0.52";
+        const sw = isHighlighted ? "1.6" : "1.1";
+        srcLayer.pts.forEach((p1) => {
+          dstLayer.pts.forEach((p2) => {
+            edgesSvg.push(
+              `<line x1="${p1.x + 17}" y1="${p1.y}" x2="${p2.x - 17}" y2="${p2.y}" ` +
+              `stroke="${strokeColor}" stroke-opacity="${strokeOpacity}" stroke-width="${sw}" class="${isHighlighted ? edgeAnim : ""}" />`
+            );
+          });
+        });
+      }
+
+      // Conexiones de vecindad por densidad dentro de la capa k-Distance / Coseno
+      const kdistLayer = layerCoords[2];
+      for (let i = 0; i < kdistLayer.pts.length - 1; i++) {
+        const a = kdistLayer.pts[i];
+        const b = kdistLayer.pts[i + 1];
+        edgesSvg.push(
+          `<path d="M ${a.x + 14} ${a.y + 8} Q ${a.x + 28} ${(a.y + b.y) / 2} ${b.x + 14} ${b.y - 8}" ` +
+          `fill="none" stroke="#2b6b3e" stroke-opacity="0.58" stroke-width="1.35" stroke-dasharray="3 2" />`
+        );
+      }
+
+      // Nodo circular derecho: Barrido de sensibilidad eps / Silhouette
+      const sweepActive = running && (active === "sweep" || active === "done");
+      const evalX = 875;
+      const evalY = 141;
+
+      layerCoords[4].pts.forEach((p) => {
+        edgesSvg.push(
+          `<line x1="${p.x + 18}" y1="${p.y}" x2="${evalX - 28}" y2="${evalY}" ` +
+          `stroke="${sweepActive ? "#c84b31" : "#b8ab98"}" stroke-width="${sweepActive ? "1.8" : "1.2"}" class="${sweepActive ? edgeAnim : ""}" />`
+        );
+      });
+
+      // Arco inferior de retroalimentación (Barrido eps -> Vecindad coseno y DBSCAN)
+      const backOpacity = running ? "0.95" : "0.55";
+      const feedbackSvg = `
+        <path d="M ${evalX} ${evalY + 30} L ${evalX} 282 L 405 282 L 405 256" fill="none" stroke="#c84b31" stroke-opacity="${backOpacity}" stroke-width="2" stroke-dasharray="6 5" class="${edgeAnim}" marker-end="url(#arrowBack)" />
+        <path d="M 575 282 L 575 256" fill="none" stroke="#c84b31" stroke-opacity="${backOpacity}" stroke-width="2" stroke-dasharray="6 5" class="${edgeAnim}" marker-end="url(#arrowBack)" />
+        <text x="640" y="298" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c84b31">← Barrido de sensibilidad eps · Evaluación de densidad y Silhouette</text>
+      `;
+
+      // Render de nodos circulares por capa
+      let nodesSvg = [];
+      layerCoords.forEach((layer) => {
+        const isLayerActive = running && active === layer.id;
+        const cls = isLayerActive ? "graph-node active" : "graph-node";
+        nodesSvg.push(
+          `<text x="${layer.x}" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="#1e1a17">${layer.title}</text>` +
+          `<text x="${layer.x}" y="29" text-anchor="middle" font-size="9.5" fill="#5d554d">${layer.sub}</text>`
+        );
+        layer.pts.forEach((pt) => {
+          const isNoiseNode = pt.label === "RUI" || pt.label === "-1";
+          const fillCol = isLayerActive ? "#fff3ef" : (isNoiseNode ? "#fbe8e8" : layer.fill);
+          const strokeCol = isNoiseNode ? "#9b2626" : layer.stroke;
+          nodesSvg.push(
+            `<g class="${cls}">` +
+            `<circle cx="${pt.x}" cy="${pt.y}" r="16" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.8"><title>${layer.title} · Nodo ${pt.label}</title></circle>` +
+            `<text x="${pt.x}" y="${pt.y + 3.5}" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="#1e1a17">${pt.label}</text>` +
+            `</g>`
+          );
+        });
+      });
+
+      // Nodo circular grande de Barrido eps / Silhouette
+      nodesSvg.push(
+        `<g class="${sweepActive ? "graph-node active" : "graph-node"}">` +
+        `<circle cx="${evalX}" cy="${evalY}" r="28" fill="${sweepActive ? "#fff3ef" : "#ede6d8"}" stroke="#c84b31" stroke-width="2"><title>Barrido eps y Silhouette Score</title></circle>` +
+        `<text x="${evalX}" y="${evalY - 2}" text-anchor="middle" font-size="10" font-weight="700" fill="#9b2626">eps</text>` +
+        `<text x="${evalX}" y="${evalY + 11}" text-anchor="middle" font-size="9" font-family="JetBrains Mono, monospace" fill="#1e1a17">Sil</text>` +
+        `</g>`
+      );
 
       document.getElementById("trainingGraph").innerHTML = `
-        <svg viewBox="0 0 855 96" width="100%" style="min-width:680px;">${edges}${boxes}</svg>
+        <svg viewBox="0 0 940 310" width="100%" style="min-width:680px;max-height:315px;" role="img" aria-label="Grafo de entrenamiento DBSCAN">
+          <defs>
+            <marker id="arrowBack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c84b31" />
+            </marker>
+          </defs>
+          ${edgesSvg.join("")}
+          ${feedbackSvg}
+          ${nodesSvg.join("")}
+        </svg>
       `;
     }
 
