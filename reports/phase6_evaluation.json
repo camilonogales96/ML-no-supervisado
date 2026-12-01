@@ -1,0 +1,1742 @@
+{
+  "ablation": [
+    {
+      "config": "1. PPMI+SVD (nostop) + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 28,
+      "davies_bouldin": 1.0387,
+      "calinski_harabasz": 436.69,
+      "silhouette_cosine": 0.4499,
+      "modularity": 0.892,
+      "bootstrap_ari_mean": 0.7582,
+      "bootstrap_ari_std": 0.0585,
+      "npmi_mean": -0.0126
+    },
+    {
+      "config": "2. FastText (nostop) + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 28,
+      "davies_bouldin": 0.7561,
+      "calinski_harabasz": 3435.79,
+      "silhouette_cosine": 0.5944,
+      "modularity": 0.9044,
+      "bootstrap_ari_mean": 0.7964,
+      "bootstrap_ari_std": 0.061,
+      "npmi_mean": 0.0549
+    },
+    {
+      "config": "3. Estructurales + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 47,
+      "davies_bouldin": 0.4673,
+      "calinski_harabasz": 43357.38,
+      "silhouette_cosine": 0.771,
+      "modularity": 0.9619,
+      "bootstrap_ari_mean": 0.9051,
+      "bootstrap_ari_std": 0.0297,
+      "npmi_mean": -0.0518
+    },
+    {
+      "config": "4. PPMI+Estruct (nostop) + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 38,
+      "davies_bouldin": 0.5266,
+      "calinski_harabasz": 32901.02,
+      "silhouette_cosine": 0.7902,
+      "modularity": 0.9545,
+      "bootstrap_ari_mean": 0.9171,
+      "bootstrap_ari_std": 0.0204,
+      "npmi_mean": -0.0089
+    },
+    {
+      "config": "5. FastText+Estruct + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 43,
+      "davies_bouldin": 0.524,
+      "calinski_harabasz": 41494.08,
+      "silhouette_cosine": 0.7215,
+      "modularity": 0.9559,
+      "bootstrap_ari_mean": 0.8565,
+      "bootstrap_ari_std": 0.0282,
+      "npmi_mean": -0.0126
+    },
+    {
+      "config": "6. Todas Concat + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 38,
+      "davies_bouldin": 0.5436,
+      "calinski_harabasz": 29653.01,
+      "silhouette_cosine": 0.7285,
+      "modularity": 0.9492,
+      "bootstrap_ari_mean": 0.8663,
+      "bootstrap_ari_std": 0.0406,
+      "npmi_mean": -0.015
+    },
+    {
+      "config": "7. SIN UMAP: PPMI+Estruct + Leiden",
+      "method": "leiden",
+      "n_clusters": 18,
+      "davies_bouldin": 1.9188,
+      "calinski_harabasz": 156.42,
+      "silhouette_cosine": 0.2343,
+      "modularity": 0.8473,
+      "bootstrap_ari_mean": 0.9252,
+      "bootstrap_ari_std": 0.0299,
+      "npmi_mean": -0.0331
+    },
+    {
+      "config": "8. CON Stopwords: PPMI (base) + UMAP + Leiden",
+      "method": "leiden",
+      "n_clusters": 24,
+      "davies_bouldin": 1.0155,
+      "calinski_harabasz": 1880.06,
+      "silhouette_cosine": 0.4376,
+      "modularity": 0.8695,
+      "bootstrap_ari_mean": 0.7987,
+      "bootstrap_ari_std": 0.0546,
+      "npmi_mean": -0.0168
+    },
+    {
+      "config": "9. PPMI+Estruct + UMAP + GMM",
+      "method": "gmm",
+      "n_clusters": 12,
+      "davies_bouldin": 0.3638,
+      "calinski_harabasz": 9086.33,
+      "silhouette_cosine": 0.8569,
+      "bic": -182878.3,
+      "bootstrap_ari_mean": 0.9803,
+      "bootstrap_ari_std": 0.0342,
+      "npmi_mean": -0.0019
+    },
+    {
+      "config": "10. Autoencoder Denoising + GMM",
+      "method": "gmm",
+      "n_clusters": 12,
+      "davies_bouldin": 1.2546,
+      "calinski_harabasz": 468.23,
+      "silhouette_cosine": 0.4312,
+      "bic": -89095.43,
+      "bootstrap_ari_mean": 0.7239,
+      "bootstrap_ari_std": 0.1112,
+      "npmi_mean": 0.0138
+    }
+  ],
+  "cluster_profiles_main": {
+    "0": {
+      "size": 115,
+      "top_keywords_log_odds": [
+        [
+          "cheeseburger",
+          1.0274
+        ],
+        [
+          "cero",
+          0.8704
+        ],
+        [
+          "combo",
+          0.731
+        ],
+        [
+          "mineral",
+          0.6624
+        ],
+        [
+          "gas",
+          0.6573
+        ],
+        [
+          "le",
+          0.5361
+        ],
+        [
+          "pongas",
+          0.5361
+        ],
+        [
+          "nada",
+          0.4937
+        ]
+      ],
+      "sample_orders": [
+        "deseo pedir 1 burger especial extra huevo frito, con 3 botella de agua cero pepinillos muchas gracias",
+        "me traés seis burger doble no poner tocino, además de tres papas más picante, con 4 refresco de naranja de diez gracias"
+      ]
+    },
+    "1": {
+      "size": 114,
+      "top_keywords_log_odds": [
+        [
+          "carne",
+          1.7356
+        ],
+        [
+          "dios",
+          1.4963
+        ],
+        [
+          "pague",
+          1.4963
+        ],
+        [
+          "doble",
+          1.4576
+        ],
+        [
+          "completa",
+          1.3594
+        ],
+        [
+          "hamburguesa",
+          1.3258
+        ],
+        [
+          "burger",
+          1.2136
+        ],
+        [
+          "adicional",
+          0.8641
+        ]
+      ],
+      "sample_orders": [
+        "Hola oigan voy a querer uno hamburguesa completa adicional de mostaza sale gracias",
+        "me da cuatro botella de hamburguesa doble Dios se lo pague"
+      ]
+    },
+    "2": {
+      "size": 87,
+      "top_keywords_log_odds": [
+        [
+          "clasica",
+          1.1174
+        ],
+        [
+          "poner",
+          1.0781
+        ],
+        [
+          "especial",
+          1.0046
+        ],
+        [
+          "hamburguesa",
+          0.9804
+        ],
+        [
+          "quitale",
+          0.9721
+        ],
+        [
+          "quitar",
+          0.9459
+        ],
+        [
+          "simple",
+          0.8955
+        ],
+        [
+          "no",
+          0.8748
+        ]
+      ],
+      "sample_orders": [
+        "Hola qué tal me preparas tres porción cheeseburger quitar tocino porfa",
+        "Hola qué tal quisiera 2 ordenes hamburguesa de queso quitar salsa picante porfa"
+      ]
+    },
+    "3": {
+      "size": 86,
+      "top_keywords_log_odds": [
+        [
+          "le",
+          1.3556
+        ],
+        [
+          "pongas",
+          1.3556
+        ],
+        [
+          "pero",
+          1.342
+        ],
+        [
+          "frita",
+          1.1982
+        ],
+        [
+          "nuggets",
+          1.0803
+        ],
+        [
+          "patatas",
+          1.0598
+        ],
+        [
+          "anillo",
+          1.0259
+        ],
+        [
+          "trocito",
+          0.9836
+        ]
+      ],
+      "sample_orders": [
+        "Hola majos marcha cuatro trocitos de pollo nada de bacon agrégale cebolla caramelizada vale gracias",
+        "Hola buenas tardes quiero pedir uno aros no le pongas tocino mas queso"
+      ]
+    },
+    "4": {
+      "size": 85,
+      "top_keywords_log_odds": [
+        [
+          "birra",
+          1.7521
+        ],
+        [
+          "gas",
+          1.5474
+        ],
+        [
+          "light",
+          1.4076
+        ],
+        [
+          "sin",
+          1.2086
+        ],
+        [
+          "agua",
+          1.1202
+        ],
+        [
+          "cero",
+          1.0228
+        ],
+        [
+          "marcha",
+          0.8758
+        ],
+        [
+          "nada",
+          0.874
+        ]
+      ],
+      "sample_orders": [
+        "Buen día para ordenar 5 lata de cerveza sin huevo frito porfa",
+        "Buenas tardes me preparas cuatro refresco lima limon cero picante plis"
+      ]
+    },
+    "5": {
+      "size": 81,
+      "top_keywords_log_odds": [
+        [
+          "birra",
+          1.3758
+        ],
+        [
+          "mineral",
+          1.3721
+        ],
+        [
+          "cola",
+          1.3166
+        ],
+        [
+          "coca",
+          1.2674
+        ],
+        [
+          "sprite",
+          1.1984
+        ],
+        [
+          "zero",
+          1.1873
+        ],
+        [
+          "cerveza",
+          1.1528
+        ],
+        [
+          "gas",
+          1.138
+        ]
+      ],
+      "sample_orders": [
+        "Hola me gustaría pedir cinco refresco lima limon quítale salsa picante agregale salsa barbacoa, con tres coca cola por favor",
+        "Che buenas voy a querer cuatro agua, con cinco botella birra, y también 6 sprite de diez gracias"
+      ]
+    },
+    "6": {
+      "size": 75,
+      "top_keywords_log_odds": [
+        [
+          "10",
+          1.8659
+        ],
+        [
+          "cola",
+          1.7945
+        ],
+        [
+          "light",
+          1.782
+        ],
+        [
+          "birra",
+          1.757
+        ],
+        [
+          "cerveza",
+          1.7523
+        ],
+        [
+          "coca",
+          1.5923
+        ],
+        [
+          "naranja",
+          1.5629
+        ],
+        [
+          "zero",
+          1.5131
+        ]
+      ],
+      "sample_orders": [
+        "Hola che anotame 6 refresco de naranja gracias che",
+        "Hola buenas tardes me da 6 fanta"
+      ]
+    },
+    "7": {
+      "size": 72,
+      "top_keywords_log_odds": [
+        [
+          "quitar",
+          0.7875
+        ],
+        [
+          "regulares",
+          0.7875
+        ],
+        [
+          "rustica",
+          0.6594
+        ],
+        [
+          "cero",
+          0.5959
+        ],
+        [
+          "aros",
+          0.575
+        ],
+        [
+          "ketchup",
+          0.5656
+        ],
+        [
+          "especiadas",
+          0.5162
+        ],
+        [
+          "poner",
+          0.4904
+        ]
+      ],
+      "sample_orders": [
+        "voy a querer cinco trocitos de pollo con extra huevo, además de cinco agua mineral sin nada de salsa picante de diez gracias",
+        "Por favor para ordenar cinco aros pero sin cebolla caramelizada doble tocino, más cinco fanta naranja nada de queso porfa"
+      ]
+    },
+    "8": {
+      "size": 66,
+      "top_keywords_log_odds": [
+        [
+          "simple",
+          2.191
+        ],
+        [
+          "especial",
+          2.0853
+        ],
+        [
+          "clasica",
+          1.9253
+        ],
+        [
+          "completa",
+          1.7806
+        ],
+        [
+          "burger",
+          1.4695
+        ],
+        [
+          "cheeseburger",
+          1.3788
+        ],
+        [
+          "10",
+          1.1358
+        ],
+        [
+          "hamburguesa",
+          1.1126
+        ]
+      ],
+      "sample_orders": [
+        "Buenas tardes me pones una burger especial vale gracias",
+        "Buenas tardes me pones cinco hamburguesa de queso sale gracias"
+      ]
+    },
+    "9": {
+      "size": 66,
+      "top_keywords_log_odds": [
+        [
+          "horno",
+          1.0746
+        ],
+        [
+          "pero",
+          0.9343
+        ],
+        [
+          "cero",
+          0.7723
+        ],
+        [
+          "vaso",
+          0.7433
+        ],
+        [
+          "completa",
+          0.6814
+        ],
+        [
+          "patatas",
+          0.674
+        ],
+        [
+          "rustica",
+          0.6403
+        ],
+        [
+          "cheeseburger",
+          0.6189
+        ]
+      ],
+      "sample_orders": [
+        "Qué onda buenas quisiera 3 doble carne quitale mostaza, además de 3 botellas patatas más pepinillos",
+        "Hola oigan me das uno nuggets menos hielo doble hielo, con cinco simple sin picante sale gracias"
+      ]
+    },
+    "10": {
+      "size": 66,
+      "top_keywords_log_odds": [
+        [
+          "mineral",
+          1.4217
+        ],
+        [
+          "trocito",
+          1.3482
+        ],
+        [
+          "pollo",
+          1.1056
+        ],
+        [
+          "especiadas",
+          0.93
+        ],
+        [
+          "regulares",
+          0.9187
+        ],
+        [
+          "birra",
+          0.8911
+        ],
+        [
+          "cerveza",
+          0.8785
+        ],
+        [
+          "aros",
+          0.8543
+        ]
+      ],
+      "sample_orders": [
+        "Hola qué tal para pedir cuatro trocitos de pollo, y también 5 agua mineral muchas gracias",
+        "Qué onda buenas voy a querer 4 agua mineral más bacon y uno botella de anillos de cebolla sale gracias"
+      ]
+    },
+    "11": {
+      "size": 62,
+      "top_keywords_log_odds": [
+        [
+          "cola",
+          1.6183
+        ],
+        [
+          "zero",
+          1.4459
+        ],
+        [
+          "extra",
+          1.3746
+        ],
+        [
+          "sprite",
+          1.2607
+        ],
+        [
+          "coca",
+          1.1891
+        ],
+        [
+          "adicional",
+          1.1388
+        ],
+        [
+          "light",
+          0.9939
+        ],
+        [
+          "agregale",
+          0.9414
+        ]
+      ],
+      "sample_orders": [
+        "Buenas tardes marcha tres lata de cerveza más ketchup gracias",
+        "Buen día por favor quisiera pedirme 1 coca-cola más bbq por favorcito"
+      ]
+    },
+    "12": {
+      "size": 62,
+      "top_keywords_log_odds": [
+        [
+          "cambiame",
+          1.1842
+        ],
+        [
+          "cambiar",
+          1.1574
+        ],
+        [
+          "cambiando",
+          1.1176
+        ],
+        [
+          "vez",
+          1.035
+        ],
+        [
+          "en",
+          1.0198
+        ],
+        [
+          "mayonesa",
+          0.9316
+        ],
+        [
+          "mostaza",
+          0.7372
+        ],
+        [
+          "aros",
+          0.7111
+        ]
+      ],
+      "sample_orders": [
+        "deme por favor 6 botella de agua en vez de lechuga por bbq, más dos aros de cebolla nada de bbq doble mostaza se lo agradecería",
+        "Buenas tardes marcha cinco coca cola, más dos patatas fritas con ketchup cambiando el huevo frito por favor por cebolla caramelizada vale gracias"
+      ]
+    },
+    "13": {
+      "size": 60,
+      "top_keywords_log_odds": [
+        [
+          "regulares",
+          1.9673
+        ],
+        [
+          "frita",
+          1.6689
+        ],
+        [
+          "horno",
+          1.532
+        ],
+        [
+          "aros",
+          1.4138
+        ],
+        [
+          "anillo",
+          1.3866
+        ],
+        [
+          "papas",
+          1.3813
+        ],
+        [
+          "patatas",
+          1.3369
+        ],
+        [
+          "rustica",
+          1.3326
+        ]
+      ],
+      "sample_orders": [
+        "Buenas nos pones uno patatas fritas y 1 aros de cebolla cero salsa picante porfa",
+        "Buenas noches anotame una papas regulares adicional de cebolla, más 6 papas al horno sin tocino de diez gracias"
+      ]
+    },
+    "14": {
+      "size": 60,
+      "top_keywords_log_odds": [
+        [
+          "completa",
+          1.4916
+        ],
+        [
+          "carne",
+          1.456
+        ],
+        [
+          "clasica",
+          1.3545
+        ],
+        [
+          "simple",
+          1.2936
+        ],
+        [
+          "hamburguesa",
+          1.2138
+        ],
+        [
+          "10",
+          1.1634
+        ],
+        [
+          "especial",
+          1.1374
+        ],
+        [
+          "cheeseburger",
+          0.9271
+        ]
+      ],
+      "sample_orders": [
+        "Hola plis me pones dos burger especial y un doble burger doble cebolla",
+        "Buenas tardes para pedir una doble burger, y también 6 doble burger muchas gracias"
+      ]
+    },
+    "15": {
+      "size": 56,
+      "top_keywords_log_odds": [
+        [
+          "cambiando",
+          1.0989
+        ],
+        [
+          "cambiame",
+          0.8353
+        ],
+        [
+          "cambiar",
+          0.7573
+        ],
+        [
+          "sal",
+          0.7558
+        ],
+        [
+          "vez",
+          0.74
+        ],
+        [
+          "en",
+          0.7255
+        ],
+        [
+          "trocito",
+          0.4332
+        ],
+        [
+          "hielo",
+          0.4251
+        ]
+      ],
+      "sample_orders": [
+        "Hola plis quisiera cinco patatas rusticas, con 5 hamburguesa doble no poner mayonesa, además de un latas de hamburguesa con queso en vez de tocino por favor por sal",
+        "para ordenar tres latas de papas rusticas, y también seis hamburguesa clásica en vez de mostaza por salsa picante"
+      ]
+    },
+    "16": {
+      "size": 52,
+      "top_keywords_log_odds": [
+        [
+          "horno",
+          1.7567
+        ],
+        [
+          "dios",
+          1.5076
+        ],
+        [
+          "pague",
+          1.5076
+        ],
+        [
+          "especiadas",
+          1.4265
+        ],
+        [
+          "papas",
+          1.1882
+        ],
+        [
+          "extra",
+          1.1413
+        ],
+        [
+          "adicional",
+          1.1101
+        ],
+        [
+          "aros",
+          0.9294
+        ]
+      ],
+      "sample_orders": [
+        "Hola buenas tardes me sirve 5 trocitos de pollo Dios se lo pague",
+        "Hola caserito buenas me da tres orden de aros de cebolla extra mostaza se lo agradecería"
+      ]
+    },
+    "17": {
+      "size": 49,
+      "top_keywords_log_odds": [
+        [
+          "cambiame",
+          1.0332
+        ],
+        [
+          "cambiando",
+          1.0083
+        ],
+        [
+          "cheeseburger",
+          0.9828
+        ],
+        [
+          "cambiar",
+          0.9553
+        ],
+        [
+          "vez",
+          0.938
+        ],
+        [
+          "en",
+          0.9235
+        ],
+        [
+          "carne",
+          0.9229
+        ],
+        [
+          "clasica",
+          0.798
+        ]
+      ],
+      "sample_orders": [
+        "Buen día voy a querer una vaso refresco de naranja y tres hamburguesa con queso menos mostaza cámbiame el bbq por tomate",
+        "Buen día deseo pedir 4 vasos hamburguesa con doble carne extra tomate cambiando queso por salsa picante, más uno hamburguesa de queso"
+      ]
+    },
+    "18": {
+      "size": 49,
+      "top_keywords_log_odds": [
+        [
+          "mineral",
+          1.2647
+        ],
+        [
+          "clasica",
+          0.9995
+        ],
+        [
+          "cerveza",
+          0.9118
+        ],
+        [
+          "refresco",
+          0.7637
+        ],
+        [
+          "lima",
+          0.724
+        ],
+        [
+          "chela",
+          0.7225
+        ],
+        [
+          "carne",
+          0.7032
+        ],
+        [
+          "limon",
+          0.693
+        ]
+      ],
+      "sample_orders": [
+        "Hola caserito buenas quisiera pedirme 1 agua mineral, además de 5 burger especial más tocino muchas gracias",
+        "deme por favor 2 clasica, y también cuatro lata de cerveza"
+      ]
+    },
+    "19": {
+      "size": 48,
+      "top_keywords_log_odds": [
+        [
+          "le",
+          1.2048
+        ],
+        [
+          "pongas",
+          1.2048
+        ],
+        [
+          "no",
+          0.9882
+        ],
+        [
+          "poner",
+          0.9135
+        ],
+        [
+          "pero",
+          0.8985
+        ],
+        [
+          "cola",
+          0.7824
+        ],
+        [
+          "quitale",
+          0.7605
+        ],
+        [
+          "adicional",
+          0.7277
+        ]
+      ],
+      "sample_orders": [
+        "Buen día por favor anóteme 5 coca pero sin lechuga adicional de pepinillos Dios se lo pague",
+        "Hola cómo va anotame seis botella fanta no le pongas bbq con extra pepinillos gracias che"
+      ]
+    },
+    "20": {
+      "size": 48,
+      "top_keywords_log_odds": [
+        [
+          "cancelen",
+          6.8832
+        ],
+        [
+          "acabo",
+          6.6921
+        ],
+        [
+          "ya",
+          6.4557
+        ],
+        [
+          "compra",
+          6.4557
+        ],
+        [
+          "resolver",
+          6.4557
+        ],
+        [
+          "otro",
+          6.4557
+        ],
+        [
+          "lado",
+          6.4557
+        ],
+        [
+          "ayer",
+          6.3126
+        ]
+      ],
+      "sample_orders": [
+        "Igual que mi pedido de ayer, gracias gracias",
+        "Lo de siempre, por favor por favor"
+      ]
+    },
+    "21": {
+      "size": 47,
+      "top_keywords_log_odds": [
+        [
+          "regulares",
+          1.8035
+        ],
+        [
+          "papas",
+          1.7798
+        ],
+        [
+          "rustica",
+          1.7453
+        ],
+        [
+          "patatas",
+          1.7254
+        ],
+        [
+          "porcion",
+          1.6224
+        ],
+        [
+          "frita",
+          1.6177
+        ],
+        [
+          "horno",
+          1.5753
+        ],
+        [
+          "onda",
+          1.5701
+        ]
+      ],
+      "sample_orders": [
+        "Hola oigan me pones 1 combos de papas al horno muchas gracias",
+        "Buenas tardes me pones dos papas al horno porfa"
+      ]
+    },
+    "22": {
+      "size": 44,
+      "top_keywords_log_odds": [
+        [
+          "regulares",
+          1.552
+        ],
+        [
+          "completa",
+          1.3632
+        ],
+        [
+          "especiadas",
+          1.0604
+        ],
+        [
+          "burger",
+          0.9283
+        ],
+        [
+          "nuggets",
+          0.8899
+        ],
+        [
+          "dios",
+          0.8047
+        ],
+        [
+          "pague",
+          0.8047
+        ],
+        [
+          "especial",
+          0.7772
+        ]
+      ],
+      "sample_orders": [
+        "Hola caserito buenas deme por favor 5 nuggets de pollo con cebolla caramelizada, más cuatro porciones papas regulares con sal, además de 3 porciones de burger doble mas mostaza Dios se lo pague",
+        "Hola majos nos pones 3 hamburguesa doble, con 6 papas especiadas más cebolla"
+      ]
+    },
+    "23": {
+      "size": 43,
+      "top_keywords_log_odds": [
+        [
+          "pepperoni",
+          6.3472
+        ],
+        [
+          "soy",
+          6.0371
+        ],
+        [
+          "alergico",
+          6.0371
+        ],
+        [
+          "llevar",
+          5.8364
+        ],
+        [
+          "burritos",
+          5.8364
+        ],
+        [
+          "frijoles",
+          5.8364
+        ],
+        [
+          "guacamole",
+          5.8364
+        ],
+        [
+          "pizzas",
+          5.8364
+        ]
+      ],
+      "sample_orders": [
+        "Sorpréndeme con el combo del chef urgente",
+        "Hola buenas, 1 ceviche mixto con camote y cancha sin apio"
+      ]
+    },
+    "24": {
+      "size": 43,
+      "top_keywords_log_odds": [
+        [
+          "chela",
+          1.3171
+        ],
+        [
+          "light",
+          1.1626
+        ],
+        [
+          "vez",
+          1.1557
+        ],
+        [
+          "en",
+          1.141
+        ],
+        [
+          "cambiar",
+          0.955
+        ],
+        [
+          "naranja",
+          0.8962
+        ],
+        [
+          "fanta",
+          0.8192
+        ],
+        [
+          "caramelizada",
+          0.7505
+        ]
+      ],
+      "sample_orders": [
+        "Hola me gustaría pedir cuatro combo chela cambiar mostaza por salsa barbacoa, más uno trocitos de pollo, con un ordenes de agua pero sin sal muchas gracias",
+        "Hola caserito buenas me da 1 órdenes de refresco de naranja quitale cebolla caramelizada, más 2 combos fanta naranja quitar sal cambiando el hielo por favor por queso por favorcito"
+      ]
+    },
+    "25": {
+      "size": 42,
+      "top_keywords_log_odds": [
+        [
+          "cambiame",
+          1.5998
+        ],
+        [
+          "cambiando",
+          1.3644
+        ],
+        [
+          "vez",
+          1.3276
+        ],
+        [
+          "en",
+          1.3135
+        ],
+        [
+          "zero",
+          1.2547
+        ],
+        [
+          "ketchup",
+          1.1897
+        ],
+        [
+          "chela",
+          1.1504
+        ],
+        [
+          "cambiar",
+          1.1347
+        ]
+      ],
+      "sample_orders": [
+        "Hola caserito buenas deme por favor 1 cerveza cero tomate agregale tomate cambiando lechuga por pepinillos",
+        "Buen día quisiera pedir seis cerveza cambiar mayonesa por favor por queso por favor"
+      ]
+    },
+    "26": {
+      "size": 42,
+      "top_keywords_log_odds": [
+        [
+          "lima",
+          2.1253
+        ],
+        [
+          "limon",
+          2.092
+        ],
+        [
+          "chela",
+          1.8084
+        ],
+        [
+          "nos",
+          1.7264
+        ],
+        [
+          "zero",
+          1.692
+        ],
+        [
+          "refresco",
+          1.6586
+        ],
+        [
+          "dios",
+          1.5283
+        ],
+        [
+          "pague",
+          1.5283
+        ]
+      ],
+      "sample_orders": [
+        "Buenas marcha cuatro chela muchas gracias",
+        "Hola buenas marcha dos sprite"
+      ]
+    },
+    "27": {
+      "size": 39,
+      "top_keywords_log_odds": [
+        [
+          "10",
+          2.5385
+        ],
+        [
+          "anillo",
+          2.332
+        ],
+        [
+          "aros",
+          1.9906
+        ],
+        [
+          "cebolla",
+          1.2
+        ],
+        [
+          "quitar",
+          0.8566
+        ],
+        [
+          "querer",
+          0.6126
+        ],
+        [
+          "nuggets",
+          0.3323
+        ],
+        [
+          "1",
+          0.1056
+        ]
+      ],
+      "sample_orders": [
+        "Buenas tardes me preparas dos aros de cebolla plis",
+        "Buenas tardes quisiera cuatro aros de cebolla sale gracias"
+      ]
+    },
+    "28": {
+      "size": 36,
+      "top_keywords_log_odds": [
+        [
+          "cambiar",
+          1.6439
+        ],
+        [
+          "cambiando",
+          1.4322
+        ],
+        [
+          "cambiame",
+          1.1717
+        ],
+        [
+          "simple",
+          0.9397
+        ],
+        [
+          "vez",
+          0.9121
+        ],
+        [
+          "en",
+          0.8986
+        ],
+        [
+          "queso",
+          0.7974
+        ],
+        [
+          "lechuga",
+          0.7135
+        ]
+      ],
+      "sample_orders": [
+        "Hola caserito buenas me da 2 hamburguesa con doble carne cambiar lechuga por hielo muchas gracias",
+        "deme por favor 4 hamburguesa simple cambiar ketchup por sal se lo agradecería"
+      ]
+    },
+    "29": {
+      "size": 31,
+      "top_keywords_log_odds": [
+        [
+          "cambiame",
+          1.019
+        ],
+        [
+          "regulares",
+          0.9555
+        ],
+        [
+          "caramelizada",
+          0.918
+        ],
+        [
+          "cambiar",
+          0.8873
+        ],
+        [
+          "anillo",
+          0.7861
+        ],
+        [
+          "vez",
+          0.7861
+        ],
+        [
+          "en",
+          0.7722
+        ],
+        [
+          "cambiando",
+          0.7595
+        ]
+      ],
+      "sample_orders": [
+        "Buenas noches anotame cinco trocitos de pollo quitale huevo cámbiame el bacon por favor por salsa barbacoa, y también 3 hamburguesa especial con pepinillos cambiar tocino por favor por mostaza gracias che",
+        "Buenas noches voy a querer una anillos de cebolla cámbiame el bbq por picante, más dos aros de cebolla mas picante, más 4 cheeseburger no poner mostaza agregale hielo"
+      ]
+    },
+    "30": {
+      "size": 28,
+      "top_keywords_log_odds": [
+        [
+          "vez",
+          1.4371
+        ],
+        [
+          "en",
+          1.4232
+        ],
+        [
+          "frita",
+          1.4207
+        ],
+        [
+          "cambiando",
+          1.3271
+        ],
+        [
+          "cambiame",
+          1.3013
+        ],
+        [
+          "horno",
+          1.1081
+        ],
+        [
+          "mayonesa",
+          1.075
+        ],
+        [
+          "onda",
+          0.8906
+        ]
+      ],
+      "sample_orders": [
+        "Hola buenas marcha dos nuggets cámbiame el queso por favor por hielo gracias",
+        "Buenas me gustaría pedir 1 botellas de aros agregale mayonesa cambiar bbq por favor por mostaza gracias de antemano"
+      ]
+    },
+    "31": {
+      "size": 27,
+      "top_keywords_log_odds": [
+        [
+          "gas",
+          1.3217
+        ],
+        [
+          "sprite",
+          1.2472
+        ],
+        [
+          "cola",
+          1.2127
+        ],
+        [
+          "coca",
+          1.1474
+        ],
+        [
+          "fanta",
+          1.0205
+        ],
+        [
+          "1",
+          0.8915
+        ],
+        [
+          "orden",
+          0.8352
+        ],
+        [
+          "agua",
+          0.7721
+        ]
+      ],
+      "sample_orders": [
+        "Buen día por favor deme por favor una agua con gas se lo agradecería",
+        "quisiera pedir 1 orden agua mineral muchas gracias"
+      ]
+    },
+    "32": {
+      "size": 26,
+      "top_keywords_log_odds": [
+        [
+          "trocito",
+          2.6917
+        ],
+        [
+          "pollo",
+          2.4838
+        ],
+        [
+          "nuggets",
+          1.9657
+        ],
+        [
+          "combo",
+          1.1656
+        ],
+        [
+          "5",
+          0.1968
+        ],
+        [
+          "6",
+          0.1315
+        ],
+        [
+          "4",
+          0.0131
+        ],
+        [
+          "1",
+          -0.2892
+        ]
+      ],
+      "sample_orders": [
+        "nos pones una trocitos de pollo porfa",
+        "Hola caserito buenas quisiera pedirme 6 nuggets de pollo por favorcito"
+      ]
+    },
+    "33": {
+      "size": 23,
+      "top_keywords_log_odds": [
+        [
+          "cambiar",
+          1.6913
+        ],
+        [
+          "clasica",
+          1.1602
+        ],
+        [
+          "completa",
+          1.124
+        ],
+        [
+          "vez",
+          0.9595
+        ],
+        [
+          "en",
+          0.946
+        ],
+        [
+          "cambiame",
+          0.677
+        ],
+        [
+          "cola",
+          0.6424
+        ],
+        [
+          "frito",
+          0.604
+        ]
+      ],
+      "sample_orders": [
+        "Hola cómo va anotame 2 porciones de chela cámbiame el pepinillos por favor por picante, además de uno hamburguesa completa gracias che",
+        "quisiera pedir 3 refresco de naranja, más uno burger cambiar salsa barbacoa por cebolla vale gracias"
+      ]
+    },
+    "34": {
+      "size": 18,
+      "top_keywords_log_odds": [
+        [
+          "nos",
+          1.4018
+        ],
+        [
+          "patatas",
+          1.3562
+        ],
+        [
+          "quitar",
+          1.1122
+        ],
+        [
+          "menos",
+          1.0218
+        ],
+        [
+          "rustica",
+          0.9938
+        ],
+        [
+          "cola",
+          0.9695
+        ],
+        [
+          "quitale",
+          0.6517
+        ],
+        [
+          "coca",
+          0.4543
+        ]
+      ],
+      "sample_orders": [
+        "Buenas voy a querer 1 agua y 1 nuggets quitar bacon gracias de antemano",
+        "Buenas tardes ponme 4 refresco de naranja, además de un patatas menos huevo frito vale gracias"
+      ]
+    },
+    "35": {
+      "size": 18,
+      "top_keywords_log_odds": [
+        [
+          "cheeseburger",
+          1.2252
+        ],
+        [
+          "10",
+          1.1973
+        ],
+        [
+          "vez",
+          1.1836
+        ],
+        [
+          "en",
+          1.1701
+        ],
+        [
+          "cambiame",
+          1.112
+        ],
+        [
+          "cambiar",
+          0.9978
+        ],
+        [
+          "bacon",
+          0.9034
+        ],
+        [
+          "adicional",
+          0.6395
+        ]
+      ],
+      "sample_orders": [
+        "quisiera pedir un simple nada de huevo frito cambiando bbq por favor por sal muchas gracias",
+        "Hola qué tal me das 6 vaso doble carne no le pongas salsa barbacoa cambiar bbq por favor por ketchup"
+      ]
+    },
+    "36": {
+      "size": 17,
+      "top_keywords_log_odds": [
+        [
+          "vez",
+          1.4171
+        ],
+        [
+          "en",
+          1.4034
+        ],
+        [
+          "anillo",
+          1.2027
+        ],
+        [
+          "lechuga",
+          1.0041
+        ],
+        [
+          "cambiando",
+          0.9451
+        ],
+        [
+          "menos",
+          0.9379
+        ],
+        [
+          "tomate",
+          0.7626
+        ],
+        [
+          "quitale",
+          0.7408
+        ]
+      ],
+      "sample_orders": [
+        "Qué onda buenas me pones tres vasos de aros de cebolla quitar queso cheddar agregale ketchup cambiando tocino por favor por salsa barbacoa porfa",
+        "para ordenar 4 papas regulares quítale picante cambiando el picante por lechuga por favor"
+      ]
+    },
+    "37": {
+      "size": 16,
+      "top_keywords_log_odds": [
+        [
+          "mandan",
+          6.117
+        ],
+        [
+          "tacos",
+          6.117
+        ],
+        [
+          "pastor",
+          6.117
+        ],
+        [
+          "cilantro",
+          6.117
+        ],
+        [
+          "tendran",
+          6.117
+        ],
+        [
+          "sopa",
+          6.117
+        ],
+        [
+          "ramen",
+          6.117
+        ],
+        [
+          "cerdo",
+          6.117
+        ]
+      ],
+      "sample_orders": [
+        "Hola, ¿me mandan 3 tacos al pastor con cilantro y limón?",
+        "Mi tarjeta fue rechazada en la app, ¿pago en efectivo?"
+      ]
+    }
+  },
+  "lof_audit": {
+    "n_flagged": 100,
+    "outlier_pct": 5.0,
+    "injected_outliers_captured": 19,
+    "injected_outliers_recall": 0.19,
+    "top_10_anomalies": [
+      {
+        "texto": "Hola buenas me pones 1 refresco lima limon porfa",
+        "score": 5.681,
+        "audit_source": "raw_test"
+      },
+      {
+        "texto": "Hola, ¿Puedo anular el pedido recién hecho antes de que salga? urgente",
+        "score": 4.932,
+        "audit_source": "outlier_cancelacion"
+      },
+      {
+        "texto": "Hola caserito buenas deme por favor 5 nuggets de pollo con cebolla caramelizada, más cuatro porciones papas regulares con sal, además de 3 porciones de burger doble mas mostaza Dios se lo pague",
+        "score": 4.861,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "Hola caserito buenas deme por favor una latas de papas regulares doble picante, con un burger doble mas ketchup Dios se lo pague",
+        "score": 4.821,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "Buenas marcha 2 botella de agua sin nada de bbq en vez de huevo frito por huevo vale gracias",
+        "score": 4.818,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "Hola che voy a querer seis patatas de diez gracias",
+        "score": 4.809,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "quisiera pedir 5 papas especiadas más cebolla caramelizada de diez gracias",
+        "score": 4.804,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "Buenas noches voy a querer 6 nuggets de pollo quitar sal de diez gracias",
+        "score": 4.774,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "Buenas noches voy a querer dos refresco lima limon porfa",
+        "score": 4.756,
+        "audit_source": "raw_train"
+      },
+      {
+        "texto": "anotame uno coca cola sin pepinillos de diez gracias",
+        "score": 4.746,
+        "audit_source": "raw_train"
+      }
+    ]
+  }
+}

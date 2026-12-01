@@ -1,0 +1,17 @@
+[
+  "n_tokens_base",
+  "n_tokens_nostop",
+  "ratio_cortesia",
+  "n_hamburguesas",
+  "n_acompanamientos",
+  "n_bebidas",
+  "n_productos_total",
+  "n_cantidades",
+  "sum_cantidades",
+  "n_exclusiones",
+  "n_adiciones",
+  "n_sustituciones",
+  "n_ingredientes",
+  "ratio_fuera_ontologia",
+  "has_question"
+]
