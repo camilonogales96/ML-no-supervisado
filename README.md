@@ -11,17 +11,80 @@ Proyecto de Machine Learning no supervisado en Python que procesa mensajes largo
 5. **Interfaz Web en Python (`src/web_ui.py` + `src/ui/index.html`)**:
    - **Analizador**: Síntesis en tiempo real, desglose por cláusula/clúster DBSCAN y contrato JSON.
    - **Métricas y Gráficas**: Proyección 2D (TruncatedSVD), composición Core/Borde/Ruido, curva k-Distance, sensibilidad de `eps` (Silhouette vs. Ruido) y panel PNG de Matplotlib (`reports/graficas_dbscan.png`).
-   - **Entrenamiento**: Ajuste interactivo de `eps`, `min_samples`, vocabulario TF-IDF y n-gramas con visualización en vivo del pipeline.
+   - **Entrenamiento**: Ajuste interactivo de `eps`, `min_samples`, vocabulario TF-IDF y n-gramas con grafo animado del pipeline y curvas en vivo.
 
-## Ejecución rápida (PowerShell)
+---
 
+## Guía de Instalación
+
+### Requisitos previos
+- **Python 3.10 o superior** (recomendado 3.11–3.13)
+- **Git** (opcional, para clonar el repositorio)
+
+### 1. Clonar o descargar el repositorio
 ```powershell
-# 1. Activar entorno virtual
+git clone <URL_DE_TU_REPOSITORIO>
+cd "Machine no supervisado"
+```
+
+### 2. Crear y activar el entorno virtual
+
+**En Windows (PowerShell):**
+```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+> Si PowerShell bloquea la ejecución de scripts locales, ejecuta una sola vez:
+> ```powershell
+> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+> ```
 
-# 2. Entrenar modelo DBSCAN y generar gráficas PNG desde consola (opcional)
-python src/train_dbscan.py --eps 0.42 --min-samples 4
+**En Linux / macOS:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-# 3. Iniciar interfaz web (abre http://127.0.0.1:8000 automáticamente)
+### 3. Instalar dependencias
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Verificar los archivos de datos
+Asegúrate de contar con los archivos del dataset y catálogo en la carpeta `data/`:
+- `data/menu_ontology.json`
+- `data/dataset/train.json`
+- `data/dataset/val.json`
+- `data/dataset/test.json`
+
+---
+
+## Ejecución
+
+### Entrenar el modelo desde consola (opcional)
+Genera el modelo entrenado (`models/dbscan_modelo.joblib`), las métricas (`models/dbscan_metrics.json`) y el panel de gráficas (`reports/graficas_dbscan.png`):
+```powershell
+python src/train_dbscan.py --eps 0.42 --min-samples 6
+```
+
+### Iniciar la interfaz web
+Levanta el servidor HTTP en Python puro y abre automáticamente `http://127.0.0.1:8000` (si el modelo aún no existe, lo entrena antes de iniciar):
+```powershell
 python src/main.py
 ```
+
+Opciones útiles:
+```powershell
+# Forzar reentrenamiento antes de abrir la interfaz web
+python src/main.py --train
+
+# Cambiar puerto o evitar abrir el navegador automáticamente
+python src/main.py --port 8050 --no-browser
+```
+
+---
+
+## Documentación adicional
+- Explicación detallada del modelo, grafo y métricas: `EXPLICACION_MODELO_DBSCAN.md`
+- Justificación académica y bibliografía verificada: `BIBLIOGRAFIA_DBSCAN.md`
