@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clustering no supervisado · Leiden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#f6f2ea; --bg-subtle:#ede6d8; --paper:#fffdf9; --ink:#1e1a17;
+      --ink-muted:#5d554d; --border:#dfd6c7; --accent:#c84b31; --accent-dark:#a33822;
+      --basil:#2b6b3e; --basil-bg:#e7f3ea; --amber:#9c5d0f; --amber-bg:#fdf1dc;
+      --slate:#264d7a; --slate-bg:#e5eff9; --crimson:#9b2626; --crimson-bg:#fbe8e8;
+      --plum:#6d3b6e; --plum-bg:#f4eaf5; --teal:#18848a;
+      --radius:14px; --shadow-sm:0 2px 8px rgba(30,26,23,.05); --shadow-md:0 12px 30px rgba(30,26,23,.08);
+      --cluster-0:#c84b31; --cluster-1:#2b6b3e; --cluster-2:#264d7a;
+      --cluster-3:#9c5d0f; --cluster-4:#6d3b6e; --cluster-5:#18848a;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; color:var(--ink); min-height:100vh; line-height:1.5;
+      font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+      background:radial-gradient(circle at 90% 8%,rgba(200,75,49,.07),transparent 32%),
+        radial-gradient(circle at 8% 92%,rgba(43,107,62,.06),transparent 36%),var(--bg);
+    }
+    .shell { max-width:1260px; margin:auto; padding:28px 24px 60px; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding-bottom:20px; border-bottom:1.5px solid var(--border); margin-bottom:22px; }
+    .brand { display:flex; flex-direction:column; gap:8px; }
+    .brand h1 { margin:0; font:700 clamp(1.75rem,2.8vw,2.35rem)/1.2 "Fraunces",Georgia,serif; letter-spacing:-.02em; }
+    .brand p { margin:0; color:var(--ink-muted); font-size:.93rem; }
+    .header-meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .status-pill { display:inline-flex; align-items:center; gap:9px; padding:7px 13px; border:1px solid var(--border); border-radius:999px; background:var(--paper); font-size:.82rem; font-weight:650; }
+    .status-dot { width:9px; height:9px; border-radius:50%; background:var(--amber); }
+    .status-dot.ok { background:var(--basil); box-shadow:0 0 0 3px rgba(43,107,62,.18); }
+    .status-dot.warn { background:var(--amber); box-shadow:0 0 0 3px rgba(156,93,15,.16); }
+    button,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .back-btn,.nav-btn,.tab-btn,.quick-btn,.secondary-btn { border:1px solid var(--border); background:var(--paper); color:var(--ink); border-radius:9px; padding:8px 13px; font-size:.84rem; font-weight:650; transition:all .16s ease; }
+    .back-btn { border-radius:999px; }
+    .nav-btn:hover,.back-btn:hover,.secondary-btn:hover { border-color:var(--accent); color:var(--accent-dark); box-shadow:var(--shadow-sm); }
+    .tabs { display:inline-flex; flex-wrap:wrap; gap:2px; padding:4px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:11px; margin-bottom:18px; }
+    .tab-btn { border:0; background:transparent; color:var(--ink-muted); padding:8px 14px; }
+    .tab-btn.active { color:var(--ink); background:var(--paper); box-shadow:var(--shadow-sm); }
+    .view { display:none; }
+    .view.active { display:block; }
+    .panel,.metric { background:var(--paper); border:1px solid var(--border); border-radius:var(--radius); padding:19px; box-shadow:var(--shadow-sm); }
+    .panel { margin-bottom:16px; }
+    .panel h2,.panel h3 { margin:0 0 10px; }
+    .panel h2 { font-size:1.03rem; }
+    .panel h3 { color:var(--ink-muted); font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; }
+    .panel-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .panel-head h2 { margin:0; }
+    .subtle,.chart-note { color:var(--ink-muted); font-size:.83rem; }
+    .banner { display:none; padding:12px 15px; border:1px solid #e6c78f; border-radius:12px; background:var(--amber-bg); color:#6b3d06; margin:0 0 16px; font-size:.88rem; }
+    .banner.visible { display:block; }
+    .banner.error { border-color:#e4baba; background:var(--crimson-bg); color:var(--crimson); }
+    .input-row { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:12px 0; }
+    .input-row label { font-size:.84rem; font-weight:650; white-space:nowrap; }
+    select,textarea { min-width:0; border:1px solid var(--border); border-radius:9px; background:#fcfaf5; color:var(--ink); padding:10px 12px; }
+    select { flex:1; }
+    textarea { display:block; width:100%; min-height:96px; resize:vertical; font-size:.96rem; }
+    textarea:focus,select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(200,75,49,.13); background:#fff; }
+    .quick-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; }
+    .quick-btn { border-radius:999px; padding:6px 11px; font-size:.78rem; background:var(--bg); }
+    .quick-btn:hover { border-color:var(--accent); color:var(--accent-dark); background:#fff; }
+    .btn-primary { border:0; border-radius:10px; padding:10px 18px; background:var(--accent); color:#fff; font-weight:700; font-size:.9rem; transition:background .16s ease,transform .12s ease; }
+    .btn-primary:hover { background:var(--accent-dark); }
+    .btn-primary:active { transform:translateY(1px); }
+    .btn-primary:disabled { opacity:.58; cursor:wait; }
+    .secondary-btn { background:transparent; }
+    .result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .result-card { min-width:0; }
+    .result-card.full { grid-column:1/-1; }
+    .badge { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border-radius:9px; background:var(--bg-subtle); font-weight:700; font-size:.88rem; margin:3px 0 10px; }
+    .badge.green { background:var(--basil-bg); color:var(--basil); }
+    .badge.amber { background:var(--amber-bg); color:var(--amber); }
+    .badge.red { background:var(--crimson-bg); color:var(--crimson); }
+    .token-list { display:flex; flex-wrap:wrap; gap:6px; min-height:36px; }
+    .token { display:inline-flex; padding:4px 9px; background:var(--slate-bg); color:var(--slate); border-radius:999px; font:500 .78rem "JetBrains Mono",monospace; }
+    .prob-list,.feature-list { display:grid; gap:8px; }
+    .prob-row { display:grid; grid-template-columns:72px 1fr 54px; gap:8px; align-items:center; font-size:.78rem; }
+    .bar-track { height:12px; overflow:hidden; background:#eee7dc; border-radius:99px; }
+    .bar-fill { height:100%; border-radius:99px; background:var(--accent); }
+    .prob-row strong:last-child { text-align:right; font-family:"JetBrains Mono",monospace; }
+    .feature-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .feature { display:flex; justify-content:space-between; gap:8px; border:1px solid #eee7dc; border-radius:8px; background:#fcfaf5; padding:7px 9px; font-size:.78rem; }
+    .feature span:first-child { color:var(--ink-muted); overflow-wrap:anywhere; }
+    .feature strong { font-family:"JetBrains Mono",monospace; white-space:nowrap; }
+    .term-list,.example-list { display:grid; gap:7px; }
+    .term-row,.example-row { display:flex; justify-content:space-between; align-items:center; gap:12px; border:1px solid #eee7dc; border-radius:9px; background:#fcfaf5; padding:8px 10px; font-size:.83rem; }
+    .term-score,.sim-score { color:var(--basil); font:600 .78rem "JetBrains Mono",monospace; white-space:nowrap; }
+    .example-text { overflow-wrap:anywhere; }
+    .metrics-grid { display:grid; grid-template-columns:repeat(6,minmax(135px,1fr)); gap:10px; margin-bottom:16px; }
+    .metric { padding:12px 14px; }
+    .metric span { display:block; color:var(--ink-muted); font-size:.74rem; min-height:36px; }
+    .metric strong { display:block; margin-top:3px; font-size:1.22rem; }
+    .metric small { display:block; color:var(--ink-muted); font-size:.7rem; }
+    .chart-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr); gap:16px; align-items:stretch; }
+    .chart-svg { display:block; width:100%; min-height:260px; overflow:visible; }
+    .scatter-wrap { position:relative; }
+    #umapCanvas { width:100%; height:380px; display:block; touch-action:none; }
+    .empty-state { display:grid; place-items:center; min-height:170px; padding:20px; text-align:center; color:var(--ink-muted); background:#fcfaf5; border:1px dashed var(--border); border-radius:10px; }
+    .empty-state p { margin:0 0 12px; max-width:570px; }
+    .donut-layout { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:20px; min-height:260px; }
+    .donut-svg { width:190px; height:190px; flex:0 0 190px; }
+    .legend { display:grid; gap:9px; font-size:.82rem; }
+    .legend-row { display:flex; align-items:center; gap:8px; }
+    .legend-swatch { width:11px; height:11px; border-radius:3px; }
+    .comparison-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .table-wrap { max-width:100%; overflow:auto; border:1px solid var(--border); border-radius:9px; }
+    table { width:100%; border-collapse:collapse; font-size:.78rem; }
+    th,td { padding:8px 9px; border-bottom:1px solid #eee7dc; text-align:left; vertical-align:top; }
+    th { position:sticky; top:0; background:#f3eee5; color:var(--ink-muted); font-size:.72rem; white-space:nowrap; }
+    tr:last-child td { border-bottom:0; }
+    .phase-list { display:grid; grid-template-columns:repeat(6,minmax(115px,1fr)); gap:8px; margin:14px 0 20px; }
+    .phase { position:relative; padding:10px 8px; border:1px solid var(--border); border-radius:10px; background:#fcfaf5; text-align:center; color:var(--ink-muted); font-size:.73rem; font-weight:700; }
+    .phase::before { content:""; display:block; width:9px; height:9px; border-radius:50%; margin:0 auto 6px; background:#c9c0b4; }
+    .phase.active { color:var(--accent-dark); border-color:var(--accent); background:#fff8f5; }
+    .phase.active::before { background:var(--accent); box-shadow:0 0 0 4px rgba(200,75,49,.13); }
+    .phase.done { color:var(--basil); border-color:#b4d8be; background:var(--basil-bg); }
+    .phase.done::before { background:var(--basil); }
+    .progress-meta { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:7px; font-size:.84rem; }
+    .progress-track { height:13px; overflow:hidden; border-radius:99px; background:#eee7dc; }
+    .progress-fill { width:0; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),#e9855f); transition:width .3s ease; }
+    .graph-stage { background:#fcfaf5; border:1px solid var(--border); border-radius:12px; padding:14px; overflow-x:auto; }
+    .graph-node rect,.graph-node circle { transition:all .25s ease; }
+    .graph-node.active rect,.graph-node.active circle { stroke:var(--accent)!important; stroke-width:2.8px!important; filter:drop-shadow(0 0 8px rgba(200,75,49,.4)); }
+    @keyframes dashFlow { to { stroke-dashoffset:-24; } }
+    .edge-animated { stroke-dasharray:6 6; animation:dashFlow .9s linear infinite; }
+    .hyper-grid { display:grid; grid-template-columns:repeat(5,minmax(130px,1fr)); gap:8px; margin:12px 0; }
+    .hyper-chip { border:1px solid #eee7dc; border-radius:9px; background:#fcfaf5; padding:9px 10px; }
+    .hyper-chip strong { display:block; font-size:.8rem; }
+    .hyper-chip span { color:var(--ink-muted); font-size:.73rem; }
+    .live-chart { min-height:220px; }
+    .live-chart svg { display:block; width:100%; background:#fcfaf5; border:1px solid var(--border); border-radius:10px; }
+    .console-panel { padding:0; overflow:hidden; }
+    .console-panel summary { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 19px; cursor:pointer; font-weight:700; list-style:none; }
+    .console-panel summary::-webkit-details-marker { display:none; }
+    .console-panel summary::after { content:"Mostrar / ocultar"; color:var(--ink-muted); font-size:.76rem; font-weight:500; }
+    .console-panel[open] .log-box { margin:0 12px 12px; }
+    .log-box { max-height:310px; overflow:auto; margin:0; padding:13px; border-radius:10px; background:#1f1c19; color:#f3ede2; font:12px/1.55 "JetBrains Mono",monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .chart-note { margin:8px 0 0; }
+    .source-note { margin-top:8px; color:var(--ink-muted); font-size:.76rem; }
+    @media(max-width:1000px) { .metrics-grid { grid-template-columns:repeat(3,minmax(130px,1fr)); } .phase-list { grid-template-columns:repeat(3,1fr); } .comparison-grid { grid-template-columns:1fr; } }
+    @media(max-width:760px) {
+      .shell { padding:20px 14px 40px; }
+      .header-meta { width:100%; }
+      .tabs { width:100%; }
+      .tab-btn { flex:1; padding:7px 8px; font-size:.78rem; }
+      .result-grid,.chart-grid { grid-template-columns:1fr; }
+      .result-card.full { grid-column:auto; }
+      .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #umapCanvas { height:300px; }
+      .phase-list { grid-template-columns:repeat(2,1fr); }
+      .hyper-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:420px) { .metrics-grid { grid-template-columns:1fr 1fr; gap:7px; } .metric { padding:10px; } .metric strong { font-size:1.05rem; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="status-pill" id="statusPill" title="Estado de los artefactos de inferencia">
+          <span class="status-dot" id="statusDot"></span>
+          <span>Leiden (kNN) + GMM + LOF</span>
+        </div>
+        <h1>Clustering no supervisado</h1>
+        <p>PPMI+SVD · señales de menú · Leiden · GMM · detección LOF</p>
+      </div>
+      <div class="header-meta">
+        <button class="back-btn" id="backBtn" type="button">Volver a DBSCAN</button>
+        <button class="nav-btn" id="kmeansBtn" type="button">k-Means</button>
+      </div>
+    </header>
+
+    <div class="banner" id="banner" role="status"></div>
+    <nav class="tabs" role="tablist" aria-label="Secciones de análisis">
+      <button class="tab-btn active" data-tab="analyzer" type="button">Analizador</button>
+      <button class="tab-btn" data-tab="metrics" type="button">Métricas y Gráficas</button>
+      <button class="tab-btn" data-tab="training" type="button">Entrenamiento</button>
+    </nav>
+
+    <section class="view active" id="analyzerView">
+      <div class="panel">
+        <div class="panel-head"><h2>Analizar un mensaje</h2><span class="subtle">Texto libre o registro del corpus</span></div>
+        <div class="input-row">
+          <label for="exampleSelect">Ejemplo del corpus:</label>
+          <select id="exampleSelect"><option value="">Cargando ejemplos...</option></select>
+        </div>
+        <div class="quick-row" aria-label="Pruebas rápidas">
+          <button class="quick-btn" data-sample="1 hamburguesa clásica y papas fritas" type="button">Pedido simple</button>
+          <button class="quick-btn" data-sample="2 hamburguesas dobles sin cebolla ni tomate" type="button">Con exclusiones</button>
+          <button class="quick-btn" data-sample="Buenas, quiero 1 hamburgesa doble sin sebolla" type="button">Error de tipeo</button>
+          <button class="quick-btn" data-sample="Lo de siempre, por favor" type="button">Atípico “Lo de siempre”</button>
+        </div>
+        <textarea id="messageInput" placeholder="Escribe un pedido para analizar..." aria-label="Mensaje del cliente"></textarea>
+        <div class="input-row">
+          <button class="btn-primary" id="analyzeBtn" type="button">Analizar mensaje</button>
+          <span class="subtle" id="analysisSource">Aún no se ha analizado un texto.</span>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <section class="panel result-card">
+          <h2>Preprocesamiento y tokens</h2>
+          <div class="subtle">Tokens normalizados usados por la representación PPMI+SVD.</div>
+          <div class="token-list" id="tokensResult"><span class="subtle">Analiza un mensaje para ver sus tokens.</span></div>
+        </section>
+        <section class="panel result-card">
+          <h2>Asignación Leiden · similitud coseno</h2>
+          <div class="badge" id="leidenBadge">Esperando análisis</div>
+          <p class="subtle" id="leidenNote">La asignación se realiza contra el vecino de entrenamiento más cercano.</p>
+        </section>
+        <section class="panel result-card">
+          <h2>Probabilidades suaves GMM</h2>
+          <div class="prob-list" id="gmmProbabilities"><span class="subtle">Las probabilidades aparecerán aquí.</span></div>
+        </section>
+        <section class="panel result-card">
+          <h2>Detección de atípicos · LOF</h2>
+          <div class="badge" id="lofBadge">Esperando análisis</div>
+          <div class="subtle" id="lofScore">Puntaje de anomalía: —</div>
+        </section>
+        <section class="panel result-card full">
+          <h2>Features estructurales · ontología del menú</h2>
+          <div class="feature-grid" id="featuresResult"><span class="subtle">Las señales estructurales aparecerán aquí.</span></div>
+        </section>
+        <section class="panel result-card">
+          <h2>Top términos Log-Odds / PMI</h2>
+          <div class="subtle" id="termsSource">Perfil del clúster disponible después del análisis.</div>
+          <div class="term-list" id="termsResult"></div>
+        </section>
+        <section class="panel result-card">
+          <h2>Ejemplos similares</h2>
+          <div class="example-list" id="similarExamples"><span class="subtle">Los pedidos más cercanos aparecerán aquí.</span></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="metricsView">
+      <div class="metrics-grid" id="kpiGrid"></div>
+      <div class="chart-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Proyección UMAP 2D · comunidades Leiden</h2><span class="subtle" id="umapCount"></span></div>
+          <div id="umapChart"></div>
+          <p class="chart-note">Permite observar separación entre clústeres y cohesión intra-cluster. Cada punto es un pedido; los atípicos LOF se resaltan en rojo cuando sus etiquetas están disponibles y los colores restantes representan comunidades.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Composición LOF</h2><span class="subtle">Normal vs. atípico</span></div>
+          <div id="lofDonut"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><h2>Ablación y comparación de representaciones</h2><span class="subtle">Valores leídos de reports/ablation_table.csv</span></div>
+        <div class="comparison-grid">
+          <div><h3>Silhouette coseno por configuración</h3><div id="silhouetteChart"></div></div>
+          <div><h3>Estabilidad Bootstrap ARI</h3><div id="ariChart"></div></div>
+          <div class="result-card full"><h3>Coherencia NPMI</h3><div id="npmiChart"></div></div>
+        </div>
+      </section>
+      <div class="chart-grid">
+        <section class="panel">
+          <h2>Modularidad según resolución Leiden</h2>
+          <div id="leidenSweep"></div>
+        </section>
+        <section class="panel">
+          <h2>Tabla de ablación real</h2>
+          <div class="table-wrap"><table id="ablationTable"></table></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="trainingView">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Control del pipeline</h2><div class="subtle">Hiperparámetros y fases del entrenamiento no supervisado.</div></div>
+          <button class="btn-primary" id="trainBtn" type="button">Reentrenar pipeline</button>
+        </div>
+        <div class="hyper-grid" aria-label="Resumen de hiperparámetros">
+          <div class="hyper-chip"><strong>Similitud Coseno</strong><span>Vecindad y evaluación</span></div>
+          <div class="hyper-chip"><strong>UMAP 12D</strong><span>Reducción no lineal</span></div>
+          <div class="hyper-chip"><strong>Leiden kNN</strong><span>Resolución por barrido</span></div>
+          <div class="hyper-chip"><strong>GMM · EM</strong><span>Selección de k por BIC</span></div>
+          <div class="hyper-chip"><strong>LOF k=50</strong><span>Bundle de inferencia · sweep de clustering LOF k=20</span></div>
+        </div>
+        <div class="phase-list" id="phaseList"></div>
+        <div class="progress-meta"><strong id="stageLabel">Listo para entrenar el pipeline</strong><span id="progressText">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>GRAFO DE ENTRENAMIENTO (SIMILITUD COSENO · GRAFO kNN LEIDEN · GMM · LOF)</h2>
+          <span class="subtle">Nodos y conexiones se iluminan según la fase activa</span>
+        </div>
+        <div class="graph-stage" id="trainingGraph"></div>
+      </section>
+      <div class="chart-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Calibración / Barrido de parámetros</h2><span class="subtle">Resolución Leiden · modularidad y clústeres</span></div>
+          <div class="live-chart" id="liveLeidenChart"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Selección de k en GMM</h2><span class="subtle">BIC / AIC reportados por configuración</span></div>
+          <div class="live-chart" id="liveGmmChart"></div>
+        </section>
+      </div>
+      <section class="panel console-panel">
+        <details id="consoleDetails" open>
+          <summary><span>Consola en vivo</span><span class="subtle" id="trainingTime"></span></summary>
+          <pre class="log-box" id="logBox">Selecciona “Reentrenar pipeline” para iniciar.</pre>
+        </details>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    const palette = ["#c84b31","#2b6b3e","#264d7a","#9c5d0f","#6d3b6e","#18848a","#7d6a52","#bd5d75"];
+    const phases = ["data_prep","eda","vectorization","clustering","train_inference","evaluation"];
+    const $ = (id) => document.getElementById(id);
+    let metricData = null;
+    let polling = false;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[char]));
+    }
+    function number(value, digits = 3) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed.toFixed(digits) : "—";
+    }
+    function setBanner(message, error = false) {
+      const banner = $("banner");
+      banner.textContent = message || "";
+      banner.classList.toggle("visible", Boolean(message));
+      banner.classList.toggle("error", Boolean(error));
+    }
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok || data.ok === false) throw new Error(data.error || `Error HTTP ${response.status}`);
+      return data;
+    }
+    function setTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === name));
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === `${name}View`));
+      if (name === "metrics") loadMetrics();
+    }
+    document.querySelectorAll(".tab-btn").forEach((tab) => tab.addEventListener("click", () => setTab(tab.dataset.tab)));
+    $("backBtn").addEventListener("click", () => { window.location.href = "/"; });
+    $("kmeansBtn").addEventListener("click", () => { window.location.href = "/kmeans"; });
+    document.querySelectorAll(".quick-btn").forEach((button) => button.addEventListener("click", () => {
+      $("exampleSelect").value = "";
+      $("messageInput").value = button.dataset.sample;
+      $("messageInput").focus();
+    }));
+    $("exampleSelect").addEventListener("change", (event) => {
+      const option = event.target.selectedOptions[0];
+      if (option && option.dataset.text) $("messageInput").value = option.dataset.text;
+    });
+    $("messageInput").addEventListener("input", () => { $("exampleSelect").value = ""; });
+    $("analyzeBtn").addEventListener("click", analyzeMessage);
+    $("messageInput").addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") analyzeMessage();
+    });
+    $("trainBtn").addEventListener("click", startTraining);
+    $("umapChart").addEventListener("click", (event) => {
+      if (event.target.closest("[data-open-training]")) setTab("training");
+    });
+
+    async function loadStatus() {
+      const status = await requestJson("/api/leiden/status");
+      $("statusDot").classList.toggle("ok", status.model_loaded);
+      $("statusDot").classList.toggle("warn", !status.model_loaded);
+      $("statusPill").title = status.model_loaded
+        ? (status.leiden_labels_available ? "Bundle y etiquetas Leiden cargados." : "Inferencia disponible; las etiquetas Leiden se generan al entrenar.")
+        : (status.load_error || "Faltan artefactos de inferencia.");
+      if (!status.model_loaded) setBanner(status.load_error || "No se pudieron cargar los artefactos de inferencia.", true);
+      return status;
+    }
+    async function loadExamples() {
+      const response = await requestJson("/api/leiden/examples");
+      const select = $("exampleSelect");
+      select.replaceChildren(new Option("Selecciona un ejemplo del corpus", ""));
+      response.examples.forEach((example) => {
+        const option = new Option(`${example.split} · ${example.texto.slice(0,110)}`, example.id);
+        option.dataset.text = example.texto;
+        select.add(option);
+      });
+    }
+    async function refreshPage() {
+      const results = await Promise.all([loadStatus(),loadExamples(),loadMetrics()]);
+      return results;
+    }
+
+    async function analyzeMessage() {
+      const text = $("messageInput").value.trim();
+      const exampleId = $("exampleSelect").value;
+      if (!text && !exampleId) {
+        setBanner("Escribe un mensaje o selecciona un ejemplo del corpus.", true);
+        return;
+      }
+      const button = $("analyzeBtn");
+      button.disabled = true;
+      button.textContent = "Analizando...";
+      try {
+        const payload = exampleId ? {example_id:exampleId} : {texto:text};
+        const result = await requestJson("/api/leiden/analyze", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(payload)
+        });
+        setBanner("");
+        renderAnalysis(result);
+      } catch (error) {
+        setBanner(error.message, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Analizar mensaje";
+      }
+    }
+    function renderAnalysis(result) {
+      $("analysisSource").textContent = `Origen: ${result.source === "texto_libre" ? "mensaje nuevo" : result.source}`;
+      const tokens = result.tokens_preprocesados || [];
+      $("tokensResult").innerHTML = tokens.length
+        ? tokens.map((token) => `<span class="token">${escapeHtml(token)}</span>`).join("")
+        : '<span class="subtle">Sin tokens útiles.</span>';
+      const cluster = result.cluster_leiden || {};
+      $("leidenBadge").textContent = cluster.disponible
+        ? `Clúster ${cluster.id} · coseno ${number(cluster.similitud_coseno,4)}`
+        : `Etiqueta Leiden pendiente · coseno ${number(cluster.similitud_coseno,4)}`;
+      $("leidenBadge").className = `badge ${cluster.disponible ? "green" : "amber"}`;
+      $("leidenNote").textContent = cluster.nota || "La asignación se realiza contra el vecino de entrenamiento más cercano.";
+
+      const probabilities = result.gmm?.probabilidades || [];
+      const maxProbability = Math.max(0.000001,...probabilities.map((item) => Number(item.probabilidad) || 0));
+      $("gmmProbabilities").innerHTML = probabilities.length
+        ? probabilities.map((item) => {
+          const percentage = item.probabilidad*100;
+          const label = percentage > 0 && percentage < 0.01 ? `${percentage.toExponential(2)}%` : `${percentage.toFixed(2)}%`;
+          return `
+          <div class="prob-row">
+            <span>Clúster ${item.cluster_id}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,(item.probabilidad/maxProbability)*100)}%;background:${palette[item.cluster_id%palette.length]}"></div></div>
+            <strong>${label}</strong>
+          </div>`;
+        }).join("")
+        : '<span class="subtle">Probabilidades no disponibles.</span>';
+
+      const lof = result.lof || {};
+      $("lofBadge").textContent = lof.estado === "atipico" ? "Atípico" : lof.estado === "normal" ? "Normal" : "Sin resultado";
+      $("lofBadge").className = `badge ${lof.estado === "atipico" ? "red" : "green"}`;
+      $("lofScore").textContent = `Puntaje de anomalía: ${number(lof.puntaje,4)}`;
+
+      const features = result.features_estructurales || {};
+      const featureNames = metricData?.charts?.structural_feature_names || Object.keys(features);
+      $("featuresResult").innerHTML = featureNames.map((name) => `
+        <div class="feature"><span>${escapeHtml(name.replaceAll("_"," "))}</span><strong>${number(features[name],3)}</strong></div>`).join("");
+      const terms = result.top_terminos_log_odds || [];
+      $("termsSource").textContent = terms.length
+        ? `Perfil basado en ${result.terminos_source === "leiden" ? "Leiden" : "GMM"} · Log-Odds`
+        : "Los términos Log-Odds se completan con el perfil del modelo.";
+      $("termsResult").innerHTML = terms.length ? terms.map((item) => `
+        <div class="term-row"><strong>${escapeHtml(item.termino)}</strong><span class="term-score">${number(item.puntaje,4)}</span></div>`).join("")
+        : '<span class="subtle">No hay términos perfilados para este grupo.</span>';
+      const examples = result.ejemplos_similares_mismo_cluster || [];
+      $("similarExamples").innerHTML = examples.length ? examples.map((item) => `
+        <div class="example-row"><span class="example-text">${escapeHtml(item.texto)}</span><span class="sim-score">${number(item.similitud_coseno,4)}</span></div>`).join("")
+        : '<span class="subtle">No hay pedidos similares disponibles.</span>';
+    }
+
+    async function loadMetrics() {
+      try {
+        metricData = await requestJson("/api/leiden/metrics");
+        renderMetrics(metricData);
+      } catch (error) {
+        setBanner(error.message, true);
+      }
+    }
+    function renderMetrics(data) {
+      const metrics = data.metrics || {};
+      const best = metrics.best_leiden || {};
+      const ablation = metrics.ablation || [];
+      const primary = ablation.find((row) => String(row.config).includes("PPMI+Estruct (nostop)")) || {};
+      const lofPct = metrics.lof?.outlier_pct;
+      const ari = primary.bootstrap_ari_mean;
+      const kpis = [
+        ["Corpus sin etiquetas",metrics.corpus_documents,"documentos del corpus"],
+        ["Clústeres Leiden",best.n_clusters,"comunidades detectadas"],
+        ["Silhouette coseno",best.silhouette_cosine,"balance intra/inter-cluster; mayor suele ser mejor"],
+        ["Davies-Bouldin",best.davies_bouldin,"menor indica mejor separación inter-cluster"],
+        ["Atípicos LOF",lofPct == null ? null : `${number(lofPct,2)}%`,"tolerancia observada a ruido y outliers"],
+        ["Modularidad / ARI",`${number(best.modularity,4)} / ${number(ari,4)}`,"modularidad del grafo / estabilidad ante semilla y subjetividad"]
+      ];
+      $("kpiGrid").innerHTML = kpis.map(([label,value,note]) => `
+        <div class="metric" title="${escapeHtml(note)}"><span>${escapeHtml(label)}</span><strong>${value == null ? "—" : escapeHtml(value)}</strong><small>${escapeHtml(note)}</small></div>`).join("");
+
+      const charts = data.charts || {};
+      renderUmap(charts);
+      renderDonut(charts.lof_distribution,charts.umap_2d);
+      renderAblationCharts(charts.ablation || []);
+      renderLeidenSweep(charts.leiden_sweep || []);
+      renderAblationTable(charts.ablation || []);
+      renderTrainingLiveCharts({});
+      if (data.missing_files?.length) {
+        setBanner(`Faltan archivos de métricas: ${data.missing_files.join(", ")}`,true);
+      } else if ($("statusDot").classList.contains("ok")) {
+        setBanner("");
+      }
+    }
+    function renderUmap(charts) {
+      const points = charts.umap_2d;
+      if (!points || !points.length) {
+        const missing = (charts.umap_missing_files || []).map((path) => `<code>${escapeHtml(path)}</code>`).join(", ");
+        $("umapChart").innerHTML = `
+          <div class="empty-state">
+            <div><p>${escapeHtml(charts.umap_notice || "La proyección UMAP 2D todavía no está disponible.")}</p>
+            ${missing ? `<p class="subtle">Archivos requeridos: ${missing}</p>` : ""}
+            <button class="btn-primary" type="button" data-open-training>Ir a Entrenamiento</button></div>
+          </div>`;
+        $("umapCount").textContent = "Pendiente";
+        return;
+      }
+      $("umapChart").innerHTML = '<div class="scatter-wrap"><canvas id="umapCanvas" aria-label="Proyección UMAP 2D por comunidad"></canvas></div>';
+      $("umapCount").textContent = `${points.length} documentos`;
+      drawUmap(points);
+    }
+    function drawUmap(points) {
+      const canvas = $("umapCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width*ratio); canvas.height = Math.round(rect.height*ratio);
+      const ctx = canvas.getContext("2d"); ctx.scale(ratio,ratio);
+      const width=rect.width,height=rect.height,pad=34;
+      ctx.clearRect(0,0,width,height); ctx.strokeStyle="#e5ded2"; ctx.lineWidth=1;
+      for (let i=1;i<5;i++) { const y=pad+i*(height-2*pad)/5; ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(width-pad,y);ctx.stroke(); }
+      const xs=points.map((point)=>point.x),ys=points.map((point)=>point.y);
+      const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+      const px=(value)=>pad+(value-minX)/(maxX-minX||1)*(width-2*pad);
+      const py=(value)=>height-pad-(value-minY)/(maxY-minY||1)*(height-2*pad);
+      points.forEach((point)=>{
+        ctx.beginPath();ctx.arc(px(point.x),py(point.y),point.outlier?3.5:2.5,0,Math.PI*2);
+        ctx.fillStyle=point.outlier?"#9b2626":palette[Math.abs(point.cluster)%palette.length];
+        ctx.globalAlpha=.78;ctx.fill();ctx.globalAlpha=1;
+      });
+    }
+    window.addEventListener("resize",()=>{ if (metricData?.charts?.umap_2d) drawUmap(metricData.charts.umap_2d); });
+
+    function renderDonut(distribution,points) {
+      let parts = [];
+      if (distribution) {
+        parts = [
+          {label:"Normales",value:Number(distribution.normal)||0,color:"#2b6b3e"},
+          {label:"Atípicos LOF",value:Number(distribution.atipico)||0,color:"#9b2626"}
+        ];
+      } else if (points?.length) {
+        const counts = new Map();
+        points.forEach((point)=>counts.set(point.cluster,(counts.get(point.cluster)||0)+1));
+        parts = [...counts.entries()].sort((a,b)=>a[0]-b[0]).map(([cluster,value])=>({
+          label:`Clúster ${cluster}`,value,color:palette[Math.abs(cluster)%palette.length]
+        }));
+      }
+      const total=parts.reduce((sum,item)=>sum+item.value,0);
+      if (!total) { $("lofDonut").innerHTML='<div class="empty-state">No hay distribución LOF disponible en los reportes.</div>';return; }
+      const radius=68,circumference=2*Math.PI*radius;
+      let offset=0;
+      const circles=parts.map((part)=>{
+        const length=part.value/total*circumference;
+        const circle=`<circle cx="95" cy="95" r="${radius}" fill="none" stroke="${part.color}" stroke-width="24" stroke-dasharray="${length} ${circumference-length}" stroke-dashoffset="${-offset}" transform="rotate(-90 95 95)"/>`;
+        offset+=length;return circle;
+      }).join("");
+      $("lofDonut").innerHTML=`
+        <div class="donut-layout">
+          <svg class="donut-svg" viewBox="0 0 190 190" role="img" aria-label="Distribución del corpus">${circles}
+            <text x="95" y="91" text-anchor="middle" fill="#1e1a17" font-size="21" font-weight="700">${total}</text>
+            <text x="95" y="111" text-anchor="middle" fill="#5d554d" font-size="10">registros</text>
+          </svg>
+          <div class="legend">${parts.map((part)=>`
+            <div class="legend-row"><span class="legend-swatch" style="background:${part.color}"></span>
+            <span>${escapeHtml(part.label)}:</span><strong>${part.value} (${(part.value/total*100).toFixed(1)}%)</strong></div>`).join("")}</div>
+        </div><div class="source-note">Fuente: reportes LOF disponibles.</div>`;
+    }
+    function shortConfig(config) {
+      return String(config||"").replace(/^\d+\.\s*/,"").replaceAll(" + UMAP + "," · ").replaceAll(" + Leiden"," · Leiden").replaceAll(" + GMM"," · GMM");
+    }
+    function renderMetricBars(containerId,rows,key,label) {
+      const values=rows.map((row)=>Number(row[key])).filter(Number.isFinite);
+      if (!values.length) { $(containerId).innerHTML='<div class="empty-state">Métrica no disponible.</div>';return; }
+      let min=Math.min(0,...values),max=Math.max(0,...values);
+      if (min===max) max=min+1;
+      const width=980,left=390,right=72,rowHeight=35,top=10,height=rows.length*rowHeight+45,plotWidth=width-left-right;
+      const x=(value)=>left+(value-min)/(max-min)*plotWidth,zero=x(0);
+      const items=rows.map((row,index)=>{
+        const value=Number(row[key]);
+        if (!Number.isFinite(value)) return "";
+        const y=top+index*rowHeight;
+        const color=row.method==="gmm"?"#6d3b6e":(row.config||"").includes("FastText")?"#264d7a":(row.config||"").includes("Estructurales")?"#2b6b3e":"#c84b31";
+        return `<text x="${left-10}" y="${y+18}" text-anchor="end" fill="#5d554d" font-size="11">${escapeHtml(shortConfig(row.config))}</text>
+          <rect x="${Math.min(zero,x(value))}" y="${y+5}" width="${Math.max(1,Math.abs(x(value)-zero))}" height="19" rx="4" fill="${color}" opacity=".88"/>
+          <text x="${Math.max(zero,x(value))+6}" y="${y+19}" fill="#1e1a17" font-size="11">${value.toFixed(3)}</text>`;
+      }).join("");
+      $(containerId).innerHTML=`<svg class="chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(label)}">
+        <line x1="${zero}" y1="4" x2="${zero}" y2="${height-24}" stroke="#cfc5b7"/>
+        ${items}<text x="${left}" y="${height-7}" fill="#5d554d" font-size="10">${min.toFixed(2)}</text>
+        <text x="${width-right}" y="${height-7}" text-anchor="end" fill="#5d554d" font-size="10">${max.toFixed(2)}</text>
+      </svg>`;
+    }
+    function renderAblationCharts(rows) {
+      renderMetricBars("silhouetteChart",rows,"silhouette_cosine","Silhouette coseno por configuración de ablación");
+      renderMetricBars("ariChart",rows,"bootstrap_ari_mean","Estabilidad Bootstrap ARI por configuración");
+      renderMetricBars("npmiChart",rows,"npmi_mean","NPMI por configuración de ablación");
+    }
+    function renderLeidenSweep(rows) {
+      const valid=rows.filter((row)=>Number.isFinite(Number(row.resolution))&&Number.isFinite(Number(row.modularity)));
+      if (valid.length<2) { $("leidenSweep").innerHTML='<div class="empty-state">Barrido de modularidad no disponible.</div>';return; }
+      const W=600,H=260,pad=42,mods=valid.map((row)=>Number(row.modularity));
+      const min=Math.min(...mods),max=Math.max(...mods),range=max-min||1;
+      const x=(index)=>pad+index*(W-2*pad)/(valid.length-1);
+      const y=(value)=>H-pad-(value-min)/range*(H-2*pad);
+      const points=valid.map((row,index)=>`${x(index)},${y(Number(row.modularity))}`).join(" ");
+      $("leidenSweep").innerHTML=`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Modularidad Leiden según resolución">
+        <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#cfc5b7"/>
+        <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#cfc5b7"/>
+        <polyline points="${points}" fill="none" stroke="#2b6b3e" stroke-width="3"/>
+        ${valid.map((row,index)=>`<circle cx="${x(index)}" cy="${y(Number(row.modularity))}" r="4" fill="#2b6b3e"/>
+          <text x="${x(index)}" y="${H-pad+17}" text-anchor="middle" fill="#5d554d" font-size="10">${Number(row.resolution).toFixed(1)}</text>`).join("")}
+        <text x="${W/2}" y="${H-5}" text-anchor="middle" fill="#5d554d" font-size="11">Resolución</text>
+        <text x="12" y="${H/2}" text-anchor="middle" fill="#5d554d" font-size="11" transform="rotate(-90 12 ${H/2})">Modularidad</text>
+      </svg>`;
+    }
+    function renderAblationTable(rows) {
+      const columns=["config","method","n_clusters","silhouette_cosine","modularity","bootstrap_ari_mean","npmi_mean","bic"];
+      const headings=["Configuración","Método","Clústeres","Silhouette coseno","Modularidad","ARI bootstrap","NPMI","BIC"];
+      $("ablationTable").innerHTML=`<thead><tr>${headings.map((item)=>`<th>${item}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map((row)=>`<tr>${columns.map((key)=>`<td>${escapeHtml(row[key] ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody>`;
+      if (!rows.length) $("ablationTable").innerHTML='<tbody><tr><td>La tabla de ablación no está disponible.</td></tr></tbody>';
+    }
+
+    function renderTrainingGraph(activeNode, running) {
+      const columns = [
+        {id:"preprocess",title:"Preproceso",sub:"Texto → Tokens / Reglas",nodes:["Texto","Tokens","Reglas"]},
+        {id:"vectorization",title:"Vectorización",sub:"Representaciones",nodes:["PPMI+SVD 64D","FastText 64D","Ontología 15"]},
+        {id:"reduction",title:"Reducción",sub:"Espacios latentes",nodes:["UMAP 12D coseno","Autoencoder","Latente AE"]},
+        {id:"graph",title:"Grafo kNN / GMM / LOF",sub:"Agrupación y anomalías",nodes:["Comunidades Leiden","Mezclas GMM · EM","Atípicos LOF"]},
+        {id:"validation",title:"Validación",sub:"Evaluación no supervisada",nodes:["Intra / Inter-cluster","Modularidad · BIC","ARI · Ablación"]}
+      ];
+      const xs=[105,302,499,696,893], ys=[105,162,219], edgeClass=running?"edge-animated":"";
+      const points=columns.map((column,index)=>({
+        ...column,x:xs[index],points:column.nodes.map((label,row)=>({x:xs[index],y:ys[row],label}))
+      }));
+      const edges=[];
+      for (let index=0;index<points.length-1;index++) {
+        const from=points[index],to=points[index+1],highlight=running&&(activeNode===from.id||activeNode===to.id);
+        from.points.forEach((source)=>to.points.forEach((target)=>{
+          edges.push(`<line x1="${source.x+73}" y1="${source.y}" x2="${target.x-73}" y2="${target.y}" stroke="${highlight?"#c84b31":"#cfc5b4"}" stroke-opacity="${highlight?".78":".55"}" stroke-width="${highlight?"1.7":"1.1"}" class="${highlight?edgeClass:""}"/>`);
+        }));
+      }
+      const nodeSvg=points.map((column)=>`
+        <text x="${column.x}" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#1e1a17">${escapeHtml(column.title)}</text>
+        <text x="${column.x}" y="40" text-anchor="middle" font-size="9.5" fill="#5d554d">${escapeHtml(column.sub)}</text>
+        ${column.points.map((point)=>`<g class="graph-node ${running&&activeNode===column.id?"active":""}">
+          <rect x="${point.x-73}" y="${point.y-16}" width="146" height="32" rx="9" fill="${running&&activeNode===column.id?"#fff3ef":"#fffdf9"}" stroke="${running&&activeNode===column.id?"#c84b31":"#b8ab98"}" stroke-width="1.5"/>
+          <text x="${point.x}" y="${point.y+4}" text-anchor="middle" font-size="9.5" font-weight="650" fill="#1e1a17">${escapeHtml(point.label)}</text>
+        </g>`).join("")}
+      `).join("");
+      const active=running&&activeNode!=="idle";
+      $("trainingGraph").innerHTML=`
+        <svg viewBox="0 0 1000 355" width="100%" style="min-width:760px;max-height:360px" role="img" aria-label="Pipeline de preproceso, vectorización, reducción, grafo kNN y validación">
+          <defs><marker id="leidenFeedbackArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="#c84b31"/></marker></defs>
+          ${edges.join("")}
+          <path d="M893 246 L893 285 L302 285 L302 246" fill="none" stroke="#c84b31" stroke-opacity="${active?".95":".58"}" stroke-width="2" stroke-dasharray="6 5" class="${active?edgeClass:""}" marker-end="url(#leidenFeedbackArrow)"/>
+          ${nodeSvg}
+          <text x="600" y="311" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c84b31">← Sensibilidad de parámetros (resolución Leiden / k en GMM) · Ablación sin etiquetas</text>
+        </svg>`;
+    }
+
+    function renderLineChart(containerId, rows, xKey, series, xLabel, ariaLabel) {
+      const valid=rows.filter((row)=>Number.isFinite(Number(row[xKey]))&&series.some((item)=>Number.isFinite(Number(row[item.key]))));
+      if (!valid.length) {
+        $(containerId).innerHTML='<div class="empty-state">Los datos reales de esta fase aparecerán aquí al imprimirse o guardarse durante el pipeline.</div>';
+        return;
+      }
+      const W=600,H=240,left=58,right=40,top=24,bottom=48,plotW=W-left-right,plotH=H-top-bottom;
+      const xs=valid.map((row)=>Number(row[xKey])),minX=Math.min(...xs),maxX=Math.max(...xs);
+      const sx=(value)=>left+(value-minX)/(maxX-minX||1)*plotW;
+      const rendered=series.map((item,index)=>{
+        const values=valid.map((row)=>Number(row[item.key])).filter(Number.isFinite);
+        if (!values.length) return "";
+        const minY=Math.min(...values),maxY=Math.max(...values),sy=(value)=>top+plotH-(value-minY)/(maxY-minY||1)*plotH;
+        const points=valid.map((row)=>Number.isFinite(Number(row[item.key]))?`${sx(Number(row[xKey])).toFixed(1)},${sy(Number(row[item.key])).toFixed(1)}`:null).filter(Boolean);
+        return `<polyline points="${points.join(" ")}" fill="none" stroke="${item.color}" stroke-width="2.5"/>
+          ${valid.filter((row)=>Number.isFinite(Number(row[item.key]))).map((row)=>`<circle cx="${sx(Number(row[xKey])).toFixed(1)}" cy="${sy(Number(row[item.key])).toFixed(1)}" r="4" fill="${item.color}"><title>${escapeHtml(item.label)}: ${Number(row[item.key]).toFixed(4)} · ${xLabel}: ${Number(row[xKey])}</title></circle>`).join("")}
+          <text x="${left+index*150}" y="${H-8}" fill="${item.color}" font-size="10">● ${escapeHtml(item.label)} (${minY.toPrecision(3)}–${maxY.toPrecision(3)})</text>`;
+      }).join("");
+      const xTicks=[minX,(minX+maxX)/2,maxX].filter((value,index,array)=>array.indexOf(value)===index);
+      $(containerId).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(ariaLabel)}">
+        <line x1="${left}" y1="${top}" x2="${left}" y2="${top+plotH}" stroke="#cfc5b7"/>
+        <line x1="${left}" y1="${top+plotH}" x2="${W-right}" y2="${top+plotH}" stroke="#cfc5b7"/>
+        ${[0,1,2,3].map((tick)=>`<line x1="${left}" y1="${top+tick*plotH/3}" x2="${W-right}" y2="${top+tick*plotH/3}" stroke="#e5ded2"/>`).join("")}
+        ${rendered}
+        ${xTicks.map((value)=>`<text x="${sx(value)}" y="${top+plotH+17}" text-anchor="middle" fill="#5d554d" font-size="10">${value}</text>`).join("")}
+        <text x="${W/2}" y="${H-22}" text-anchor="middle" fill="#5d554d" font-size="10">${escapeHtml(xLabel)}</text>
+      </svg>`;
+    }
+
+    function renderTrainingLiveCharts(state) {
+      const live=state.live_metrics||{};
+      const useLive=Boolean(state.started_at);
+      const leiden=useLive?(live.leiden_sweep||[]):(metricData?.charts?.leiden_sweep||[]);
+      const gmm=useLive?(live.gmm_sweep||[]):(metricData?.charts?.gmm_sweep||[]);
+      renderLineChart("liveLeidenChart",leiden,"resolution",[
+        {key:"modularity",label:"Modularidad",color:"#2b6b3e"},
+        {key:"n_clusters",label:"N.º de clústeres",color:"#264d7a"}
+      ],"Resolución Leiden","Barrido real de resolución Leiden, modularidad y número de clústeres");
+      renderLineChart("liveGmmChart",gmm,"k",[
+        {key:"bic",label:"BIC",color:"#c84b31"},
+        {key:"aic",label:"AIC",color:"#6d3b6e"}
+      ],"Componentes k","Criterios BIC y AIC reales del barrido GMM");
+    }
+
+    async function startTraining() {
+      const button=$("trainBtn");
+      button.disabled=true;button.textContent="Iniciando...";
+      try {
+        const result=await requestJson("/api/leiden/train/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+        setBanner("");
+        updateTraining(result.status || {});
+        pollTraining();
+      } catch(error) {
+        setBanner(error.message,true);
+        button.disabled=false;button.textContent="Entrenar pipeline";
+      }
+    }
+    function updateTraining(state) {
+      const stage=state.stage||"idle",running=Boolean(state.running);
+      const currentIndex=phases.indexOf(stage);
+      $("phaseList").innerHTML=phases.map((phase,index)=>{
+        const className=state.stage==="done"||index<currentIndex?"done":phase===stage?"active":"";
+        const label=phase.replaceAll("_"," ");
+        return `<div class="phase ${className}">${escapeHtml(label)}</div>`;
+      }).join("");
+      $("stageLabel").textContent=state.stage_label||"Esperando entrenamiento";
+      $("progressText").textContent=`${Number(state.progress_pct)||0}%`;
+      $("progressBar").style.width=`${Math.max(0,Math.min(100,Number(state.progress_pct)||0))}%`;
+      $("logBox").textContent=(state.logs||[]).join("\n")||"Esperando logs...";
+      $("logBox").scrollTop=$("logBox").scrollHeight;
+      $("trainingTime").textContent=state.started_at?`Inicio: ${state.started_at}`:"";
+      renderTrainingGraph(state.active_node||"idle",running);
+      renderTrainingLiveCharts(state);
+      $("trainBtn").disabled=running;
+      $("trainBtn").textContent=running?"Entrenando...":"Reentrenar pipeline";
+    }
+    async function pollTraining() {
+      if (polling) return;
+      polling=true;
+      try {
+        let state=await requestJson("/api/leiden/train/status");
+        updateTraining(state);
+        while (state.running) {
+          await new Promise((resolve)=>setTimeout(resolve,900));
+          state=await requestJson("/api/leiden/train/status");
+          updateTraining(state);
+        }
+        if (state.stage==="done") {
+          await Promise.all([loadStatus(),loadMetrics()]);
+          setBanner("Pipeline completado; métricas y visualizaciones recargadas.");
+        } else if (state.error) {
+          setBanner(state.error,true);
+        }
+      } catch(error) {
+        setBanner(error.message,true);
+      } finally {
+        polling=false;
+        $("trainBtn").disabled=false;
+        $("trainBtn").textContent="Reentrenar pipeline";
+      }
+    }
+
+    $("phaseList").innerHTML=phases.map((phase)=>`<div class="phase">${escapeHtml(phase.replaceAll("_"," "))}</div>`).join("");
+    renderTrainingGraph("idle",false);
+    refreshPage().catch((error)=>setBanner(error.message,true));
+  </script>
+</body>
+</html>

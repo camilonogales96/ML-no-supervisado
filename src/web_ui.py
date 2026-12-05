@@ -8,6 +8,9 @@ Endpoints:
 - GET  /api/plots/png     -> Imagen PNG generada por matplotlib (reports/graficas_dbscan.png)
 - POST /api/predict       -> Sintetiza un pedido sobre {"texto": "..."}
 - POST /api/train/start   -> Entrena DBSCAN con nuevos hiperparámetros en segundo plano
+- GET  /leiden           -> Interfaz del modelo Leiden y métricas del pipeline
+- GET  /api/leiden/...   -> Estado, métricas, ejemplos y progreso de reentrenamiento
+- POST /api/leiden/...   -> Análisis de pedidos y reentrenamiento del pipeline
 """
 
 import json
@@ -26,10 +29,12 @@ if PROJECT_ROOT not in sys.path:
 
 from src.dbscan_model import SintetizadorPedidosDBSCAN
 from src.kmeans_service import KMeansService
+from src.leiden_service import LeidenService
 from src.train_dbscan import cargar_textos_sin_etiquetas
 
 UI_HTML_PATH = os.path.join(CURRENT_DIR, "ui", "index.html")
 KMEANS_UI_HTML_PATH = os.path.join(CURRENT_DIR, "ui", "kmeans.html")
+LEIDEN_UI_HTML_PATH = os.path.join(CURRENT_DIR, "ui", "leiden.html")
 ONTOLOGY_PATH = os.path.join(PROJECT_ROOT, "data", "menu_ontology.json")
 DATASET_DIR = os.path.join(PROJECT_ROOT, "data", "dataset")
 MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
@@ -236,7 +241,11 @@ class DBSCANService:
                 self._train_state["error"] = err
 
 
-def create_handler(service: DBSCANService, kmeans_service: KMeansService):
+def create_handler(
+    service: DBSCANService,
+    kmeans_service: KMeansService,
+    leiden_service: Optional[LeidenService] = None,
+):
     class DBSCANUIHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
             sys.stdout.write(f"[WEB] {self.address_string()} - {format % args}\n")
@@ -251,6 +260,19 @@ def create_handler(service: DBSCANService, kmeans_service: KMeansService):
 
         def do_GET(self) -> None:
             path = self.path.split("?")[0]
+            if path == "/leiden":
+                if not os.path.exists(LEIDEN_UI_HTML_PATH):
+                    self.send_error(404, "No se encontró src/ui/leiden.html")
+                    return
+                with open(LEIDEN_UI_HTML_PATH, "rb") as f:
+                    html = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
+                self.end_headers()
+                self.wfile.write(html)
+                return
+
             if path == "/kmeans":
                 if not os.path.exists(KMEANS_UI_HTML_PATH):
                     self.send_error(404, "No se encontró src/ui/kmeans.html")
@@ -279,6 +301,34 @@ def create_handler(service: DBSCANService, kmeans_service: KMeansService):
 
             if path == "/api/status":
                 self._send_json(service.get_status())
+                return
+
+            if path == "/api/leiden/status":
+                if leiden_service is None:
+                    self._send_json({"model_loaded": False, "load_error": "Servicio Leiden no inicializado"}, 503)
+                    return
+                self._send_json(leiden_service.get_status())
+                return
+
+            if path == "/api/leiden/metrics":
+                if leiden_service is None:
+                    self._send_json({"ok": False, "error": "Servicio Leiden no inicializado"}, 503)
+                    return
+                self._send_json(leiden_service.get_metrics())
+                return
+
+            if path == "/api/leiden/examples":
+                if leiden_service is None:
+                    self._send_json({"ok": False, "error": "Servicio Leiden no inicializado"}, 503)
+                    return
+                self._send_json(leiden_service.get_examples())
+                return
+
+            if path == "/api/leiden/train/status":
+                if leiden_service is None:
+                    self._send_json({"ok": False, "error": "Servicio Leiden no inicializado"}, 503)
+                    return
+                self._send_json(leiden_service.get_training_status())
                 return
 
             if path == "/api/kmeans/status":
@@ -334,6 +384,30 @@ def create_handler(service: DBSCANService, kmeans_service: KMeansService):
                 self._send_json(res, status=200 if res.get("ok") else 503)
                 return
 
+            if path == "/api/leiden/analyze":
+                if leiden_service is None:
+                    self._send_json({"ok": False, "error": "Servicio Leiden no inicializado"}, 503)
+                    return
+                texto = str(data.get("texto", "")).strip()
+                example_id = str(data.get("example_id", "")).strip() or None
+                try:
+                    result = leiden_service.analyze(texto or None, example_id)
+                except Exception as exc:
+                    result = {
+                        "ok": False,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                self._send_json(result, status=200 if result.get("ok") else 503)
+                return
+
+            if path == "/api/leiden/train/start":
+                if leiden_service is None:
+                    self._send_json({"ok": False, "error": "Servicio Leiden no inicializado"}, 503)
+                    return
+                result = leiden_service.start_training()
+                self._send_json(result, status=200 if result.get("ok") else 409)
+                return
+
             if path == "/api/train/start":
                 res = service.start_training(
                     eps=float(data.get("eps", 0.42)),
@@ -370,7 +444,11 @@ def launch_web_ui(
 ) -> None:
     service = DBSCANService()
     kmeans_service = KMeansService()
-    server = ThreadingHTTPServer((host, port), create_handler(service, kmeans_service))
+    leiden_service = LeidenService()
+    server = ThreadingHTTPServer(
+        (host, port),
+        create_handler(service, kmeans_service, leiden_service),
+    )
     url = f"http://{host}:{port}"
     print(f"Servidor DBSCAN activo en {url}")
     print("Presiona Ctrl+C para detener el servidor.")

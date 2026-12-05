@@ -108,6 +108,8 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .leiden-btn { right: 92px; }
+
     .kmeans-btn:disabled {
       cursor: wait;
       opacity: 0.65;
@@ -631,6 +633,9 @@
       <button class="kmeans-btn" id="kmeansAppBtn" type="button" title="Abrir la aplicación k-Means">
         k-Means
       </button>
+      <button class="kmeans-btn leiden-btn" id="leidenAppBtn" type="button" title="Abrir Leiden y GMM">
+        Leiden · GMM
+      </button>
     </header>
 
     <div class="banner" id="warningBanner">
@@ -871,6 +876,7 @@
     const warningBanner = document.getElementById("warningBanner");
     const warningText = document.getElementById("warningText");
     const kmeansAppBtn = document.getElementById("kmeansAppBtn");
+    const leidenAppBtn = document.getElementById("leidenAppBtn");
 
     let orderCounter = 0;
     let historyItems = [];
@@ -901,6 +907,9 @@
 
     kmeansAppBtn.addEventListener("click", () => {
       window.location.href = "/kmeans";
+    });
+    leidenAppBtn.addEventListener("click", () => {
+      window.location.href = "/leiden";
     });
 
     copyJsonBtn.addEventListener("click", async () => {
