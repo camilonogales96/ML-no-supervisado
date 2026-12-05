@@ -25,17 +25,17 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.dbscan_model import SintetizadorPedidosDBSCAN
+from src.kmeans_service import KMeansService
 from src.train_dbscan import cargar_textos_sin_etiquetas
 
 UI_HTML_PATH = os.path.join(CURRENT_DIR, "ui", "index.html")
+KMEANS_UI_HTML_PATH = os.path.join(CURRENT_DIR, "ui", "kmeans.html")
 ONTOLOGY_PATH = os.path.join(PROJECT_ROOT, "data", "menu_ontology.json")
 DATASET_DIR = os.path.join(PROJECT_ROOT, "data", "dataset")
 MODELS_DIR = os.path.join(PROJECT_ROOT, "models")
 MODEL_PATH = os.path.join(MODELS_DIR, "dbscan_modelo.joblib")
 METRICS_PATH = os.path.join(MODELS_DIR, "dbscan_metrics.json")
 PNG_PLOT_PATH = os.path.join(PROJECT_ROOT, "reports", "graficas_dbscan.png")
-
-
 class DBSCANService:
     """Gestiona el modelo DBSCAN en memoria, inferencia y entrenamiento en vivo."""
 
@@ -236,7 +236,7 @@ class DBSCANService:
                 self._train_state["error"] = err
 
 
-def create_handler(service: DBSCANService):
+def create_handler(service: DBSCANService, kmeans_service: KMeansService):
     class DBSCANUIHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
             sys.stdout.write(f"[WEB] {self.address_string()} - {format % args}\n")
@@ -251,6 +251,19 @@ def create_handler(service: DBSCANService):
 
         def do_GET(self) -> None:
             path = self.path.split("?")[0]
+            if path == "/kmeans":
+                if not os.path.exists(KMEANS_UI_HTML_PATH):
+                    self.send_error(404, "No se encontró src/ui/kmeans.html")
+                    return
+                with open(KMEANS_UI_HTML_PATH, "rb") as f:
+                    html = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html)))
+                self.end_headers()
+                self.wfile.write(html)
+                return
+
             if path in ("/", "/index.html"):
                 if not os.path.exists(UI_HTML_PATH):
                     self.send_error(404, "No se encontró src/ui/index.html")
@@ -266,6 +279,20 @@ def create_handler(service: DBSCANService):
 
             if path == "/api/status":
                 self._send_json(service.get_status())
+                return
+
+            if path == "/api/kmeans/status":
+                status = kmeans_service.get_status()
+                should_start = (
+                    status.get("ok")
+                    and not status.get("trained")
+                    and not status.get("training")
+                    and not status.get("error")
+                )
+                if should_start:
+                    kmeans_service.start_training()
+                    status = kmeans_service.get_status()
+                self._send_json(status)
                 return
 
             if path == "/api/train/status":
@@ -317,6 +344,20 @@ def create_handler(service: DBSCANService):
                 self._send_json(res, status=200 if res.get("ok") else 409)
                 return
 
+            if path == "/api/kmeans/train":
+                result = kmeans_service.start_training()
+                self._send_json(result, status=200 if result.get("ok") else 409)
+                return
+
+            if path == "/api/kmeans/analyze":
+                text = str(data.get("texto", "")).strip()
+                if not text:
+                    self._send_json({"ok": False, "error": "Escribe un mensaje para analizar."}, status=400)
+                    return
+                result = kmeans_service.analyze(text)
+                self._send_json(result, status=200 if result.get("ok") else 503)
+                return
+
             self.send_error(404, "Ruta no encontrada")
 
     return DBSCANUIHandler
@@ -328,7 +369,8 @@ def launch_web_ui(
     open_browser: bool = True,
 ) -> None:
     service = DBSCANService()
-    server = ThreadingHTTPServer((host, port), create_handler(service))
+    kmeans_service = KMeansService()
+    server = ThreadingHTTPServer((host, port), create_handler(service, kmeans_service))
     url = f"http://{host}:{port}"
     print(f"Servidor DBSCAN activo en {url}")
     print("Presiona Ctrl+C para detener el servidor.")

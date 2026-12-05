@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Pedidos · k-Means</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f2ea; --bg-subtle: #ede6d8; --paper: #fffdf9; --ink: #1e1a17;
+      --muted: #5d554d; --border: #dfd6c7; --accent: #c84b31; --green: #2b6b3e;
+      --blue: #264d7a; --amber: #9c5d0f; --radius: 14px;
+      --shadow: 0 2px 8px rgba(30, 26, 23, .05);
+      --cluster-0: #c84b31; --cluster-1: #2b6b3e; --cluster-2: #264d7a;
+      --cluster-3: #9c5d0f; --cluster-4: #6d3b6e; --cluster-5: #18848a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font: 15px/1.5 "Plus Jakarta Sans", system-ui, sans-serif;
+      background: radial-gradient(circle at 90% 8%, rgba(200,75,49,.07), transparent 32%),
+        radial-gradient(circle at 8% 92%, rgba(43,107,62,.06), transparent 36%), var(--bg);
+    }
+    .shell { max-width: 1260px; margin: auto; padding: 28px 24px 60px; }
+    header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; padding-bottom:20px; border-bottom:1.5px solid var(--border); margin-bottom:22px; }
+    .brand h1 { margin:0 0 4px; font:700 clamp(1.75rem,2.8vw,2.35rem)/1.2 Fraunces, Georgia, serif; letter-spacing:-.02em; }
+    .brand p { margin:0; color:var(--muted); font-size:.93rem; }
+    .header-meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .pill { display:inline-flex; gap:8px; align-items:center; padding:7px 13px; border:1px solid var(--border); border-radius:999px; background:var(--paper); font-size:.82rem; font-weight:600; }
+    .dot { width:9px; height:9px; border-radius:50%; background:var(--amber); }
+    .dot.ok { background:var(--green); box-shadow:0 0 0 3px rgba(43,107,62,.16); }
+    .tabs { display:inline-flex; gap:2px; padding:4px; border:1px solid var(--border); border-radius:11px; background:var(--bg-subtle); flex-wrap:wrap; }
+    button, select, input, textarea { font:inherit; }
+    button { cursor:pointer; }
+    .tab, .btn-quiet, .back-btn { border:0; border-radius:8px; background:transparent; color:var(--muted); padding:8px 13px; font-weight:600; }
+    .tab.active { color:var(--ink); background:var(--paper); box-shadow:var(--shadow); }
+    .back-btn { border:1px solid var(--border); background:var(--paper); border-radius:999px; color:var(--ink); }
+    .btn { border:0; border-radius:10px; padding:10px 16px; background:var(--accent); color:#fff; font-weight:700; }
+    .btn:hover { background:#a33822; }
+    .btn:disabled { opacity:.58; cursor:wait; }
+    .btn-quiet { border:1px solid var(--border); background:var(--paper); color:var(--ink); }
+    .banner { display:none; padding:12px 15px; border:1px solid #e6c78f; border-radius:12px; background:#fdf1dc; color:#6b3d06; margin-bottom:16px; }
+    .banner.visible { display:block; }
+    .view { display:none; }
+    .view.active { display:block; }
+    .panel, .metric { background:var(--paper); border:1px solid var(--border); border-radius:var(--radius); padding:19px; box-shadow:var(--shadow); }
+    .panel h2, .panel h3 { margin:0 0 10px; }
+    .panel h2 { font-size:1.03rem; }
+    .panel h3 { font-size:.84rem; color:var(--muted); letter-spacing:.035em; text-transform:uppercase; }
+    .subtle { color:var(--muted); font-size:.88rem; }
+    .input-panel { margin-bottom:18px; }
+    .input-row { display:flex; gap:9px; align-items:center; margin:12px 0 8px; }
+    .input-row label { white-space:nowrap; font-size:.86rem; }
+    select, input, textarea { min-width:0; border:1px solid var(--border); border-radius:9px; background:#fcfaf5; color:var(--ink); padding:9px 11px; }
+    select { flex:1; }
+    textarea { display:block; width:100%; min-height:88px; resize:vertical; }
+    .entry-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:stretch; }
+    .entry-row .btn { min-width:155px; }
+    .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch; }
+    .cluster-badge { border-radius:10px; background:#ede6d8; color:var(--ink); padding:10px 12px; font-weight:700; margin:12px 0; }
+    .detail-box, .summary-box { min-height:104px; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--border); border-radius:9px; background:#fcfaf5; padding:12px; font-size:.88rem; }
+    .note { padding:9px 11px; border-radius:9px; background:#fdf1dc; color:#7a4b09; font-size:.83rem; font-weight:600; margin:10px 0; }
+    .source { padding:9px 11px; border-radius:9px; background:#e7f3ea; color:#245d35; font-size:.82rem; font-weight:700; margin:10px 0; }
+    .table-wrap { max-width:100%; overflow:auto; border:1px solid var(--border); border-radius:9px; margin-top:10px; }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; }
+    th, td { padding:9px 10px; border-bottom:1px solid #eee7dc; text-align:left; vertical-align:top; }
+    th { position:sticky; top:0; background:#f3eee5; color:var(--muted); font-size:.75rem; white-space:nowrap; }
+    tr:last-child td { border-bottom:0; }
+    .examples { display:grid; gap:8px; margin:8px 0 0; }
+    .example { border:1px solid var(--border); border-radius:9px; padding:9px 11px; background:#fcfaf5; font-size:.84rem; }
+    .example strong { color:var(--green); margin-right:8px; }
+    .metrics-grid { display:grid; grid-template-columns:repeat(6,minmax(120px,1fr)); gap:10px; margin-bottom:14px; }
+    .metric { padding:12px 14px; }
+    .metric span { display:block; color:var(--muted); font-size:.76rem; }
+    .metric strong { display:block; font-size:1.2rem; margin-top:3px; }
+    .chart-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr); gap:16px; }
+    .chart { width:100%; min-height:275px; display:block; }
+    .chart-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+    .chart-controls button.active { background:var(--bg-subtle); color:var(--ink); }
+    .scatter-wrap { position:relative; }
+    #scatter { width:100%; height:380px; display:block; touch-action:none; }
+    .chart-note { font-size:.8rem; color:var(--muted); margin:4px 0 0; }
+    .bars { display:grid; gap:11px; }
+    .bar-row { display:grid; grid-template-columns:82px 1fr 90px; gap:9px; align-items:center; font-size:.8rem; }
+    .bar-track { height:13px; overflow:hidden; background:#eee7dc; border-radius:99px; }
+    .bar-fill { height:100%; border-radius:99px; }
+    .filters { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+    .filters select { flex:0 1 235px; }
+    .filters input { flex:1 1 220px; }
+    .count { margin-left:auto; color:var(--muted); font-size:.84rem; }
+    .loading { padding:28px; text-align:center; color:var(--muted); }
+    .empty { color:var(--muted); padding:17px 8px; text-align:center; }
+    @media (max-width:950px) { .metrics-grid { grid-template-columns:repeat(3,1fr); } .chart-grid { grid-template-columns:1fr; } }
+    @media (max-width:700px) {
+      .shell { padding:20px 14px 40px; }
+      .result-grid { grid-template-columns:1fr; }
+      .input-row { align-items:stretch; flex-direction:column; }
+      .entry-row { grid-template-columns:1fr; }
+      .entry-row .btn { min-height:42px; }
+      .metrics-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .chart { min-height:230px; }
+      #scatter { height:300px; }
+      .tabs { width:100%; }
+      .tab { flex:1; padding:7px 8px; font-size:.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <h1>Gestor de Pedidos · k-Means</h1>
+        <p>Agrupamiento no supervisado de pedidos · TF-IDF + k-Means + SVD 3D</p>
+      </div>
+      <div class="header-meta">
+        <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Cargando dataset...</span></div>
+        <button class="btn-quiet" id="trainBtn" type="button">Entrenar k-Means</button>
+        <button class="back-btn" id="backBtn" type="button">Volver a DBSCAN</button>
+      </div>
+    </header>
+
+    <div class="banner" id="errorBanner" role="alert"></div>
+    <nav class="tabs" role="tablist" aria-label="Secciones de k-Means">
+      <button class="tab active" data-tab="analysis" type="button">Pedido Directo y Clustering</button>
+      <button class="tab" data-tab="metrics" type="button">Gráficos 2D / 3D y Métricas</button>
+      <button class="tab" data-tab="explorer" type="button">Explorador y Comparación</button>
+    </nav>
+
+    <main>
+      <section class="view active" id="analysisView">
+        <div class="panel input-panel">
+          <h2>Entrada de mensaje o selección de registro del dataset</h2>
+          <div class="input-row">
+            <label for="recordSelect">Elegir del dataset:</label>
+            <select id="recordSelect"><option value="">Cargando registros...</option></select>
+            <button class="btn-quiet" id="demoBtn" type="button">Cargar ejemplo de prueba</button>
+          </div>
+          <div class="entry-row">
+            <textarea id="messageInput" placeholder="Escribe un pedido para analizar..." aria-label="Mensaje del cliente"></textarea>
+            <button class="btn" id="analyzeBtn" type="button">Analizar mensaje</button>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <section class="panel">
+            <h2>Bloque No Supervisado (k-Means sobre texto)</h2>
+            <div class="subtle">Asignación basada solo en TF-IDF (uni/bigramas) y distancia al centroide k-Means.</div>
+            <div class="cluster-badge" id="clusterBadge">Esperando entrenamiento...</div>
+            <div class="detail-box" id="clusterDetails">Los resultados del clustering aparecerán aquí.</div>
+            <h3 style="margin-top:16px">Ejemplos similares del mismo clúster</h3>
+            <div class="examples" id="similarExamples"><div class="empty">Analiza un mensaje para ver ejemplos similares.</div></div>
+          </section>
+
+          <section class="panel">
+            <h2>Bloque Pedido Directo / Filtrado</h2>
+            <div class="note">La extracción de la comanda es complementaria e independiente; no se usa para entrenar ni asignar los clústeres.</div>
+            <div class="source" id="sourceLabel">Origen: pendiente de análisis</div>
+            <div class="summary-box" id="orderSummary">La extracción directa del pedido aparecerá aquí.</div>
+            <h3 style="margin-top:14px">Ítems extraídos: cantidades, productos y modificaciones</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Cant.</th><th>Unidad</th><th>Producto normalizado</th><th>Exclusiones / Adiciones / Modificaciones</th></tr></thead>
+                <tbody id="itemsBody"><tr><td colspan="4" class="empty">Sin ítems analizados.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="metricsView">
+        <div class="metrics-grid">
+          <div class="metric"><span>Registros cargados</span><strong id="metricLoaded">—</strong></div>
+          <div class="metric"><span>Nulos / duplicados descartados</span><strong id="metricRemoved">—</strong></div>
+          <div class="metric"><span>Registros válidos</span><strong id="metricValid">—</strong></div>
+          <div class="metric"><span>Mejor k (silueta)</span><strong id="metricK">—</strong></div>
+          <div class="metric"><span>Coeficiente de silueta</span><strong id="metricSilhouette">—</strong></div>
+          <div class="metric"><span>Inercia k-Means</span><strong id="metricInertia">—</strong></div>
+        </div>
+        <div class="chart-grid">
+          <section class="panel">
+            <h2>Proyección TF-IDF + TruncatedSVD</h2>
+            <div class="chart-controls">
+              <button class="btn-quiet active" id="view3d" type="button">Vista 3D interactiva</button>
+              <button class="btn-quiet" id="view2d" type="button">Vista 2D</button>
+              <span class="subtle">Arrastra el gráfico para rotar la vista.</span>
+            </div>
+            <div class="scatter-wrap"><canvas id="scatter" aria-label="Proyección de mensajes y centroides"></canvas></div>
+            <p class="chart-note" id="varianceNote"></p>
+          </section>
+          <section class="panel">
+            <h2>Evaluación k = 3..6</h2>
+            <div id="evaluationChart" class="chart"></div>
+            <h3>Distribución por clúster</h3>
+            <div id="distributionChart" class="bars"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="explorerView">
+        <section class="panel">
+          <h2>Explorador de pedidos agrupados</h2>
+          <div class="filters">
+            <select id="clusterFilter" aria-label="Filtrar por clúster"><option value="">Todos los clústeres</option></select>
+            <input id="searchInput" type="search" placeholder="Buscar dentro del texto..." aria-label="Buscar texto" />
+            <button class="btn-quiet" id="clearFilters" type="button">Limpiar filtros</button>
+            <span class="count" id="recordCount">0 registros</span>
+          </div>
+          <div class="table-wrap" style="max-height:390px">
+            <table>
+              <thead><tr><th>ID</th><th>Clúster</th><th>Etiqueta</th><th>Similitud</th><th>Texto del pedido</th><th>Comanda registrada</th><th></th></tr></thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel" style="margin-top:16px">
+          <h2 id="comparisonTitle">Comparación de algoritmos no supervisados</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Algoritmo</th><th>Clústeres</th><th>Ruido</th><th>Silueta</th><th>ARI vs k-Means</th><th>Observación</th></tr></thead>
+              <tbody id="comparisonBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const palette = ["#c84b31", "#2b6b3e", "#264d7a", "#9c5d0f", "#6d3b6e", "#18848a"];
+    const errorBanner = document.getElementById("errorBanner");
+    const messageInput = document.getElementById("messageInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const trainBtn = document.getElementById("trainBtn");
+    let appStatus = null;
+    let is3d = true;
+    let rotation = -0.65;
+    let dragX = null;
+    let pollTimer = null;
+
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[char]));
+    const showError = (message) => { errorBanner.textContent = message; errorBanner.classList.add("visible"); };
+    const clearError = () => errorBanner.classList.remove("visible");
+    const format = (value, digits = 3) => Number(value).toFixed(digits);
+
+    document.querySelectorAll(".tab").forEach((button) => button.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((tab) => tab.classList.toggle("active", tab === button));
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === `${button.dataset.tab}View`));
+      if (button.dataset.tab === "metrics") drawScatter();
+    }));
+
+    document.getElementById("backBtn").addEventListener("click", () => { window.location.href = "/"; });
+    trainBtn.addEventListener("click", startTraining);
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      messageInput.value = "dos hamburguesas dobles sin cebolla y una porción de papas fritas";
+      if (appStatus?.trained) analyzeMessage();
+    });
+    document.getElementById("recordSelect").addEventListener("change", (event) => {
+      const row = appStatus?.model?.records?.find((item) => item.idx === Number(event.target.value));
+      if (row) {
+        messageInput.value = row.text;
+        if (appStatus.trained) analyzeMessage();
+      }
+    });
+    analyzeBtn.addEventListener("click", analyzeMessage);
+    messageInput.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") analyzeMessage();
+    });
+    document.getElementById("clusterFilter").addEventListener("change", renderExplorer);
+    document.getElementById("searchInput").addEventListener("input", renderExplorer);
+    document.getElementById("clearFilters").addEventListener("click", () => {
+      document.getElementById("clusterFilter").value = "";
+      document.getElementById("searchInput").value = "";
+      renderExplorer();
+    });
+    document.getElementById("view3d").addEventListener("click", () => setProjection(true));
+    document.getElementById("view2d").addEventListener("click", () => setProjection(false));
+    window.addEventListener("resize", () => { if (document.getElementById("metricsView").classList.contains("active")) drawScatter(); });
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok || data.ok === false) throw new Error(data.error || `Error HTTP ${response.status}`);
+      return data;
+    }
+
+    async function refreshStatus() {
+      try {
+        const status = await requestJson("/api/kmeans/status");
+        appStatus = status;
+        clearError();
+        document.getElementById("statusText").textContent = status.training
+          ? status.status
+          : status.trained ? `k-Means (k=${status.model.best_k}) · entrenamiento completado` : status.status;
+        document.getElementById("statusDot").classList.toggle("ok", status.trained);
+        trainBtn.disabled = status.training;
+        trainBtn.textContent = status.training ? "Entrenando..." : "Entrenar k-Means";
+        if (status.dataset) renderDataset(status.dataset);
+        if (status.trained) {
+          renderMetrics(status);
+          if (!document.getElementById("recordSelect").dataset.populated) {
+            populateDataset(status.model.records);
+            renderExplorer();
+            if (status.model.records.length) {
+              const first = status.model.records[0];
+              document.getElementById("recordSelect").value = String(first.idx);
+              messageInput.value = first.text;
+              await analyzeMessage();
+            }
+            document.getElementById("recordSelect").dataset.populated = "true";
+          }
+        }
+        if (status.training) {
+          if (!pollTimer) pollTimer = setInterval(refreshStatus, 1200);
+        } else if (status.error) {
+          showError(status.error);
+          clearInterval(pollTimer);
+          pollTimer = null;
+        } else {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function renderDataset(dataset) {
+      document.getElementById("metricLoaded").textContent = dataset.loaded;
+      document.getElementById("metricRemoved").textContent = dataset.empty_removed + dataset.duplicates_removed;
+      document.getElementById("metricValid").textContent = dataset.valid;
+      document.querySelector(".brand p").textContent =
+        `Fuente: ${dataset.source} · ${dataset.valid} registros válidos · TF-IDF + k-Means + SVD 3D`;
+    }
+
+    function populateDataset(records) {
+      const select = document.getElementById("recordSelect");
+      select.innerHTML = records.map((row) =>
+        `<option value="${row.idx}">${escapeHtml(row.id)} | ${escapeHtml(row.text.slice(0, 100))}</option>`
+      ).join("");
+      const clusters = [...new Set(records.map((row) => row.cluster))].sort((a, b) => a - b);
+      document.getElementById("clusterFilter").innerHTML =
+        '<option value="">Todos los clústeres</option>' +
+        clusters.map((cluster) => `<option value="${cluster}">Clúster ${cluster}</option>`).join("");
+    }
+
+    function renderMetrics(status) {
+      const model = status.model;
+      document.getElementById("metricK").textContent = model.best_k;
+      document.getElementById("metricSilhouette").textContent = format(model.silhouette, 4);
+      document.getElementById("metricInertia").textContent = format(model.inertia, 2);
+      const variance = model.explained_variance.map((value) => `${(value * 100).toFixed(1)}%`).join(" · ");
+      document.getElementById("varianceNote").textContent = `Varianza explicada por SVD: ${variance || "no disponible"}`;
+      renderEvaluation(model);
+      renderDistribution(model.distribution);
+      renderComparison(model);
+      renderExplorer();
+      drawScatter();
+    }
+
+    async function analyzeMessage() {
+      const text = messageInput.value.trim();
+      if (!text) return showError("Escribe o selecciona un mensaje para analizar.");
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analizando...";
+      try {
+        const result = await requestJson("/api/kmeans/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: text }),
+        });
+        clearError();
+        const badge = document.getElementById("clusterBadge");
+        badge.textContent = `Clúster asignado: ${result.cluster} — Similitud al centroide: ${format(result.similarity, 4)}`;
+        badge.style.background = palette[result.cluster % palette.length];
+        badge.style.color = "#fff";
+        document.getElementById("clusterDetails").textContent =
+          `Etiqueta interpretativa: ${result.label}\n` +
+          `Top términos TF-IDF del grupo: ${result.top_terms.join(", ") || "N/A"}\n` +
+          `Términos TF-IDF activos en el mensaje: ${result.message_terms.join(", ") || "Ninguno en vocabulario"}`;
+        document.getElementById("similarExamples").innerHTML = result.examples.length
+          ? result.examples.map((item) => `<div class="example"><strong>${format(item.similitud)}</strong>${escapeHtml(item.texto)}</div>`).join("")
+          : '<div class="empty">No se encontraron ejemplos del mismo clúster.</div>';
+        document.getElementById("sourceLabel").textContent = `Origen: ${result.source}`;
+        const summary = [];
+        if (result.stored_final) summary.push(`comanda_final: ${result.stored_final}`);
+        if (result.stored_order) summary.push(`comanda: ${result.stored_order}`);
+        summary.push(`Extracción directa: ${result.direct_order}`);
+        if (result.global_restrictions.length) summary.push(`Restricciones globales: ${result.global_restrictions.join(", ")}`);
+        document.getElementById("orderSummary").textContent = summary.join("\n");
+        document.getElementById("itemsBody").innerHTML = result.items.length
+          ? result.items.map((item) => `<tr><td>${escapeHtml(item.quantity)}</td><td>${escapeHtml(item.unit)}</td><td>${escapeHtml(item.product)}</td><td>${escapeHtml(item.modifications)}</td></tr>`).join("")
+          : '<tr><td colspan="4" class="empty">No se detectaron productos de pedido directo.</td></tr>';
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Analizar mensaje";
+      }
+    }
+
+    async function startTraining() {
+      trainBtn.disabled = true;
+      try {
+        await requestJson("/api/kmeans/train", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        if (!pollTimer) pollTimer = setInterval(refreshStatus, 1200);
+        await refreshStatus();
+      } catch (error) {
+        showError(error.message);
+        trainBtn.disabled = false;
+      }
+    }
+
+    function renderEvaluation(model) {
+      const metrics = model.eval_metrics;
+      if (!metrics.length) return;
+      const width = 520, height = 220, pad = 36;
+      const minSil = Math.min(...metrics.map((item) => item.silhouette));
+      const maxSil = Math.max(...metrics.map((item) => item.silhouette));
+      const minInertia = Math.min(...metrics.map((item) => item.inertia));
+      const maxInertia = Math.max(...metrics.map((item) => item.inertia));
+      const x = (index) => pad + index * (width - 2 * pad) / Math.max(1, metrics.length - 1);
+      const ySil = (value) => height - pad - (value - minSil) / (maxSil - minSil || 1) * (height - 2 * pad);
+      const yIn = (value) => height - pad - (value - minInertia) / (maxInertia - minInertia || 1) * (height - 2 * pad);
+      const line = (getter) => metrics.map((item, index) => `${x(index)},${getter(item)}`).join(" ");
+      document.getElementById("evaluationChart").innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="chart" role="img" aria-label="Silueta e inercia para k de 3 a 6">
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${height-pad}" stroke="#cfc5b7"/>
+          <line x1="${pad}" y1="${height-pad}" x2="${width-pad}" y2="${height-pad}" stroke="#cfc5b7"/>
+          <polyline points="${line((item) => ySil(item.silhouette))}" fill="none" stroke="#264d7a" stroke-width="3"/>
+          <polyline points="${line((item) => yIn(item.inertia))}" fill="none" stroke="#c84b31" stroke-width="3" stroke-dasharray="6 4"/>
+          ${metrics.map((item, index) => `<circle cx="${x(index)}" cy="${ySil(item.silhouette)}" r="5" fill="#264d7a"/><circle cx="${x(index)}" cy="${yIn(item.inertia)}" r="4" fill="#c84b31"/><text x="${x(index)}" y="${height-10}" text-anchor="middle" fill="#5d554d" font-size="12">k=${item.k}</text>`).join("")}
+          <text x="${pad}" y="18" fill="#264d7a" font-size="12">Silueta ━</text>
+          <text x="${pad+105}" y="18" fill="#c84b31" font-size="12">Inercia - -</text>
+        </svg>`;
+    }
+
+    function renderDistribution(distribution) {
+      const max = Math.max(1, ...distribution.map((item) => item.cantidad));
+      document.getElementById("distributionChart").innerHTML = distribution.map((item) => `
+        <div class="bar-row">
+          <strong>Clúster ${item.cluster}</strong>
+          <div class="bar-track"><div class="bar-fill" style="width:${item.cantidad / max * 100}%;background:${palette[item.cluster % palette.length]}"></div></div>
+          <span>${item.porcentaje}% (${item.cantidad})</span>
+        </div>`).join("");
+    }
+
+    function renderComparison(model) {
+      document.getElementById("comparisonTitle").textContent =
+        `Comparación no supervisada · muestra de ${model.comparison_sample_size} registros (máximo 500)`;
+      document.getElementById("comparisonBody").innerHTML = model.comparison.map((row) => `
+        <tr><td>${escapeHtml(row.modelo)}</td><td>${escapeHtml(row.clusters)}</td><td>${escapeHtml(row.ruido)}</td>
+        <td>${row.silueta == null ? "N/A" : format(row.silueta, 4)}</td><td>${format(row.ari_vs_kmeans, 3)}</td>
+        <td>${escapeHtml(row.nota)}</td></tr>`).join("");
+    }
+
+    function renderExplorer() {
+      if (!appStatus?.trained) return;
+      const filter = document.getElementById("clusterFilter").value;
+      const query = document.getElementById("searchInput").value.trim().toLocaleLowerCase();
+      const records = appStatus.model.records.filter((row) =>
+        (filter === "" || row.cluster === Number(filter)) && row.text.toLocaleLowerCase().includes(query)
+      );
+      document.getElementById("recordCount").textContent = `Mostrando ${records.length} de ${appStatus.model.records.length} registros`;
+      document.getElementById("recordsBody").innerHTML = records.map((row) => `
+        <tr><td>${escapeHtml(row.id)}</td><td>C${row.cluster}</td><td>${escapeHtml(row.label)}</td>
+        <td>${format(row.similarity)}</td><td>${escapeHtml(row.text)}</td><td>${escapeHtml(row.comanda || "(sin comanda)")}</td>
+        <td><button class="btn-quiet" data-record="${row.idx}" type="button">Analizar</button></td></tr>`).join("") ||
+        '<tr><td colspan="7" class="empty">No hay registros con esos filtros.</td></tr>';
+      document.querySelectorAll("[data-record]").forEach((button) => button.addEventListener("click", async () => {
+        const row = appStatus.model.records.find((item) => item.idx === Number(button.dataset.record));
+        if (!row) return;
+        document.getElementById("recordSelect").value = String(row.idx);
+        messageInput.value = row.text;
+        document.querySelector('[data-tab="analysis"]').click();
+        await analyzeMessage();
+      }));
+    }
+
+    function setProjection(use3d) {
+      is3d = use3d;
+      document.getElementById("view3d").classList.toggle("active", is3d);
+      document.getElementById("view2d").classList.toggle("active", !is3d);
+      drawScatter();
+    }
+
+    function drawScatter() {
+      if (!appStatus?.trained) return;
+      const canvas = document.getElementById("scatter");
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * ratio);
+      canvas.height = Math.round(rect.height * ratio);
+      const context = canvas.getContext("2d");
+      context.scale(ratio, ratio);
+      const width = rect.width, height = rect.height, pad = 34;
+      context.clearRect(0, 0, width, height);
+      context.strokeStyle = "#e5ded2";
+      context.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = pad + i * (height - 2 * pad) / 5;
+        context.beginPath(); context.moveTo(pad, y); context.lineTo(width-pad, y); context.stroke();
+      }
+      const records = appStatus.model.records;
+      const projected = records.map((row) => {
+        const [x0, y0, z0] = row.coords;
+        return is3d
+          ? { row, x: x0 * Math.cos(rotation) - y0 * Math.sin(rotation), y: x0 * Math.sin(rotation) + y0 * Math.cos(rotation) + z0 * .42 }
+          : { row, x: x0, y: y0 };
+      });
+      const xs = projected.map((point) => point.x), ys = projected.map((point) => point.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const px = (value) => pad + (value-minX)/(maxX-minX || 1)*(width-2*pad);
+      const py = (value) => height-pad-(value-minY)/(maxY-minY || 1)*(height-2*pad);
+      projected.forEach(({ row, x, y }) => {
+        context.beginPath(); context.arc(px(x), py(y), 5, 0, Math.PI*2);
+        context.fillStyle = palette[row.cluster % palette.length]; context.globalAlpha = .78;
+        context.fill(); context.globalAlpha = 1;
+      });
+      appStatus.model.distribution.forEach((cluster) => {
+        const members = projected.filter((point) => point.row.cluster === cluster.cluster);
+        if (!members.length) return;
+        const cx = members.reduce((sum, point) => sum + px(point.x), 0) / members.length;
+        const cy = members.reduce((sum, point) => sum + py(point.y), 0) / members.length;
+        context.strokeStyle = palette[cluster.cluster % palette.length];
+        context.lineWidth = 2.5;
+        context.strokeRect(cx-7, cy-7, 14, 14);
+        context.fillStyle = "#1e1a17";
+        context.font = "600 12px Plus Jakarta Sans, sans-serif";
+        context.fillText(`C${cluster.cluster}`, cx+10, cy-8);
+      });
+      context.fillStyle = "#5d554d";
+      context.font = "12px Plus Jakarta Sans, sans-serif";
+      context.fillText(is3d ? "Proyección rotatable · C1 / C2 / C3" : "Componente 1 / Componente 2", pad, height-8);
+    }
+
+    const scatter = document.getElementById("scatter");
+    scatter.addEventListener("pointerdown", (event) => { dragX = event.clientX; scatter.setPointerCapture(event.pointerId); });
+    scatter.addEventListener("pointermove", (event) => {
+      if (dragX === null || !is3d) return;
+      rotation += (event.clientX - dragX) * .012;
+      dragX = event.clientX;
+      drawScatter();
+    });
+    scatter.addEventListener("pointerup", () => { dragX = null; });
+    scatter.addEventListener("pointercancel", () => { dragX = null; });
+
+    refreshStatus();
+  </script>
+</body>
+</html>

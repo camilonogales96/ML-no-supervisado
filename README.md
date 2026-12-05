@@ -83,6 +83,8 @@ python src/main.py --train
 python src/main.py --port 8050 --no-browser
 ```
 
+Desde el botón **k-Means** del encabezado se abre su interfaz web, con el mismo estilo visual y sus secciones de análisis, métricas/gráficas y explorador/comparación. La lógica del modelo está en `src/kmeans_model.py` y reutiliza los datos de `data/`; el entrenamiento desde la web no escribe archivos generados.
+
 ---
 
 ## Documentación adicional
