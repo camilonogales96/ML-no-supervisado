@@ -214,17 +214,30 @@ class LeidenService:
             [text], [tokens_base], [tokens_nostop]
         )
         combined = normalize(np.hstack([ppmi, scaled_struct]), norm="l2").astype(np.float32)
-        projected = normalize(
-            self._bundle["umap_model"].transform(combined), norm="l2"
-        ).astype(np.float32)
+        similarities = cosine_similarity(combined, self._corpus_vectors)[0]
+        order = np.argsort(-similarities)
+
+        # Proyección segura en el espacio UMAP usando interpolación k-NN sobre embedding_
+        # (evita access violation de Numba al ejecutar umap_model.transform() en otro entorno/Python)
+        umap_emb = getattr(self._bundle.get("umap_model"), "embedding_", None)
+        if umap_emb is not None and len(umap_emb) == len(self._corpus_vectors):
+            top_k = order[: min(15, len(order))]
+            weights = np.clip(similarities[top_k], 1e-6, None).astype(np.float32)
+            weights = weights / np.sum(weights)
+            projected = normalize(
+                np.sum(umap_emb[top_k] * weights[:, None], axis=0, keepdims=True),
+                norm="l2",
+            ).astype(np.float32)
+        else:
+            projected = normalize(
+                self._bundle["umap_model"].transform(combined), norm="l2"
+            ).astype(np.float32)
 
         probabilities = self._bundle["gmm_model"].predict_proba(projected)[0]
         gmm_order = np.argsort(-probabilities)
         lof_prediction = int(self._bundle["lof_model"].predict(combined)[0])
         lof_score = float(-self._bundle["lof_model"].score_samples(combined)[0])
 
-        similarities = cosine_similarity(combined, self._corpus_vectors)[0]
-        order = np.argsort(-similarities)
         nearest_index = int(order[0])
         leiden_cluster = (
             int(self._leiden_labels[nearest_index])
