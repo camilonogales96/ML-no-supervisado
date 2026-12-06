@@ -570,13 +570,14 @@ class SintetizadorPedidosDBSCAN:
             except Exception:
                 ch_index = None
 
-        # Puntos para Scatter 2D (hasta 450 puntos representativos)
-        step = max(1, len(clausulas) // 450)
+        # Puntos para Scatter 2D (~1,200 puntos representativos) + regiones de densidad por clúster
+        step = max(1, len(clausulas) // 1200)
         scatter_points = []
         for i in range(0, len(clausulas), step):
             lbl = int(labels[i])
             tipo_pto = "noise" if lbl == -1 else ("core" if i in core_set else "border")
             rol_pto = "ruido" if lbl == -1 else self.cluster_profiles[lbl]["rol"]
+            etiq_pto = "Ruido (-1)" if lbl == -1 else self.cluster_profiles[lbl]["etiqueta"]
             scatter_points.append(
                 {
                     "x": round(float(coords_2d[i, 0]), 4),
@@ -584,8 +585,40 @@ class SintetizadorPedidosDBSCAN:
                     "cluster": lbl,
                     "tipo": tipo_pto,
                     "rol": rol_pto,
+                    "etiqueta": etiq_pto,
                     "density": int(local_densities[i]),
                     "texto": clausulas[i][:70],
+                }
+            )
+
+        clusters_list = sorted(
+            self.cluster_profiles.values(),
+            key=lambda c: c["size"],
+            reverse=True,
+        )
+
+        # Regiones de densidad 2D para los 16 clústeres principales descubiertos por DBSCAN
+        density_cluster_regions = []
+        for cprof in clusters_list[:16]:
+            cid = cprof["cluster_id"]
+            idxs = np.where(labels == cid)[0]
+            if len(idxs) == 0:
+                continue
+            pts_c = coords_2d[idxs]
+            cx = float(np.mean(pts_c[:, 0]))
+            cy = float(np.mean(pts_c[:, 1]))
+            dists_2d = np.sqrt((pts_c[:, 0] - cx) ** 2 + (pts_c[:, 1] - cy) ** 2)
+            rad = float(np.percentile(dists_2d, 90)) if len(dists_2d) > 1 else 0.03
+            density_cluster_regions.append(
+                {
+                    "cluster_id": int(cid),
+                    "etiqueta": cprof["etiqueta"],
+                    "rol": cprof["rol"],
+                    "size": int(len(idxs)),
+                    "cx": round(cx, 4),
+                    "cy": round(cy, 4),
+                    "radius": round(max(0.025, rad), 4),
+                    "mean_density": round(float(np.mean(local_densities[idxs])), 1),
                 }
             )
 
@@ -602,11 +635,6 @@ class SintetizadorPedidosDBSCAN:
         avg_reduction = round(float(np.mean(reducciones)), 2) if reducciones else 0.0
         elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
 
-        clusters_list = sorted(
-            self.cluster_profiles.values(),
-            key=lambda c: c["size"],
-            reverse=True,
-        )
         n_prod_clusters = sum(1 for c in clusters_list if c["rol"] == "producto")
         n_cortesia_clusters = sum(1 for c in clusters_list if c["rol"] == "cortesia_relleno")
 
@@ -643,6 +671,7 @@ class SintetizadorPedidosDBSCAN:
             "density_stats": density_stats,
             "density_histogram": density_histogram,
             "density_sorted_curve": density_sorted_curve,
+            "density_cluster_regions": density_cluster_regions,
         }
 
         reportar("done", f"Entrenamiento DBSCAN completado en {elapsed_ms} ms ({n_clusters} clústeres).", 100.0)
@@ -829,23 +858,49 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8, loc="best")
         ax.grid(alpha=0.25)
 
-        # 2. Gráfica de Densidad Local DBSCAN (histograma por rangos de vecinos en radio eps)
+        # 2. Gráfica de Agrupaciones de Puntos por Densidad (coloreado por cada clúster DBSCAN)
         ax = axes[0, 1]
         ax.set_facecolor("#fffdf9")
-        dh = self.metrics.get("density_histogram", [])
-        if dh:
-            labels_h = [b["label"] for b in dh]
-            counts_h = [b["count"] for b in dh]
-            colors_h = [
-                "#9b2626" if b["zone"] == "ruido" else ("#9c5d0f" if b["zone"] == "borde" else "#2b6b3e")
-                for b in dh
-            ]
-            ax.bar(range(len(labels_h)), counts_h, color=colors_h, alpha=0.88)
-            ax.set_xticks(range(len(labels_h)))
-            ax.set_xticklabels(labels_h, rotation=24, ha="right", fontsize=8)
-        ax.set_title(f"Densidad Local DBSCAN (Vecinos en radio eps={self.eps})", fontsize=10, fontweight="bold")
-        ax.set_ylabel("Cantidad de cláusulas")
-        ax.grid(axis="y", alpha=0.25)
+        paleta = [
+            "#c84b31", "#2b6b3e", "#264d7a", "#9c5d0f", "#6d3b6e", "#18848a",
+            "#d97706", "#059669", "#4f46e5", "#be185d", "#0284c7", "#65a30d",
+        ]
+        regiones = self.metrics.get("density_cluster_regions", [])
+        top_cids = [r["cluster_id"] for r in regiones[:12]]
+        cid_to_color = {cid: paleta[idx % len(paleta)] for idx, cid in enumerate(top_cids)}
+
+        # Ruido (-1) en fondo con 'x' gris/roja
+        ax.scatter(
+            [p["x"] for p in pts if p["cluster"] == -1],
+            [p["y"] for p in pts if p["cluster"] == -1],
+            c="#b8aba0", marker="x", s=16, alpha=0.55, label="Ruido (-1)",
+        )
+        # Otros clústeres menores
+        ax.scatter(
+            [p["x"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color],
+            [p["y"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color],
+            c="#78716c", s=14, alpha=0.45, label="Otros clústeres",
+        )
+        # Top clústeres por densidad con halo y puntos Core/Borde
+        for idx_r, reg in enumerate(regiones[:12]):
+            cid = reg["cluster_id"]
+            col = cid_to_color[cid]
+            halo = plt.Circle((reg["cx"], reg["cy"]), reg["radius"], color=col, alpha=0.10, zorder=1)
+            borde = plt.Circle((reg["cx"], reg["cy"]), reg["radius"], color=col, fill=False, linestyle="--", linewidth=0.9, alpha=0.5, zorder=2)
+            ax.add_patch(halo)
+            ax.add_patch(borde)
+            sub_pts = [p for p in pts if p["cluster"] == cid]
+            lbl_short = f"C{cid}: {reg['etiqueta'][:14]}" if idx_r < 6 else None
+            ax.scatter(
+                [p["x"] for p in sub_pts],
+                [p["y"] for p in sub_pts],
+                c=col, s=24, alpha=0.88, edgecolors="#ffffff", linewidths=0.35, label=lbl_short, zorder=3,
+            )
+        ax.set_title("Agrupaciones por Densidad DBSCAN (Clústeres + Halos)", fontsize=10, fontweight="bold")
+        ax.set_xlabel("Componente 1")
+        ax.set_ylabel("Componente 2")
+        ax.legend(fontsize=7, loc="best", ncol=2)
+        ax.grid(alpha=0.25)
 
         # 3. Curva k-Distance (codo para elegir eps)
         ax = axes[0, 2]

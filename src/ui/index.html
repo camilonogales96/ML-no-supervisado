@@ -69,7 +69,6 @@
     }
 
     .brand p { margin: 0; color: var(--ink-muted); font-size: 0.92rem; }
-
     .header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .status-pill {
@@ -88,7 +87,6 @@
     .dot.ok { background: var(--basil); box-shadow: 0 0 0 3px rgba(43, 107, 62, 0.18); }
     .dot.warn { background: var(--amber); box-shadow: 0 0 0 3px rgba(156, 93, 15, 0.18); }
 
-    /* Top-level model tabs */
     .model-tabs {
       display: inline-flex;
       background: var(--bg-subtle);
@@ -112,13 +110,8 @@
       transition: all 0.18s ease;
     }
 
-    .model-tab-btn.active {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-    }
+    .model-tab-btn.active { background: var(--accent); color: #fff; box-shadow: var(--shadow-sm); }
 
-    /* Subtabs per model */
     .subbar {
       display: flex;
       justify-content: space-between;
@@ -151,11 +144,7 @@
       transition: all 0.18s ease;
     }
 
-    .tab-btn.active {
-      background: var(--paper);
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-    }
+    .tab-btn.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
 
     .model-section { display: none; }
     .model-section.active { display: block; }
@@ -204,14 +193,11 @@
       color: var(--ink-muted);
     }
 
-    textarea, select, input {
-      font-family: inherit;
-      color: var(--ink);
-    }
+    textarea, select, input { font-family: inherit; color: var(--ink); }
 
     textarea {
       width: 100%;
-      min-height: 116px;
+      min-height: 110px;
       padding: 13px 15px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
@@ -220,7 +206,12 @@
       resize: vertical;
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.14); background: #fff; }
+    textarea:focus, select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.14);
+      background: #fff;
+    }
 
     .composer-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 
@@ -254,6 +245,7 @@
       align-items: center;
     }
     .btn-ghost:hover { background: var(--bg-subtle); color: var(--ink); }
+    .btn-ghost.active { background: var(--bg-subtle); color: var(--ink); border-color: var(--accent); }
 
     .examples-label { margin: 16px 0 8px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
     .chips { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -270,7 +262,6 @@
     }
     .chip:hover { border-color: var(--accent); background: #fff; color: var(--accent-dark); }
 
-    /* Ticket */
     .ticket {
       background: #fffefb;
       border: 1.5px solid var(--ink);
@@ -288,7 +279,7 @@
     .intent-consulta_o_ruido, .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-red { background: var(--crimson-bg); color: var(--crimson); }
 
-    .order-text { font-family: "JetBrains Mono", monospace; font-size: 1.04rem; font-weight: 600; color: var(--ink); margin: 4px 0 8px; word-break: break-word; }
+    .order-text { font-family: "JetBrains Mono", monospace; font-size: 1.02rem; font-weight: 600; color: var(--ink); margin: 4px 0 8px; word-break: break-word; white-space: pre-wrap; }
     .ticket-foot { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--ink-muted); border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
 
     .clause-list { display: flex; flex-direction: column; gap: 8px; }
@@ -296,7 +287,7 @@
     .clause-card.retenido_pedido { background: var(--basil-bg); border-color: #b4d8be; }
     .clause-card.descartado_cortesia { background: var(--slate-bg); border-color: #b9d2eb; opacity: 0.9; }
     .clause-card.nota_atipica { background: var(--amber-bg); border-color: #eccd98; }
-    .clause-text { font-weight: 600; font-size: 0.86rem; }
+    .clause-text { font-weight: 600; font-size: 0.85rem; }
     .clause-meta { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--ink-muted); }
 
     pre.json-box { margin: 0; padding: 13px; border-radius: 10px; background: #1f1c19; color: #f3ede2; font-family: "JetBrains Mono", monospace; font-size: 0.78rem; overflow-x: auto; max-height: 250px; }
@@ -308,7 +299,6 @@
 
     .empty-state { text-align: center; padding: 22px 12px; color: var(--ink-muted); font-size: 0.88rem; }
 
-    /* KPIs & Charts */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 13px; margin-bottom: 20px; }
     .kpi-card { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; box-shadow: var(--shadow-sm); }
     .kpi-card .label { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
@@ -319,24 +309,25 @@
     .compare-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
     @media (max-width: 960px) { .compare-grid-3 { grid-template-columns: 1fr; } }
 
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 9px; font-size: 0.77rem; color: var(--ink-muted); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 9px; font-size: 0.76rem; color: var(--ink-muted); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
     .donut-wrap { display: flex; align-items: center; justify-content: space-around; gap: 14px; flex-wrap: wrap; }
 
-    .bar-row { display: grid; grid-template-columns: 180px 1fr 64px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.81rem; }
+    .bar-row { display: grid; grid-template-columns: 180px 1fr 82px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.81rem; }
+    .prob-row { display: grid; grid-template-columns: 82px 1fr 68px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.78rem; }
     .bar-track { height: 12px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
 
     .metrics-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
     .metrics-table th, .metrics-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    .metrics-table th { color: var(--ink-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; background: #f8f4ec; }
+    .metrics-table th { color: var(--ink-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; background: #f8f4ec; position: sticky; top: 0; }
+    .table-wrap { max-height: 330px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
     .pill-rol { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; }
     .pill-producto { background: var(--basil-bg); color: var(--basil); }
     .pill-cortesia { background: var(--slate-bg); color: var(--slate); }
 
-    /* Controls & Training */
     .train-controls { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 12px; align-items: end; }
     @media (max-width: 860px) { .train-controls { grid-template-columns: 1fr 1fr; } }
     .field label { display: block; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 5px; }
@@ -356,6 +347,25 @@
     .log-box { margin: 0; padding: 13px; border-radius: 10px; background: #1f1c19; color: #e8e0d2; font-family: "JetBrains Mono", monospace; font-size: 0.77rem; line-height: 1.55; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
     .png-preview { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
     .token-pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; background: var(--slate-bg); color: var(--slate); font-family: "JetBrains Mono", monospace; font-size: 0.76rem; margin: 2px 4px 2px 0; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .feature-card { display: flex; justify-content: space-between; gap: 8px; border: 1px solid #eee7dc; border-radius: 8px; background: #fcfaf5; padding: 7px 9px; font-size: 0.78rem; }
+    .feature-card span { color: var(--ink-muted); }
+    .feature-card strong { font-family: "JetBrains Mono", monospace; }
+
+    .phase-list { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 8px; margin: 14px 0 18px; }
+    @media (max-width: 900px) { .phase-list { grid-template-columns: repeat(3, 1fr); } }
+    .phase { padding: 9px 7px; border: 1px solid var(--border); border-radius: 10px; background: #fcfaf5; text-align: center; color: var(--ink-muted); font-size: 0.73rem; font-weight: 700; text-transform: uppercase; }
+    .phase::before { content: ""; display: block; width: 9px; height: 9px; border-radius: 50%; margin: 0 auto 5px; background: #c9c0b4; }
+    .phase.active { color: var(--accent-dark); border-color: var(--accent); background: #fff8f5; }
+    .phase.active::before { background: var(--accent); box-shadow: 0 0 0 4px rgba(200, 75, 49, 0.14); }
+    .phase.done { color: var(--basil); border-color: #b4d8be; background: var(--basil-bg); }
+    .phase.done::before { background: var(--basil); }
+
+    .canvas-plot { width: 100%; height: 340px; display: block; background: #fcfaf5; border: 1px solid var(--border); border-radius: 10px; touch-action: none; }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .filters-row select { flex: 0 1 220px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: #fcfaf5; }
+    .filters-row input { flex: 1 1 200px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: #fcfaf5; }
   </style>
 </head>
 <body>
@@ -444,37 +454,26 @@
         </div>
       </div>
 
-      <!-- DBSCAN: Dataset y Modelo (Métricas + Gráfica de Densidad) -->
+      <!-- DBSCAN: Dataset y Modelo (Incluye Agrupaciones de Puntos por Densidad) -->
       <div class="sub-view" id="dbscan-metricas">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- NUEVA FILA: GRÁFICAS DE DENSIDAD DBSCAN -->
+        <!-- FILA PRINCIPAL: AGRUPACIONES POR DENSIDAD DBSCAN -->
         <div class="charts-grid">
           <div class="panel">
             <div class="panel-title">
-              <span>Gráfica de Densidad Local DBSCAN (Vecinos en radio eps)</span>
+              <span>Agrupaciones de Puntos por Densidad (Clústeres DBSCAN + Halos)</span>
               <span id="densityStatsLabel" style="text-transform:none;font-weight:500;"></span>
             </div>
-            <div id="densityHistChart"></div>
-            <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch" style="background:#9b2626;"></span>Aislado / Ruido (ρ = 1)</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:#9c5d0f;"></span>Baja densidad (&lt; min_samples)</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:#2b6b3e;"></span>Alta densidad / Core (≥ min_samples)</span>
-            </div>
+            <div id="densityClusterPlot"></div>
+            <div class="chart-legend" id="densityClusterLegend"></div>
           </div>
 
           <div class="panel">
             <div class="panel-title">
-              <span>Perfil de Densidad Ordenada (Umbral min_samples)</span>
-              <span style="text-transform:none;font-weight:500;">Línea roja = min_samples</span>
+              <span>Mapa por Rol Semántico (Producto vs. Cortesía vs. Ruido)</span>
+              <span id="svdVarLabel" style="text-transform:none;font-weight:500;"></span>
             </div>
-            <div id="densityCurveChart"></div>
-          </div>
-        </div>
-
-        <div class="charts-grid">
-          <div class="panel">
-            <div class="panel-title"><span>Proyección 2D de Clústeres DBSCAN (TruncatedSVD)</span><span id="svdVarLabel" style="text-transform:none;font-weight:500;"></span></div>
             <div id="scatterChart"></div>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-swatch" style="background:#2b6b3e;"></span>Producto</span>
@@ -482,9 +481,16 @@
               <span class="legend-item"><span class="legend-swatch" style="background:#9b2626;"></span>Ruido (-1)</span>
             </div>
           </div>
+        </div>
+
+        <div class="charts-grid">
           <div class="panel">
             <div class="panel-title"><span>Composición de Puntos DBSCAN (Core / Borde / Ruido)</span></div>
             <div id="donutChart" class="donut-wrap"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span>Perfil de Densidad Ordenada (Umbral min_samples)</span><span style="text-transform:none;font-weight:500;">Línea roja = min_samples</span></div>
+            <div id="densityCurveChart"></div>
           </div>
         </div>
 
@@ -502,7 +508,7 @@
         <div class="panel" style="margin-bottom:20px;">
           <div class="panel-title"><span>Top Clústeres Descubiertos sin Etiquetas</span><span style="text-transform:none;font-weight:500;">Perfilado automático contra el menú</span></div>
           <div id="clusterBarChart" style="margin-bottom:16px;"></div>
-          <div style="overflow-x:auto;"><table class="metrics-table" id="clustersTable"></table></div>
+          <div class="table-wrap"><table class="metrics-table" id="clustersTable"></table></div>
         </div>
 
         <div class="panel">
@@ -540,7 +546,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- MODELO 2: K-MEANS (ricardo-alex)                          -->
+    <!-- MODELO 2: K-MEANS (ricardo-alex - COMPLETO)               -->
     <!-- ========================================================= -->
     <section class="model-section" id="sec-kmeans">
       <div class="subbar">
@@ -557,7 +563,14 @@
         <div class="workspace">
           <section>
             <div class="panel">
-              <div class="panel-title"><span>Mensaje del Cliente (k-Means)</span></div>
+              <div class="panel-title">
+                <span>Mensaje del Cliente (k-Means)</span>
+                <button class="btn-ghost" id="kmDemoBtn" type="button" style="padding:4px 10px;">Cargar ejemplo</button>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="kmRecordSelect">Registro del dataset</label>
+                <select id="kmRecordSelect"><option value="">Cargando registros...</option></select>
+              </div>
               <textarea id="kmInput" placeholder="Ej.: Hola, quisiera pedir 2 hamburguesas dobles sin cebolla y una coca cola por favor"></textarea>
               <div class="composer-actions">
                 <button class="btn-ghost" id="kmClearBtn" type="button">Limpiar</button>
@@ -583,28 +596,68 @@
               </div>
             </div>
             <div class="panel" style="margin-bottom:16px;">
-              <div class="panel-title"><span>Términos Clave del Clúster y Ejemplos Similares</span></div>
+              <div class="panel-title"><span>Detalles del Clúster y Ejemplos Similares</span></div>
+              <pre class="json-box" id="kmDetailsBox" style="background:#fcfaf5;color:var(--ink);border:1px solid var(--border);margin-bottom:10px;">Los detalles del agrupamiento aparecerán aquí.</pre>
               <div id="kmTermsBox" style="margin-bottom:10px;"></div>
               <div id="kmExamplesBox" class="clause-list"><div class="empty-state" style="padding:10px;">Los vecinos más cercanos aparecerán aquí.</div></div>
             </div>
             <div class="panel">
               <div class="panel-title"><span>Ítems Extraídos</span></div>
-              <div style="overflow-x:auto;"><table class="metrics-table" id="kmItemsTable"></table></div>
+              <div class="table-wrap"><table class="metrics-table" id="kmItemsTable"></table></div>
             </div>
           </section>
         </div>
       </div>
 
-      <!-- K-MEANS: Dataset y Modelo -->
+      <!-- K-MEANS: Dataset y Modelo (3D Rotable + Codo + Distribución + Explorador) -->
       <div class="sub-view" id="kmeans-metricas">
         <div class="kpi-grid" id="kmKpiGrid"></div>
+
         <div class="charts-grid">
-          <div class="panel"><div class="panel-title"><span>Evaluación de k (Método del Codo · Inercia vs Silhouette)</span></div><div id="kmElbowChart"></div></div>
-          <div class="panel"><div class="panel-title"><span>Distribución de Clústeres k-Means</span></div><div id="kmDistChart"></div></div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Proyección SVD de Mensajes y Centroides k-Means</span>
+              <span style="display:inline-flex;gap:6px;">
+                <button class="btn-ghost active" id="kmView3d" type="button" style="padding:3px 9px;">Vista 3D</button>
+                <button class="btn-ghost" id="kmView2d" type="button" style="padding:3px 9px;">Vista 2D</button>
+              </span>
+            </div>
+            <canvas id="kmScatterCanvas" class="canvas-plot"></canvas>
+            <div id="kmVarianceNote" style="font-size:0.78rem;color:var(--ink-muted);margin-top:7px;">Arrastra horizontalmente en Vista 3D para rotar · Cuadrados = Centroides C₀..Cₖ</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>Evaluación de k (Silueta vs. Inercia para k=3..6)</span></div>
+            <div id="kmElbowChart"></div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#264d7a;"></span>Coeficiente de Silueta</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#c84b31;"></span>Inercia (SSE)</span>
+            </div>
+          </div>
         </div>
+
         <div class="charts-grid">
-          <div class="panel"><div class="panel-title"><span>Proyección 2D (SVD) de Clústeres k-Means</span></div><div id="kmScatterChart"></div></div>
-          <div class="panel"><div class="panel-title"><span>Comparación Interna (k-Means vs Jerárquico vs DBSCAN en muestra)</span></div><div style="overflow-x:auto;"><table class="metrics-table" id="kmInternalCompTable"></table></div></div>
+          <div class="panel">
+            <div class="panel-title"><span>Distribución de Mensajes por Clúster</span></div>
+            <div id="kmDistChart"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title"><span id="kmInternalCompTitle">Comparación Interna en Muestra (k-Means vs Jerárquico vs DBSCAN)</span></div>
+            <div class="table-wrap"><table class="metrics-table" id="kmInternalCompTable"></table></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Explorador de Registros del Dataset (k-Means)</span>
+            <span id="kmExplorerCount" style="text-transform:none;font-weight:500;">0 registros</span>
+          </div>
+          <div class="filters-row">
+            <select id="kmClusterFilter"><option value="">Todos los clústeres</option></select>
+            <input id="kmSearchInput" type="search" placeholder="Buscar dentro del texto..." />
+            <button class="btn-ghost" id="kmClearFilters" type="button">Limpiar filtros</button>
+          </div>
+          <div class="table-wrap"><table class="metrics-table" id="kmExplorerTable"></table></div>
         </div>
       </div>
 
@@ -623,13 +676,13 @@
         </div>
         <div class="panel">
           <div class="panel-title"><span>Tabla de Evaluación por k</span></div>
-          <div style="overflow-x:auto;"><table class="metrics-table" id="kmEvalTable"></table></div>
+          <div class="table-wrap"><table class="metrics-table" id="kmEvalTable"></table></div>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- MODELO 3: LEIDEN (jhoan-franklin)                         -->
+    <!-- MODELO 3: LEIDEN (jhoan-franklin - COMPLETO)              -->
     <!-- ========================================================= -->
     <section class="model-section" id="sec-leiden">
       <div class="subbar">
@@ -659,7 +712,14 @@
                 <button class="btn-primary" id="ldAnalyzeBtn" type="button">Analizar con Leiden</button>
               </div>
             </div>
+
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-title"><span>Tokens Preprocesados y Señales Estructurales</span></div>
+              <div id="ldTokensBox" style="margin-bottom:12px;"><span class="empty-state" style="padding:8px;">Tokens del texto aparecerán aquí.</span></div>
+              <div id="ldStructGrid" class="feature-grid"></div>
+            </div>
           </section>
+
           <section>
             <div class="ticket">
               <div class="ticket-head">
@@ -668,37 +728,67 @@
               </div>
               <div class="order-text" id="ldSummaryText">Selecciona un ejemplo o escribe un mensaje para analizarlo con Leiden...</div>
               <div class="ticket-foot">
-                <span id="ldGmmInfo">GMM: —</span>
+                <span id="ldLeidenNote">Asignación por vecino más cercano en espacio híbrido</span>
                 <span id="ldLofInfo">LOF Score: —</span>
               </div>
             </div>
+
             <div class="panel" style="margin-bottom:16px;">
-              <div class="panel-title"><span>Palabras Clave (Log-Odds) y Mensajes Vecinos</span></div>
+              <div class="panel-title"><span>Probabilidades GMM por Clúster</span><span id="ldGmmInfo" style="text-transform:none;font-weight:500;">GMM: —</span></div>
+              <div id="ldGmmProbsBox"><div class="empty-state" style="padding:10px;">Las probabilidades aparecerán tras analizar.</div></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>Palabras Clave (Log-Odds) y Vecinos Similares</span></div>
               <div id="ldKeywordsBox" style="margin-bottom:10px;"></div>
               <div id="ldSimilarBox" class="clause-list"><div class="empty-state" style="padding:10px;">Los vecinos k-NN aparecerán aquí.</div></div>
-            </div>
-            <div class="panel">
-              <div class="panel-title"><span>Características Estructurales Detectadas</span></div>
-              <pre class="json-box" id="ldStructBox">{}</pre>
             </div>
           </section>
         </div>
       </div>
 
-      <!-- LEIDEN: Dataset y Modelo -->
+      <!-- LEIDEN: Dataset y Modelo (UMAP 2D + Donut LOF + Ablación ARI/NPMI + Sweeps) -->
       <div class="sub-view" id="leiden-metricas">
         <div class="kpi-grid" id="ldKpiGrid"></div>
+
         <div class="charts-grid">
-          <div class="panel"><div class="panel-title"><span>Barrido de Resolución Leiden (γ vs Silhouette y Modularidad)</span></div><div id="ldSweepChart"></div></div>
-          <div class="panel"><div class="panel-title"><span>Barrido GMM Complementario (k vs Silhouette)</span></div><div id="ldGmmChart"></div></div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>Proyección UMAP 2D · Comunidades Leiden</span>
+              <span id="ldUmapCount" style="text-transform:none;font-weight:500;"></span>
+            </div>
+            <div id="ldUmapWrap"><canvas id="ldUmapCanvas" class="canvas-plot"></canvas></div>
+            <div style="font-size:0.77rem;color:var(--ink-muted);margin-top:7px;">Puntos rojos = atípicos LOF · Colores = comunidades Leiden</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>Composición LOF (Normal vs. Atípico)</span></div>
+            <div id="ldLofDonut" class="donut-wrap"></div>
+          </div>
         </div>
+
+        <div class="charts-grid">
+          <div class="panel"><div class="panel-title"><span>Barrido de Resolución Leiden (γ vs Modularidad y Silhouette)</span></div><div id="ldSweepChart"></div></div>
+          <div class="panel"><div class="panel-title"><span>Barrido GMM Complementario (k vs Silhouette Coseno)</span></div><div id="ldGmmChart"></div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="panel"><div class="panel-title"><span>Ablación: Silhouette Coseno por Configuración</span></div><div id="ldAbSilChart"></div></div>
+          <div class="panel"><div class="panel-title"><span>Ablación: Estabilidad Bootstrap ARI</span></div><div id="ldAbAriChart"></div></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="panel-title"><span>Ablación: Coherencia NPMI por Configuración</span></div>
+          <div id="ldAbNpmiChart"></div>
+        </div>
+
         <div class="panel">
-          <div class="panel-title"><span>Tabla de Ablación del Pipeline Leiden</span></div>
-          <div style="overflow-x:auto;"><table class="metrics-table" id="ldAblationTable"></table></div>
+          <div class="panel-title"><span>Tabla Completa de Ablación (reports/ablation_table.csv)</span></div>
+          <div class="table-wrap"><table class="metrics-table" id="ldAblationTable"></table></div>
         </div>
       </div>
 
-      <!-- LEIDEN: Entrenamiento -->
+      <!-- LEIDEN: Entrenamiento (6 Fases + Grafo + 2 Gráficas en Vivo + Logs) -->
       <div class="sub-view" id="leiden-entrenamiento">
         <div class="panel" style="margin-bottom:18px;">
           <div class="panel-title"><span>Reentrenamiento del Pipeline Completo Leiden</span><span id="ldTrainTime" style="text-transform:none;font-weight:500;">Estado: en espera</span></div>
@@ -706,14 +796,19 @@
             <span style="font-size:0.86rem;color:var(--ink-muted);">Ejecuta Fases 1–6: Limpieza → PPMI/FastText → UMAP + Denoising AE → Grafo k-NN Leiden + GMM + LOF → Evaluación.</span>
             <button class="btn-primary" id="ldTrainBtn" type="button">Entrenar Leiden</button>
           </div>
+          <div id="ldPhaseList" class="phase-list"></div>
           <div class="progress-wrap">
             <div class="progress-meta"><strong id="ldTrainStage">Listo para entrenar Leiden</strong><span id="ldTrainPct" style="font-family:'JetBrains Mono',monospace;">0%</span></div>
             <div class="progress-track"><div class="progress-fill" id="ldTrainBar"></div></div>
           </div>
         </div>
         <div class="panel" style="margin-bottom:18px;">
-          <div class="panel-title"><span>Grafo del Pipeline Leiden (6 Fases)</span></div>
+          <div class="panel-title"><span>Grafo del Pipeline Leiden (Nodos y Retroalimentación de Parámetros)</span></div>
           <div class="graph-stage" id="ldGraphStage"></div>
+        </div>
+        <div class="charts-grid">
+          <div class="panel"><div class="panel-title"><span>Barrido Leiden en Vivo (Modularidad y N.º de Clústeres)</span></div><div id="ldLiveLeidenChart"></div></div>
+          <div class="panel"><div class="panel-title"><span>Barrido GMM en Vivo (BIC y AIC)</span></div><div id="ldLiveGmmChart"></div></div>
         </div>
         <div class="panel"><div class="panel-title"><span>Logs en Vivo (Leiden)</span></div><pre class="log-box" id="ldLogBox">Esperando ejecución...</pre></div>
       </div>
@@ -734,30 +829,18 @@
       <div class="kpi-grid" id="compWinnerKpis"></div>
 
       <div class="charts-grid">
-        <div class="panel">
-          <div class="panel-title"><span>Comparación: Silhouette Score (Mayor es mejor)</span></div>
-          <div id="compSilChart"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-title"><span>Comparación: Davies-Bouldin Index (Menor es mejor)</span></div>
-          <div id="compDbChart"></div>
-        </div>
+        <div class="panel"><div class="panel-title"><span>Comparación: Silhouette Score (Mayor es mejor)</span></div><div id="compSilChart"></div></div>
+        <div class="panel"><div class="panel-title"><span>Comparación: Davies-Bouldin Index (Menor es mejor)</span></div><div id="compDbChart"></div></div>
       </div>
 
       <div class="charts-grid">
-        <div class="panel">
-          <div class="panel-title"><span>Comparación: Clústeres Descubiertos</span></div>
-          <div id="compClustersChart"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-title"><span>Comparación: Detección de Ruido / Outliers (%)</span></div>
-          <div id="compNoiseChart"></div>
-        </div>
+        <div class="panel"><div class="panel-title"><span>Comparación: Clústeres Descubiertos</span></div><div id="compClustersChart"></div></div>
+        <div class="panel"><div class="panel-title"><span>Comparación: Detección de Ruido / Outliers (%)</span></div><div id="compNoiseChart"></div></div>
       </div>
 
       <div class="panel" style="margin-bottom:20px;">
         <div class="panel-title"><span>Tabla Comparativa Consolidada</span></div>
-        <div style="overflow-x:auto;"><table class="metrics-table" id="compTable"></table></div>
+        <div class="table-wrap"><table class="metrics-table" id="compTable"></table></div>
       </div>
 
       <div class="panel">
@@ -774,6 +857,7 @@
 
   <script>
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const PALETTE = ["#c84b31", "#2b6b3e", "#264d7a", "#9c5d0f", "#6d3b6e", "#18848a", "#d97706", "#059669", "#4f46e5", "#be185d", "#0284c7", "#65a30d"];
 
     // ---------- TOP-LEVEL MODEL TABS & SUBTABS ----------
     document.querySelectorAll(".model-tab-btn").forEach((btn) => {
@@ -798,12 +882,14 @@
           const sub = btn.dataset.sub;
           document.querySelectorAll(`#sec-${model} .sub-view`).forEach((v) => v.classList.remove("active"));
           document.getElementById(`${model}-${sub}`).classList.add("active");
+          if (model === "kmeans" && sub === "metricas") setTimeout(drawKMeansScatter, 30);
+          if (model === "leiden" && sub === "metricas" && ldMetricCache?.charts?.umap_2d) setTimeout(() => drawLeidenUmap(ldMetricCache.charts.umap_2d), 30);
         });
       });
     });
 
     // =========================================================================
-    // 1. DBSCAN (romane-camilo) + GRÁFICA DE DENSIDAD
+    // 1. DBSCAN (romane-camilo) + AGRUPACIONES POR DENSIDAD
     // =========================================================================
     const msgInput = document.getElementById("msgInput");
     const analyzeBtn = document.getElementById("analyzeBtn");
@@ -813,17 +899,14 @@
     document.querySelectorAll(".db-chip").forEach((c) => c.addEventListener("click", () => { msgInput.value = c.dataset.sample; msgInput.focus(); }));
     document.getElementById("clearBtn").addEventListener("click", () => { msgInput.value = ""; msgInput.focus(); });
     document.getElementById("clearQueueBtn").addEventListener("click", () => { historyItems = []; renderQueue(); });
-    document.getElementById("copyJsonBtn").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(lastJsonString); } catch {}
-    });
+    document.getElementById("copyJsonBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(lastJsonString); } catch {} });
     msgInput.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") analyzeDBSCAN(); });
     analyzeBtn.addEventListener("click", analyzeDBSCAN);
     trainBtn.addEventListener("click", startDBSCANTrain);
 
     async function loadDBSCANStatus() {
       try {
-        const res = await fetch("/api/status");
-        const data = await res.json();
+        const data = await (await fetch("/api/status")).json();
         const dot = document.getElementById("dbDot"), txt = document.getElementById("dbStatusText");
         if (data.model_loaded && data.metrics) {
           dot.className = "dot ok"; txt.textContent = data.engine;
@@ -832,7 +915,7 @@
           document.getElementById("matplotlibPng").src = `/api/plots/png?t=${Date.now()}`;
         } else {
           dot.className = "dot warn"; txt.textContent = "DBSCAN no entrenado";
-          document.getElementById("dbWarningText").textContent = data.load_error || "Entrena DBSCAN desde la pestaña Entrenamiento.";
+          document.getElementById("dbWarningText").textContent = data.load_error || "Entrena DBSCAN desde Entrenamiento.";
           document.getElementById("dbWarningBanner").classList.add("visible");
         }
       } catch {}
@@ -842,8 +925,7 @@
       const texto = msgInput.value.trim(); if (!texto) return;
       analyzeBtn.disabled = true; analyzeBtn.textContent = "Analizando...";
       try {
-        const res = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }) });
-        const data = await res.json();
+        const data = await (await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }) })).json();
         if (!data.ok) { document.getElementById("orderOutput").textContent = data.error || "Error"; return; }
         orderCounter += 1;
         renderDBSCANPrediction(data, orderCounter);
@@ -891,83 +973,100 @@
         <div class="kpi-card"><div class="label">Reducción Lectura</div><div class="value">${m.avg_text_reduction_pct}%</div><div class="sub">Ahorro en comanda</div></div>
       `;
       const ds = m.density_stats || {};
-      document.getElementById("densityStatsLabel").textContent = ds.median != null ? `Mediana ρ=${ds.median} · Media=${ds.mean} · Máx=${ds.max}` : "";
-      renderDensityHistogram(m.density_histogram || []);
-      renderDensityCurve(m.density_sorted_curve || [], m.hyperparams.min_samples);
+      document.getElementById("densityStatsLabel").textContent = ds.median != null ? `Mediana ρ=${ds.median} · Máx=${ds.max}` : "";
+      renderDensityClusterScatter(m.scatter_points || [], m.density_cluster_regions || []);
       document.getElementById("svdVarLabel").textContent = `Varianza 2D: ${m.svd_explained_variance}%`;
-      renderScatter2D("scatterChart", m.scatter_points || [], true);
+      renderRoleScatter("scatterChart", m.scatter_points || []);
       renderPointsDonut(m.core_points, m.border_points, m.noise_points);
+      renderDensityCurve(m.density_sorted_curve || [], m.hyperparams.min_samples);
       renderKDistChart(m.k_distance_curve || [], m.hyperparams.eps);
       renderSweepChart("sweepMetricsChart", m.eps_sweep || [], m.hyperparams.eps);
       renderClustersSummary(m.clusters || []);
     }
 
-    function renderDensityHistogram(hist) {
-      if (!hist.length) { document.getElementById("densityHistChart").innerHTML = `<div class="empty-state">Reentrena DBSCAN para calcular la densidad local.</div>`; return; }
-      const W = 500, H = 230, padL = 44, padR = 16, padT = 18, padB = 54;
-      const maxC = Math.max(1, ...hist.map((b) => b.count));
-      const bw = (W - padL - padR) / hist.length;
-      const bars = hist.map((b, i) => {
-        const h = (b.count / maxC) * (H - padT - padB);
-        const x = padL + i * bw + 6;
-        const y = H - padB - h;
-        const col = b.zone === "ruido" ? "#9b2626" : (b.zone === "borde" ? "#9c5d0f" : "#2b6b3e");
-        return `
-          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(12, bw - 12).toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${col}" fill-opacity="0.88">
-            <title>Rango ${b.label} vecinos: ${b.count} cláusulas (${b.pct}%)</title>
-          </rect>
-          <text x="${(x + (bw - 12) / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e1a17">${b.count}</text>
-          <text x="${(x + (bw - 12) / 2).toFixed(1)}" y="${H - padB + 14}" text-anchor="middle" font-size="9" fill="#5d554d">${escapeHtml(b.label)}</text>
-        `;
-      }).join("");
-      document.getElementById("densityHistChart").innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#dfd6c7" />
-          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#dfd6c7" />
-          ${bars}
-          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5d554d">Cantidad de vecinos dentro del radio eps (densidad local ρ)</text>
-        </svg>
-      `;
-    }
+    function renderDensityClusterScatter(points, regions) {
+      if (!points.length) { document.getElementById("densityClusterPlot").innerHTML = `<div class="empty-state">Sin puntos para graficar.</div>`; return; }
+      const W = 540, H = 315, pad = 34;
+      const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs) || 1, minY = Math.min(...ys), maxY = Math.max(...ys) || 1;
+      const rxSpan = Math.max(1e-6, maxX - minX), rySpan = Math.max(1e-6, maxY - minY);
+      const sx = (v) => pad + ((v - minX) / rxSpan) * (W - 2 * pad);
+      const sy = (v) => H - pad - ((v - minY) / rySpan) * (H - 2 * pad);
 
-    function renderDensityCurve(curve, minSamples) {
-      if (!curve.length) { document.getElementById("densityCurveChart").innerHTML = `<div class="empty-state">Sin curva de densidad todavía.</div>`; return; }
-      const W = 500, H = 230, pad = 40;
-      const maxIdx = Math.max(1, curve[curve.length - 1].idx);
-      const logV = (v) => Math.log10(Math.max(1, v));
-      const maxLog = Math.max(1, ...curve.map((p) => logV(p.density)));
-      const sx = (i) => pad + (i / maxIdx) * (W - 2 * pad);
-      const sy = (v) => H - pad - (logV(v) / maxLog) * (H - 2 * pad);
-      const pathD = curve.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.idx).toFixed(1)},${sy(p.density).toFixed(1)}`).join(" ");
-      const areaD = `${pathD} L${sx(maxIdx).toFixed(1)},${H - pad} L${pad},${H - pad} Z`;
-      const yMin = sy(minSamples).toFixed(1);
-      document.getElementById("densityCurveChart").innerHTML = `
+      const topRegions = regions.slice(0, 12);
+      const cidToColor = new Map();
+      topRegions.forEach((r, idx) => cidToColor.set(r.cluster_id, PALETTE[idx % PALETTE.length]));
+
+      // Halos de densidad por clúster descubierto
+      const halosSvg = topRegions.map((r) => {
+        const col = cidToColor.get(r.cluster_id);
+        const cx = sx(r.cx).toFixed(1), cy = sy(r.cy).toFixed(1);
+        const radPx = Math.max(12, Math.min(75, (r.radius / Math.max(rxSpan, rySpan)) * (W - 2 * pad)));
+        return `<circle cx="${cx}" cy="${cy}" r="${radPx.toFixed(1)}" fill="${col}" fill-opacity="0.11" stroke="${col}" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"><title>Clúster #${r.cluster_id} (${escapeHtml(r.etiqueta)}): ${r.size} pts · densidad media=${r.mean_density}</title></circle>`;
+      }).join("");
+
+      // Puntos: primero ruido (-1) con '×', luego otros clústeres, luego top clústeres (Core sólido / Borde con aro)
+      const noiseSvg = points.filter((p) => p.cluster === -1).map((p) => {
+        const cx = sx(p.x), cy = sy(p.y);
+        return `<path d="M${(cx-2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx+2.4).toFixed(1)},${(cy+2.4).toFixed(1)} M${(cx+2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx-2.4).toFixed(1)},${(cy+2.4).toFixed(1)}" stroke="#9b2626" stroke-opacity="0.48" stroke-width="1.1"><title>Ruido (-1) · ρ=${p.density}: ${escapeHtml(p.texto)}</title></path>`;
+      }).join("");
+
+      const clusterDotsSvg = points.filter((p) => p.cluster !== -1).map((p) => {
+        const col = cidToColor.get(p.cluster) || "#8b8176";
+        const isTop = cidToColor.has(p.cluster);
+        const cx = sx(p.x).toFixed(1), cy = sy(p.y).toFixed(1);
+        const isCore = p.tipo === "core";
+        const r = isTop ? (isCore ? 3.8 : 2.9) : 2.3;
+        const fill = isCore ? col : "#fffdf9";
+        const stroke = isCore ? "#ffffff" : col;
+        const sw = isCore ? 0.5 : 1.3;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${isTop ? 0.88 : 0.45}" stroke="${stroke}" stroke-width="${sw}"><title>C#${p.cluster} (${escapeHtml(p.etiqueta || p.rol)}) [${p.tipo}] · ρ=${p.density}: ${escapeHtml(p.texto)}</title></circle>`;
+      }).join("");
+
+      const labelsSvg = topRegions.slice(0, 8).map((r) => {
+        const col = cidToColor.get(r.cluster_id);
+        return `<text x="${sx(r.cx).toFixed(1)}" y="${(sy(r.cy) - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}" stroke="#fffdf9" stroke-width="2.5" paint-order="stroke">C${r.cluster_id}</text>`;
+      }).join("");
+
+      document.getElementById("densityClusterPlot").innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
           <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" />
           <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" />
-          <path d="${areaD}" fill="#2b6b3e" fill-opacity="0.16" />
-          <path d="${pathD}" fill="none" stroke="#2b6b3e" stroke-width="2.4" />
-          <line x1="${pad}" y1="${yMin}" x2="${W - pad}" y2="${yMin}" stroke="#c84b31" stroke-width="1.7" stroke-dasharray="5 4" />
-          <text x="${W - pad - 4}" y="${Number(yMin) - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#c84b31">min_samples = ${minSamples}</text>
-          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5d554d">Cláusulas ordenadas por densidad local (escala log₁₀)</text>
+          ${halosSvg}
+          ${noiseSvg}
+          ${clusterDotsSvg}
+          ${labelsSvg}
+          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.2" fill="#5d554d">Agrupaciones de puntos descubiertas por densidad (Sólido=Core, Aro=Borde, ×=Ruido -1)</text>
         </svg>
       `;
+
+      document.getElementById("densityClusterLegend").innerHTML =
+        topRegions.slice(0, 6).map((r) => `<span class="legend-item"><span class="legend-swatch" style="background:${cidToColor.get(r.cluster_id)};"></span>C${r.cluster_id}: ${escapeHtml(r.etiqueta.slice(0, 20))} (${r.size})</span>`).join("") +
+        `<span class="legend-item"><span class="legend-swatch" style="background:#9b2626;"></span>Ruido (-1)</span>`;
     }
 
-    function renderScatter2D(containerId, points, isDbscan) {
+    function renderRoleScatter(containerId, points) {
       if (!points.length) { document.getElementById(containerId).innerHTML = `<div class="empty-state">Sin puntos para graficar.</div>`; return; }
-      const W = 520, H = 280, pad = 34;
+      const W = 540, H = 315, pad = 34;
       const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
       const minX = Math.min(...xs), maxX = Math.max(...xs) || 1, minY = Math.min(...ys), maxY = Math.max(...ys) || 1;
       const sx = (v) => pad + ((v - minX) / Math.max(1e-6, maxX - minX)) * (W - 2 * pad);
       const sy = (v) => H - pad - ((v - minY) / Math.max(1e-6, maxY - minY)) * (H - 2 * pad);
-      const palette = ["#c84b31", "#2b6b3e", "#264d7a", "#9c5d0f", "#6d3b6e", "#18848a"];
       const dots = points.map((p) => {
-        const col = isDbscan ? (p.cluster === -1 ? "#9b2626" : (p.rol === "producto" ? "#2b6b3e" : "#264d7a")) : palette[Math.abs(p.cluster) % palette.length];
-        const densTxt = p.density != null ? ` · ρ=${p.density}` : "";
-        return `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${p.cluster === -1 ? 3 : 3.9}" fill="${col}" fill-opacity="0.78"><title>C${p.cluster}${densTxt}: ${escapeHtml(p.texto || "")}</title></circle>`;
+        const col = p.cluster === -1 ? "#9b2626" : (p.rol === "producto" ? "#2b6b3e" : "#264d7a");
+        return `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${p.cluster === -1 ? 2.6 : 3.4}" fill="${col}" fill-opacity="0.72"><title>C${p.cluster} (${p.rol}) · ρ=${p.density}: ${escapeHtml(p.texto)}</title></circle>`;
       }).join("");
       document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" />${dots}</svg>`;
+    }
+
+    function renderDensityCurve(curve, minSamples) {
+      if (!curve.length) return;
+      const W = 500, H = 220, pad = 40, maxIdx = Math.max(1, curve[curve.length - 1].idx);
+      const logV = (v) => Math.log10(Math.max(1, v)), maxLog = Math.max(1, ...curve.map((p) => logV(p.density)));
+      const sx = (i) => pad + (i / maxIdx) * (W - 2 * pad), sy = (v) => H - pad - (logV(v) / maxLog) * (H - 2 * pad);
+      const pathD = curve.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.idx).toFixed(1)},${sy(p.density).toFixed(1)}`).join(" ");
+      const areaD = `${pathD} L${sx(maxIdx).toFixed(1)},${H - pad} L${pad},${H - pad} Z`, yMin = sy(minSamples).toFixed(1);
+      document.getElementById("densityCurveChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><path d="${areaD}" fill="#2b6b3e" fill-opacity="0.16" /><path d="${pathD}" fill="none" stroke="#2b6b3e" stroke-width="2.4" /><line x1="${pad}" y1="${yMin}" x2="${W - pad}" y2="${yMin}" stroke="#c84b31" stroke-width="1.7" stroke-dasharray="5 4" /><text x="${W - pad - 4}" y="${Number(yMin) - 5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#c84b31">min_samples = ${minSamples}</text></svg>`;
     }
 
     function renderPointsDonut(core, border, noise) {
@@ -994,17 +1093,14 @@
       if (!curve.length) return;
       const W = 500, H = 215, pad = 38, maxIdx = Math.max(1, curve[curve.length - 1].idx), maxD = Math.max(1, ...curve.map((p) => p.dist));
       const sx = (i) => pad + (i / maxIdx) * (W - 2 * pad), sy = (d) => H - pad - (d / maxD) * (H - 2 * pad);
-      const pathD = curve.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.idx).toFixed(1)},${sy(p.dist).toFixed(1)}`).join(" ");
-      const yE = sy(eps).toFixed(1);
-      document.getElementById("kDistChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${pad}" y1="${yE}" x2="${W - pad}" y2="${yE}" stroke="#2b6b3e" stroke-width="1.6" stroke-dasharray="5 5" /><text x="${W - pad - 4}" y="${Number(yE) - 5}" text-anchor="end" font-size="10" fill="#2b6b3e" font-weight="600">eps = ${eps}</text><path d="${pathD}" fill="none" stroke="#c84b31" stroke-width="2.3" /></svg>`;
+      const pathD = curve.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.idx).toFixed(1)},${sy(p.dist).toFixed(1)}`).join(" "), yE = sy(eps).toFixed(1);
+      document.getElementById("kDistChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${pad}" y1="${yE}" x2="${W - pad}" y2="${yE}" stroke="#2b6b3e" stroke-width="1.6" stroke-dasharray="5 5" /><text x="${W - pad - 4}" y="${Number(yE) - 5}" text-anchor="end" font-size="10" fill="#2b6b3e" font-weight="600">eps = ${eps}</text><path d="${pathD}" fill="none" stroke="#c84b31" stroke-width="2.3" /></svg>`;
     }
 
     function renderSweepChart(containerId, sweep, currentEps) {
       if (!sweep.length) return;
-      const W = 500, H = 215, pad = 38, epsV = sweep.map((p) => p.eps);
-      const minE = Math.min(...epsV), maxE = Math.max(...epsV) || 1;
-      const sx = (e) => pad + ((e - minE) / Math.max(1e-6, maxE - minE)) * (W - 2 * pad);
-      const sy = (v) => H - pad - Math.max(0, Math.min(1, v)) * (H - 2 * pad);
+      const W = 500, H = 215, pad = 38, epsV = sweep.map((p) => p.eps), minE = Math.min(...epsV), maxE = Math.max(...epsV) || 1;
+      const sx = (e) => pad + ((e - minE) / Math.max(1e-6, maxE - minE)) * (W - 2 * pad), sy = (v) => H - pad - Math.max(0, Math.min(1, v)) * (H - 2 * pad);
       const silP = sweep.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.eps).toFixed(1)},${sy(p.silhouette ?? 0).toFixed(1)}`).join(" ");
       const noiP = sweep.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.eps).toFixed(1)},${sy((p.noise_pct || 0) / 100).toFixed(1)}`).join(" ");
       document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${sx(currentEps).toFixed(1)}" y1="${pad}" x2="${sx(currentEps).toFixed(1)}" y2="${H - pad}" stroke="#c84b31" stroke-dasharray="4 4" /><path d="${silP}" fill="none" stroke="#2b6b3e" stroke-width="2.3" /><path d="${noiP}" fill="none" stroke="#9b2626" stroke-width="1.8" stroke-dasharray="5 4" /><text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5d554d">Radio eps (verde=Silhouette, rojo=Ruido)</text></svg>`;
@@ -1017,16 +1113,14 @@
     }
 
     function renderCircularGraph(containerId, layers, rightNode, footerText, activeId, running) {
-      const edgeAnim = running ? "edge-animated" : "";
-      const topY = 46, bottomY = 232;
+      const edgeAnim = running ? "edge-animated" : "", topY = 46, bottomY = 232;
       const coords = layers.map((layer) => {
         const step = layer.nodes.length > 1 ? (bottomY - topY) / (layer.nodes.length - 1) : 0;
         return { ...layer, pts: layer.nodes.map((lbl, idx) => ({ x: layer.x, y: topY + idx * step, label: lbl })) };
       });
       let edges = [], nodes = [];
       for (let i = 0; i < coords.length - 1; i++) {
-        const a = coords[i], b = coords[i + 1];
-        const hi = running && (activeId === a.id || activeId === b.id);
+        const a = coords[i], b = coords[i + 1], hi = running && (activeId === a.id || activeId === b.id);
         a.pts.forEach((p1) => b.pts.forEach((p2) => edges.push(`<line x1="${p1.x + 16}" y1="${p1.y}" x2="${p2.x - 16}" y2="${p2.y}" stroke="${hi ? "#c84b31" : "#cfc5b4"}" stroke-opacity="${hi ? 0.75 : 0.48}" stroke-width="${hi ? 1.6 : 1}" class="${hi ? edgeAnim : ""}" />`)));
       }
       const rx = 875, ry = 139, rAct = running && (activeId === rightNode.id || activeId === "done");
@@ -1056,11 +1150,11 @@
       { id: "out", title: "Clústeres", sub: "Comanda", x: 745, fill: "#f4eaf5", stroke: "#6d3b6e", nodes: ["C₀", "C₁", "C₂", "C₃"] },
     ];
     const LEIDEN_LAYERS = [
-      { id: "data_prep", title: "Limpieza", sub: "Tokens", x: 78, fill: "#fffdf9", stroke: "#8b8176", nodes: ["x₁", "x₂", "x₃", "x₄"] },
-      { id: "vectorization", title: "PPMI + Est.", sub: "FastText", x: 235, fill: "#fdf1dc", stroke: "#9c5d0f", nodes: ["p₁", "p₂", "p₃", "p₄", "p₅"] },
-      { id: "reduction", title: "UMAP + DAE", sub: "Reducción", x: 405, fill: "#e7f3ea", stroke: "#2b6b3e", nodes: ["u₁", "u₂", "u₃", "u₄", "u₅"] },
-      { id: "clustering", title: "Leiden k-NN", sub: "GMM + LOF", x: 575, fill: "#e5eff9", stroke: "#264d7a", nodes: ["G₁", "G₂", "G₃", "LOF"] },
-      { id: "evaluation", title: "Comunidades", sub: "Ablación", x: 745, fill: "#f4eaf5", stroke: "#6d3b6e", nodes: ["Q", "Sil", "DB", "ARI"] },
+      { id: "preprocess", title: "Preproceso", sub: "Texto → Tokens", x: 78, fill: "#fffdf9", stroke: "#8b8176", nodes: ["x₁", "x₂", "x₃", "x₄"] },
+      { id: "vectorization", title: "Vectorización", sub: "PPMI+FT+Est.", x: 235, fill: "#fdf1dc", stroke: "#9c5d0f", nodes: ["p₁", "p₂", "p₃", "p₄", "p₅"] },
+      { id: "reduction", title: "Reducción", sub: "UMAP + DAE", x: 405, fill: "#e7f3ea", stroke: "#2b6b3e", nodes: ["u₁", "u₂", "u₃", "u₄", "u₅"] },
+      { id: "graph", title: "Grafo k-NN", sub: "Leiden+GMM+LOF", x: 575, fill: "#e5eff9", stroke: "#264d7a", nodes: ["G₁", "G₂", "G₃", "LOF"] },
+      { id: "validation", title: "Validación", sub: "Ablación", x: 745, fill: "#f4eaf5", stroke: "#6d3b6e", nodes: ["Q", "Sil", "DB", "ARI"] },
     ];
 
     async function startDBSCANTrain() {
@@ -1071,8 +1165,7 @@
         max_features: parseInt(document.getElementById("inputMaxFeatures").value || "1000", 10),
         ngram_max: parseInt(document.getElementById("inputNgram").value || "2", 10),
       };
-      const res = await fetch("/api/train/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const data = await res.json();
+      const data = await (await fetch("/api/train/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })).json();
       if (!data.ok) { alert(data.error); trainBtn.disabled = false; return; }
       pollDBSCANTrain();
     }
@@ -1088,8 +1181,7 @@
         renderCircularGraph("trainingGraph", DBSCAN_LAYERS, { id: "sweep", top: "eps", bot: "Sil" }, "← Barrido de sensibilidad eps · Densidad y Silhouette", st.active_node, st.running);
         if (st.sweep_history?.length) {
           renderSweepChart("liveSilhouetteChart", st.sweep_history, st.eps_config);
-          const W = 500, H = 215, pad = 38, sw = st.sweep_history;
-          const minE = Math.min(...sw.map((p) => p.eps)), maxE = Math.max(...sw.map((p) => p.eps)) || 1, maxCl = Math.max(5, ...sw.map((p) => p.n_clusters));
+          const W = 500, H = 215, pad = 38, sw = st.sweep_history, minE = Math.min(...sw.map((p) => p.eps)), maxE = Math.max(...sw.map((p) => p.eps)) || 1, maxCl = Math.max(5, ...sw.map((p) => p.n_clusters));
           const sx = (e) => pad + ((e - minE) / Math.max(1e-6, maxE - minE)) * (W - 2 * pad), sy = (c) => H - pad - (c / maxCl) * (H - 2 * pad);
           const pD = sw.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.eps).toFixed(1)},${sy(p.n_clusters).toFixed(1)}`).join(" ");
           document.getElementById("liveClustersChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><path d="${pD}" fill="none" stroke="#264d7a" stroke-width="2.3" /></svg>`;
@@ -1101,65 +1193,142 @@
     }
 
     // =========================================================================
-    // 2. K-MEANS (ricardo-alex)
+    // 2. K-MEANS (ricardo-alex - COMPLETO: 3D Rotable + Codo Dual + Explorador)
     // =========================================================================
-    let kmPollTimer = null;
+    let kmPollTimer = null, kmStatusCache = null, kmIs3d = true, kmRot = -0.65, kmDragX = null;
+
     document.querySelectorAll(".km-chip").forEach((c) => c.addEventListener("click", () => { document.getElementById("kmInput").value = c.dataset.sample; }));
     document.getElementById("kmClearBtn").addEventListener("click", () => { document.getElementById("kmInput").value = ""; });
-    document.getElementById("kmAnalyzeBtn").addEventListener("click", analyzeKMeans);
-    document.getElementById("kmTrainBtn").addEventListener("click", async () => {
-      await fetch("/api/kmeans/train", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      loadKMeansStatus();
+    document.getElementById("kmDemoBtn").addEventListener("click", () => { document.getElementById("kmInput").value = "dos hamburguesas dobles sin cebolla y una porción de papas fritas"; if (kmStatusCache?.trained) analyzeKMeans(); });
+    document.getElementById("kmRecordSelect").addEventListener("change", (e) => {
+      const row = kmStatusCache?.model?.records?.find((r) => r.idx === Number(e.target.value));
+      if (row) { document.getElementById("kmInput").value = row.text; if (kmStatusCache?.trained) analyzeKMeans(); }
     });
+    document.getElementById("kmAnalyzeBtn").addEventListener("click", analyzeKMeans);
+    document.getElementById("kmTrainBtn").addEventListener("click", async () => { await fetch("/api/kmeans/train", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); loadKMeansStatus(); });
+    document.getElementById("kmView3d").addEventListener("click", () => { kmIs3d = true; document.getElementById("kmView3d").classList.add("active"); document.getElementById("kmView2d").classList.remove("active"); drawKMeansScatter(); });
+    document.getElementById("kmView2d").addEventListener("click", () => { kmIs3d = false; document.getElementById("kmView2d").classList.add("active"); document.getElementById("kmView3d").classList.remove("active"); drawKMeansScatter(); });
+    document.getElementById("kmClusterFilter").addEventListener("change", renderKMeansExplorer);
+    document.getElementById("kmSearchInput").addEventListener("input", renderKMeansExplorer);
+    document.getElementById("kmClearFilters").addEventListener("click", () => { document.getElementById("kmClusterFilter").value = ""; document.getElementById("kmSearchInput").value = ""; renderKMeansExplorer(); });
+
+    const kmCanvas = document.getElementById("kmScatterCanvas");
+    kmCanvas.addEventListener("pointerdown", (e) => { kmDragX = e.clientX; kmCanvas.setPointerCapture(e.pointerId); });
+    kmCanvas.addEventListener("pointermove", (e) => { if (kmDragX === null || !kmIs3d) return; kmRot += (e.clientX - kmDragX) * 0.012; kmDragX = e.clientX; drawKMeansScatter(); });
+    kmCanvas.addEventListener("pointerup", () => { kmDragX = null; });
+    kmCanvas.addEventListener("pointercancel", () => { kmDragX = null; });
 
     async function loadKMeansStatus() {
       if (kmPollTimer) clearTimeout(kmPollTimer);
       try {
         const st = await (await fetch("/api/kmeans/status")).json();
+        kmStatusCache = st;
         const dot = document.getElementById("kmDot"), txt = document.getElementById("kmStatusText");
         renderCircularGraph("kmGraphStage", KMEANS_LAYERS, { id: "eval", top: "k=3..6", bot: "Sil" }, "← Evaluación iterativa de k (Método del Codo y Silhouette)", st.training ? "kmeans" : "idle", Boolean(st.training));
-        if (st.training) {
-          dot.className = "dot warn"; txt.textContent = st.status || "Entrenando k-Means...";
-          kmPollTimer = setTimeout(loadKMeansStatus, 1000);
-          return;
-        }
+        if (st.training) { dot.className = "dot warn"; txt.textContent = st.status || "Entrenando k-Means..."; kmPollTimer = setTimeout(loadKMeansStatus, 1000); return; }
         if (st.trained && st.model) {
           dot.className = "dot ok"; txt.textContent = `k-Means (k=${st.model.best_k}, Sil=${st.model.silhouette.toFixed(4)})`;
           document.getElementById("kmTrainTime").textContent = `Entrenado: ${st.model.trained_at || "OK"}`;
           renderKMeansDashboard(st);
-        } else {
-          dot.className = "dot warn"; txt.textContent = st.error || st.status || "Sin entrenar";
-        }
+        } else { dot.className = "dot warn"; txt.textContent = st.error || st.status || "Sin entrenar"; }
       } catch {}
     }
 
     function renderKMeansDashboard(st) {
       const m = st.model, ds = st.dataset || {};
+      const removed = (ds.empty_removed || 0) + (ds.duplicates_removed || 0);
       document.getElementById("kmKpiGrid").innerHTML = `
-        <div class="kpi-card"><div class="label">Mensajes Válidos</div><div class="value">${(ds.valid || 0).toLocaleString("es")}</div><div class="sub">${escapeHtml(ds.source || "")}</div></div>
-        <div class="kpi-card"><div class="label">Mejor k</div><div class="value">${m.best_k}</div><div class="sub">Seleccionado por Silhouette</div></div>
+        <div class="kpi-card"><div class="label">Registros Cargados</div><div class="value">${(ds.loaded || 0).toLocaleString("es")}</div><div class="sub">${escapeHtml(ds.source || "")}</div></div>
+        <div class="kpi-card"><div class="label">Nulos / Duplicados</div><div class="value">${removed}</div><div class="sub">Descartados al limpiar</div></div>
+        <div class="kpi-card"><div class="label">Registros Válidos</div><div class="value">${(ds.valid || 0).toLocaleString("es")}</div><div class="sub">Corpus limpio</div></div>
+        <div class="kpi-card"><div class="label">Mejor k (Silueta)</div><div class="value">${m.best_k}</div><div class="sub">Barrido k=3..6</div></div>
         <div class="kpi-card"><div class="label">Silhouette Score</div><div class="value">${m.silhouette.toFixed(4)}</div><div class="sub">Espacio TF-IDF</div></div>
-        <div class="kpi-card"><div class="label">Inercia (SSE)</div><div class="value">${m.inertia.toFixed(1)}</div><div class="sub">Suma de errores cuadráticos</div></div>
+        <div class="kpi-card"><div class="label">Inercia (SSE)</div><div class="value">${m.inertia.toFixed(1)}</div><div class="sub">Cohesión intra-clúster</div></div>
       `;
+
+      const sel = document.getElementById("kmRecordSelect");
+      if (!sel.dataset.populated && m.records?.length) {
+        sel.innerHTML = m.records.slice(0, 200).map((r) => `<option value="${r.idx}">${escapeHtml(r.id)} | ${escapeHtml(r.text.slice(0, 90))}</option>`).join("");
+        const clus = [...new Set(m.records.map((r) => r.cluster))].sort((a, b) => a - b);
+        document.getElementById("kmClusterFilter").innerHTML = '<option value="">Todos los clústeres</option>' + clus.map((c) => `<option value="${c}">Clúster ${c}</option>`).join("");
+        sel.dataset.populated = "true";
+      }
+
       const ev = m.eval_metrics || [];
       if (ev.length) {
-        const W = 500, H = 215, pad = 40;
-        const ks = ev.map((e) => e.k), minK = Math.min(...ks), maxK = Math.max(...ks) || 1;
-        const maxS = Math.max(0.1, ...ev.map((e) => e.silhouette));
-        const sx = (k) => pad + ((k - minK) / Math.max(1, maxK - minK)) * (W - 2 * pad);
-        const sy = (v) => H - pad - (v / (maxS * 1.15)) * (H - 2 * pad);
-        const path = ev.map((e, i) => `${i === 0 ? "M" : "L"}${sx(e.k).toFixed(1)},${sy(e.silhouette).toFixed(1)}`).join(" ");
-        const dots = ev.map((e) => `<circle cx="${sx(e.k).toFixed(1)}" cy="${sy(e.silhouette).toFixed(1)}" r="4.5" fill="#c84b31"><title>k=${e.k}: Sil=${e.silhouette.toFixed(4)}, Inercia=${e.inertia.toFixed(1)}</title></circle><text x="${sx(e.k).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="10.5">k=${e.k}</text>`).join("");
-        document.getElementById("kmElbowChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><path d="${path}" fill="none" stroke="#c84b31" stroke-width="2.4" />${dots}</svg>`;
+        const W = 500, H = 220, pad = 38;
+        const minS = Math.min(...ev.map((e) => e.silhouette)), maxS = Math.max(...ev.map((e) => e.silhouette));
+        const minI = Math.min(...ev.map((e) => e.inertia)), maxI = Math.max(...ev.map((e) => e.inertia));
+        const sx = (idx) => pad + idx * (W - 2 * pad) / Math.max(1, ev.length - 1);
+        const syS = (v) => H - pad - ((v - minS) / (maxS - minS || 1)) * (H - 2 * pad);
+        const syI = (v) => H - pad - ((v - minI) / (maxI - minI || 1)) * (H - 2 * pad);
+        const pSil = ev.map((e, i) => `${sx(i).toFixed(1)},${syS(e.silhouette).toFixed(1)}`).join(" ");
+        const pIne = ev.map((e, i) => `${sx(i).toFixed(1)},${syI(e.inertia).toFixed(1)}`).join(" ");
+        document.getElementById("kmElbowChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><polyline points="${pSil}" fill="none" stroke="#264d7a" stroke-width="2.6" /><polyline points="${pIne}" fill="none" stroke="#c84b31" stroke-width="2.4" stroke-dasharray="6 4" />${ev.map((e, i) => `<circle cx="${sx(i).toFixed(1)}" cy="${syS(e.silhouette).toFixed(1)}" r="4.5" fill="#264d7a"><title>k=${e.k}: Sil=${e.silhouette.toFixed(4)}</title></circle><circle cx="${sx(i).toFixed(1)}" cy="${syI(e.inertia).toFixed(1)}" r="4" fill="#c84b31"><title>k=${e.k}: SSE=${e.inertia.toFixed(1)}</title></circle><text x="${sx(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11">k=${e.k}</text>`).join("")}</svg>`;
         document.getElementById("kmEvalTable").innerHTML = `<thead><tr><th>k</th><th>Silhouette</th><th>Inercia (SSE)</th></tr></thead><tbody>${ev.map((e) => `<tr><td><strong>k=${e.k}</strong></td><td>${e.silhouette.toFixed(4)}</td><td>${e.inertia.toFixed(2)}</td></tr>`).join("")}</tbody>`;
       }
+
       const dist = m.distribution || [];
-      const maxD = Math.max(1, ...dist.map((d) => d.count));
-      document.getElementById("kmDistChart").innerHTML = dist.map((d) => `<div class="bar-row"><span><strong>C${d.cluster}</strong> · ${escapeHtml(d.label || "")}</span><div class="bar-track"><div class="bar-fill" style="width:${((d.count / maxD) * 100).toFixed(1)}%;background:#264d7a;"></div></div><span style="text-align:right;font-family:'JetBrains Mono',monospace;">${d.count}</span></div>`).join("");
-      const pts = (m.records || []).filter((_, i) => i % Math.max(1, Math.floor((m.records || []).length / 400)) === 0).map((r) => ({ x: r.coords[0], y: r.coords[1], cluster: r.cluster, texto: r.text }));
-      renderScatter2D("kmScatterChart", pts, false);
+      const maxD = Math.max(1, ...dist.map((d) => d.cantidad || 0));
+      document.getElementById("kmDistChart").innerHTML = dist.map((d) => `<div class="bar-row"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>C${d.cluster}</strong> · ${escapeHtml(d.etiqueta || "")}</span><div class="bar-track"><div class="bar-fill" style="width:${((d.cantidad / maxD) * 100).toFixed(1)}%;background:${PALETTE[d.cluster % PALETTE.length]};"></div></div><span style="text-align:right;font-family:'JetBrains Mono',monospace;">${d.porcentaje}% (${d.cantidad})</span></div>`).join("");
+
+      const variance = (m.explained_variance || []).map((v) => `${(v * 100).toFixed(1)}%`).join(" · ");
+      document.getElementById("kmVarianceNote").textContent = `Varianza explicada SVD 3D: ${variance || "—"} · Arrastra en Vista 3D para rotar · Cuadrados = Centroides`;
+
+      document.getElementById("kmInternalCompTitle").textContent = `Comparación No Supervisada · Muestra de ${m.comparison_sample_size || "—"} registros`;
       const comp = m.comparison || [];
-      document.getElementById("kmInternalCompTable").innerHTML = `<thead><tr><th>Algoritmo</th><th>Clústeres</th><th>Silhouette</th><th>Ruido</th></tr></thead><tbody>${comp.map((c) => `<tr><td><strong>${escapeHtml(c.method || c.algoritmo || "")}</strong></td><td>${c.n_clusters ?? c.clusters ?? "—"}</td><td>${c.silhouette != null ? Number(c.silhouette).toFixed(4) : "—"}</td><td>${c.noise_pct != null ? c.noise_pct + "%" : (c.noise ?? "0%")}</td></tr>`).join("")}</tbody>`;
+      document.getElementById("kmInternalCompTable").innerHTML = `<thead><tr><th>Algoritmo</th><th>Clústeres</th><th>Ruido</th><th>Silueta</th><th>ARI vs k-Means</th><th>Nota</th></tr></thead><tbody>${comp.map((r) => `<tr><td><strong>${escapeHtml(r.modelo)}</strong></td><td>${escapeHtml(r.clusters)}</td><td>${escapeHtml(r.ruido)}</td><td>${r.silueta == null ? "N/A" : Number(r.silueta).toFixed(4)}</td><td>${Number(r.ari_vs_kmeans).toFixed(3)}</td><td style="font-size:0.76rem;color:var(--ink-muted);">${escapeHtml(r.nota)}</td></tr>`).join("")}</tbody>`;
+
+      drawKMeansScatter();
+      renderKMeansExplorer();
+    }
+
+    function drawKMeansScatter() {
+      if (!kmStatusCache?.trained) return;
+      const rect = kmCanvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const ratio = window.devicePixelRatio || 1;
+      kmCanvas.width = Math.round(rect.width * ratio); kmCanvas.height = Math.round(rect.height * ratio);
+      const ctx = kmCanvas.getContext("2d"); ctx.scale(ratio, ratio);
+      const width = rect.width, height = rect.height, pad = 34;
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "#e5ded2"; ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) { const y = pad + i * (height - 2 * pad) / 5; ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke(); }
+
+      const records = kmStatusCache.model.records || [];
+      const proj = records.map((r) => {
+        const [x0, y0, z0] = r.coords;
+        return kmIs3d ? { r, x: x0 * Math.cos(kmRot) - y0 * Math.sin(kmRot), y: x0 * Math.sin(kmRot) + y0 * Math.cos(kmRot) + z0 * 0.42 } : { r, x: x0, y: y0 };
+      });
+      const xs = proj.map((p) => p.x), ys = proj.map((p) => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const px = (v) => pad + (v - minX) / (maxX - minX || 1) * (width - 2 * pad);
+      const py = (v) => height - pad - (v - minY) / (maxY - minY || 1) * (height - 2 * pad);
+      proj.forEach(({ r, x, y }) => {
+        ctx.beginPath(); ctx.arc(px(x), py(y), 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = PALETTE[r.cluster % PALETTE.length]; ctx.globalAlpha = 0.72; ctx.fill(); ctx.globalAlpha = 1;
+      });
+      (kmStatusCache.model.distribution || []).forEach((cl) => {
+        const mem = proj.filter((p) => p.r.cluster === cl.cluster); if (!mem.length) return;
+        const cx = mem.reduce((s, p) => s + px(p.x), 0) / mem.length, cy = mem.reduce((s, p) => s + py(p.y), 0) / mem.length;
+        ctx.strokeStyle = PALETTE[cl.cluster % PALETTE.length]; ctx.lineWidth = 2.4; ctx.strokeRect(cx - 7, cy - 7, 14, 14);
+        ctx.fillStyle = "#1e1a17"; ctx.font = "600 12px Plus Jakarta Sans, sans-serif"; ctx.fillText(`C${cl.cluster}`, cx + 10, cy - 8);
+      });
+    }
+
+    function renderKMeansExplorer() {
+      if (!kmStatusCache?.trained) return;
+      const filter = document.getElementById("kmClusterFilter").value;
+      const q = document.getElementById("kmSearchInput").value.trim().toLowerCase();
+      const all = kmStatusCache.model.records || [];
+      const rows = all.filter((r) => (filter === "" || r.cluster === Number(filter)) && r.text.toLowerCase().includes(q));
+      document.getElementById("kmExplorerCount").textContent = `Mostrando ${rows.length} de ${all.length} registros`;
+      document.getElementById("kmExplorerTable").innerHTML = `<thead><tr><th>ID</th><th>Clúster</th><th>Etiqueta</th><th>Similitud</th><th>Texto</th><th>Comanda</th><th>Acción</th></tr></thead><tbody>${rows.slice(0, 120).map((r) => `<tr><td>${escapeHtml(r.id)}</td><td>C${r.cluster}</td><td>${escapeHtml(r.label)}</td><td>${Number(r.similarity).toFixed(3)}</td><td>${escapeHtml(r.text)}</td><td>${escapeHtml(r.comanda || "(sin comanda)")}</td><td><button class="btn-ghost" data-km-rec="${r.idx}" type="button" style="padding:3px 9px;">Analizar</button></td></tr>`).join("") || `<tr><td colspan="7" class="empty-state">Sin coincidencias.</td></tr>`}</tbody>`;
+      document.querySelectorAll("[data-km-rec]").forEach((b) => b.addEventListener("click", () => {
+        const row = all.find((r) => r.idx === Number(b.dataset.kmRec)); if (!row) return;
+        document.getElementById("kmInput").value = row.text;
+        document.querySelector('[data-subbar="kmeans"] [data-sub="analizador"]').click();
+        analyzeKMeans();
+      }));
     }
 
     async function analyzeKMeans() {
@@ -1170,18 +1339,27 @@
         if (!res.ok) { document.getElementById("kmOrderOutput").textContent = res.error || "Error"; return; }
         document.getElementById("kmClusterBadge").textContent = `CLÚSTER #${res.cluster} · ${res.label}`;
         document.getElementById("kmSimBadge").textContent = `SIM ${(res.similarity * 100).toFixed(1)}%`;
-        document.getElementById("kmOrderOutput").textContent = res.direct_order || res.stored_final || res.stored_order || "Sin ítems de menú";
+        const lines = [];
+        if (res.stored_final) lines.push(`comanda_final: ${res.stored_final}`);
+        if (res.stored_order) lines.push(`comanda: ${res.stored_order}`);
+        lines.push(`Extracción directa: ${res.direct_order}`);
+        if (res.global_restrictions?.length) lines.push(`Restricciones globales: ${res.global_restrictions.join(", ")}`);
+        document.getElementById("kmOrderOutput").textContent = lines.join("\n");
         document.getElementById("kmSourceInfo").textContent = `Origen: ${res.source}`;
+        document.getElementById("kmDetailsBox").textContent =
+          `Etiqueta interpretativa: ${res.label}\nTop términos TF-IDF del grupo: ${(res.top_terms || []).join(", ") || "N/A"}\nTérminos activos en el mensaje: ${(res.message_terms || []).join(", ") || "Ninguno"}`;
         document.getElementById("kmTermsBox").innerHTML = (res.top_terms || []).map((t) => `<span class="token-pill">${escapeHtml(t)}</span>`).join("");
-        document.getElementById("kmExamplesBox").innerHTML = (res.examples || []).map((ex) => `<div class="clause-card"><span class="clause-text">${escapeHtml(ex.texto || ex)}</span></div>`).join("");
+        document.getElementById("kmExamplesBox").innerHTML = (res.examples || []).map((ex) => `<div class="clause-card"><span class="clause-text">${escapeHtml(ex.texto || ex)}</span><span class="clause-meta">sim=${Number(ex.similitud || 0).toFixed(3)}</span></div>`).join("");
         document.getElementById("kmItemsTable").innerHTML = `<thead><tr><th>Cant.</th><th>Unidad</th><th>Producto</th><th>Modificaciones</th></tr></thead><tbody>${(res.items || []).map((it) => `<tr><td>${it.quantity}</td><td>${escapeHtml(it.unit)}</td><td><strong>${escapeHtml(it.product)}</strong></td><td>${escapeHtml(it.modifications)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty-state">Sin ítems detectados</td></tr>`}</tbody>`;
       } finally { btn.disabled = false; }
     }
 
     // =========================================================================
-    // 3. LEIDEN (jhoan-franklin)
+    // 3. LEIDEN (jhoan-franklin - COMPLETO: Tokens + GMM + UMAP 2D + LOF + Ablación)
     // =========================================================================
-    let ldPollTimer = null;
+    let ldPollTimer = null, ldMetricCache = null;
+    const LD_PHASES = ["data_prep", "eda", "vectorization", "reduction", "clustering", "evaluation"];
+
     document.getElementById("ldClearBtn").addEventListener("click", () => { document.getElementById("ldInput").value = ""; document.getElementById("ldExampleSelect").value = ""; });
     document.getElementById("ldAnalyzeBtn").addEventListener("click", analyzeLeiden);
     document.getElementById("ldTrainBtn").addEventListener("click", async () => {
@@ -1193,40 +1371,46 @@
       try {
         const st = await (await fetch("/api/leiden/status")).json();
         const dot = document.getElementById("ldDot"), txt = document.getElementById("ldStatusText");
-        if (st.model_loaded) {
-          dot.className = "dot ok"; txt.textContent = "Leiden + UMAP + GMM + LOF";
-          document.getElementById("ldWarningBanner").classList.remove("visible");
-        } else {
-          dot.className = "dot warn"; txt.textContent = "Leiden con error de carga";
-          document.getElementById("ldWarningText").textContent = st.load_error || "Faltan artefactos o dependencias.";
-          document.getElementById("ldWarningBanner").classList.add("visible");
-        }
+        if (st.model_loaded) { dot.className = "dot ok"; txt.textContent = "Leiden + UMAP + GMM + LOF"; document.getElementById("ldWarningBanner").classList.remove("visible"); }
+        else { dot.className = "dot warn"; txt.textContent = "Leiden con error de carga"; document.getElementById("ldWarningText").textContent = st.load_error || "Faltan artefactos."; document.getElementById("ldWarningBanner").classList.add("visible"); }
         const exRes = await (await fetch("/api/leiden/examples")).json();
         const sel = document.getElementById("ldExampleSelect");
         if (exRes.ok && sel.options.length <= 1) {
-          (exRes.examples || []).slice(0, 40).forEach((e) => {
-            const opt = document.createElement("option");
-            opt.value = e.id; opt.textContent = `[${e.split}] ${e.texto.slice(0, 85)}`;
-            sel.appendChild(opt);
-          });
+          (exRes.examples || []).slice(0, 45).forEach((e) => { const opt = document.createElement("option"); opt.value = e.id; opt.textContent = `[${e.split}] ${e.texto.slice(0, 85)}`; sel.appendChild(opt); });
         }
         const mRes = await (await fetch("/api/leiden/metrics")).json();
-        if (mRes.ok) renderLeidenDashboard(mRes);
+        if (mRes.ok) { ldMetricCache = mRes; renderLeidenDashboard(mRes); }
         pollLeidenTrain();
       } catch {}
     }
 
     function renderLeidenDashboard(payload) {
-      const m = payload.metrics || {}, ch = payload.charts || {};
-      const best = m.best_leiden || {}, ab = m.ablation || [];
+      const m = payload.metrics || {}, ch = payload.charts || {}, best = m.best_leiden || {}, ab = m.ablation || [];
+      const primary = ab.find((r) => String(r.config).includes("PPMI+Estruct (nostop)")) || {};
+      const lofPct = m.lof?.outlier_pct;
       document.getElementById("ldKpiGrid").innerHTML = `
+        <div class="kpi-card"><div class="label">Corpus sin Etiquetas</div><div class="value">${m.corpus_documents ?? "—"}</div><div class="sub">Documentos procesados</div></div>
         <div class="kpi-card"><div class="label">Comunidades Leiden</div><div class="value">${best.n_clusters ?? "—"}</div><div class="sub">Resolución γ=${best.resolution ?? "—"}</div></div>
-        <div class="kpi-card"><div class="label">Silhouette Coseno</div><div class="value">${best.silhouette_cosine ?? "—"}</div><div class="sub">Mejor configuración</div></div>
-        <div class="kpi-card"><div class="label">Modularidad (Q)</div><div class="value">${best.modularity ?? "—"}</div><div class="sub">Grafo k-NN</div></div>
+        <div class="kpi-card"><div class="label">Silhouette Coseno</div><div class="value">${best.silhouette_cosine ?? "—"}</div><div class="sub">Balance intra/inter</div></div>
         <div class="kpi-card"><div class="label">Davies-Bouldin</div><div class="value">${best.davies_bouldin ?? "—"}</div><div class="sub">Menor es mejor</div></div>
-        <div class="kpi-card"><div class="label">Calinski-Harabasz</div><div class="value">${best.calinski_harabasz ?? "—"}</div><div class="sub">Mayor es mejor</div></div>
-        <div class="kpi-card"><div class="label">DAE Recon. MSE</div><div class="value">${m.denoising_ae_mse ?? "—"}</div><div class="sub">Denoising Autoencoder</div></div>
+        <div class="kpi-card"><div class="label">Atípicos LOF</div><div class="value">${lofPct != null ? Number(lofPct).toFixed(2) + "%" : "—"}</div><div class="sub">Tolerancia a outliers</div></div>
+        <div class="kpi-card"><div class="label">Modularidad / ARI</div><div class="value">${best.modularity ?? "—"} / ${primary.bootstrap_ari_mean ?? "—"}</div><div class="sub">Grafo k-NN / Bootstrap</div></div>
       `;
+
+      // UMAP 2D
+      const pts = ch.umap_2d;
+      if (pts?.length) {
+        document.getElementById("ldUmapCount").textContent = `${pts.length} documentos`;
+        drawLeidenUmap(pts);
+      } else {
+        document.getElementById("ldUmapWrap").innerHTML = `<div class="empty-state">${escapeHtml(ch.umap_notice || "Coordenadas UMAP 2D no generadas aún (presiona Entrenar Leiden).")}</div>`;
+        document.getElementById("ldUmapCount").textContent = "Pendiente";
+      }
+
+      // Donut LOF
+      renderLeidenLofDonut(ch.lof_distribution);
+
+      // Sweeps
       const sw = ch.leiden_sweep || [];
       if (sw.length) {
         const W = 500, H = 215, pad = 38, rs = sw.map((p) => p.resolution), minR = Math.min(...rs), maxR = Math.max(...rs) || 1;
@@ -1242,39 +1426,132 @@
         const pG = gmm.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.k).toFixed(1)},${sy(p.silhouette_cosine).toFixed(1)}`).join(" ");
         document.getElementById("ldGmmChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><path d="${pG}" fill="none" stroke="#6d3b6e" stroke-width="2.4" /><text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5d554d">GMM k vs Silhouette coseno</text></svg>`;
       }
-      document.getElementById("ldAblationTable").innerHTML = `<thead><tr><th>Configuración</th><th>Clústeres</th><th>Silhouette</th><th>Davies-Bouldin</th><th>Modularidad</th></tr></thead><tbody>${ab.map((r) => `<tr><td><strong>${escapeHtml(r.config || "")}</strong></td><td>${r.n_clusters ?? "—"}</td><td>${r.silhouette_cosine ?? "—"}</td><td>${r.davies_bouldin ?? "—"}</td><td>${r.modularity ?? "—"}</td></tr>`).join("")}</tbody>`;
+
+      // Barras de Ablación (Silhouette, Bootstrap ARI, NPMI)
+      const abRows = ch.ablation || ab;
+      renderLeidenAblationBars("ldAbSilChart", abRows, "silhouette_cosine");
+      renderLeidenAblationBars("ldAbAriChart", abRows, "bootstrap_ari_mean");
+      renderLeidenAblationBars("ldAbNpmiChart", abRows, "npmi_mean");
+
+      document.getElementById("ldAblationTable").innerHTML = `<thead><tr><th>Configuración</th><th>Método</th><th>Clústeres</th><th>Silhouette</th><th>Modularidad</th><th>ARI Bootstrap</th><th>NPMI</th><th>BIC</th></tr></thead><tbody>${abRows.map((r) => `<tr><td><strong>${escapeHtml(r.config || "")}</strong></td><td>${escapeHtml(r.method || "—")}</td><td>${r.n_clusters ?? "—"}</td><td>${r.silhouette_cosine ?? "—"}</td><td>${r.modularity ?? "—"}</td><td>${r.bootstrap_ari_mean ?? "—"}</td><td>${r.npmi_mean ?? "—"}</td><td>${r.bic ?? "—"}</td></tr>`).join("")}</tbody>`;
+    }
+
+    function drawLeidenUmap(points) {
+      const canvas = document.getElementById("ldUmapCanvas"); if (!canvas || !points?.length) return;
+      const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * ratio); canvas.height = Math.round(rect.height * ratio);
+      const ctx = canvas.getContext("2d"); ctx.scale(ratio, ratio);
+      const W = rect.width, H = rect.height, pad = 30;
+      ctx.clearRect(0, 0, W, H);
+      const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+      const px = (v) => pad + (v - minX) / (maxX - minX || 1) * (W - 2 * pad);
+      const py = (v) => H - pad - (v - minY) / (maxY - minY || 1) * (H - 2 * pad);
+      points.forEach((p) => {
+        ctx.beginPath(); ctx.arc(px(p.x), py(p.y), p.outlier ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.outlier ? "#9b2626" : PALETTE[Math.abs(p.cluster) % PALETTE.length];
+        ctx.globalAlpha = 0.78; ctx.fill(); ctx.globalAlpha = 1;
+      });
+    }
+
+    function renderLeidenLofDonut(dist) {
+      if (!dist) { document.getElementById("ldLofDonut").innerHTML = `<div class="empty-state">Distribución LOF no disponible.</div>`; return; }
+      const norm = Number(dist.normal) || 0, atip = Number(dist.atipico) || 0, tot = Math.max(1, norm + atip);
+      const r = 56, circ = 2 * Math.PI * r, lN = (norm / tot) * circ, lA = (atip / tot) * circ;
+      document.getElementById("ldLofDonut").innerHTML = `
+        <svg width="156" height="156" viewBox="0 0 156 156">
+          <circle cx="78" cy="78" r="${r}" fill="none" stroke="#2b6b3e" stroke-width="20" stroke-dasharray="${lN} ${circ}" transform="rotate(-90 78 78)"></circle>
+          <circle cx="78" cy="78" r="${r}" fill="none" stroke="#9b2626" stroke-width="20" stroke-dasharray="${lA} ${circ}" stroke-dashoffset="${-lN}" transform="rotate(-90 78 78)"></circle>
+          <text x="78" y="75" text-anchor="middle" font-family="Fraunces, serif" font-size="18" font-weight="700">${tot}</text>
+          <text x="78" y="92" text-anchor="middle" font-size="10.5" fill="#5d554d">registros</text>
+        </svg>
+        <div style="font-size:0.84rem;display:flex;flex-direction:column;gap:7px;">
+          <div><span class="legend-swatch" style="background:#2b6b3e;margin-right:7px;"></span><strong>Normales:</strong> ${norm} (${((norm / tot) * 100).toFixed(1)}%)</div>
+          <div><span class="legend-swatch" style="background:#9b2626;margin-right:7px;"></span><strong>Atípicos LOF:</strong> ${atip} (${((atip / tot) * 100).toFixed(1)}%)</div>
+        </div>
+      `;
+    }
+
+    function renderLeidenAblationBars(containerId, rows, key) {
+      const vals = rows.map((r) => Number(r[key])).filter(Number.isFinite);
+      if (!vals.length) { document.getElementById(containerId).innerHTML = `<div class="empty-state">Métrica no disponible.</div>`; return; }
+      let min = Math.min(0, ...vals), max = Math.max(0, ...vals); if (min === max) max = min + 1;
+      const W = 720, left = 290, right = 60, rowH = 30, H = rows.length * rowH + 28, pW = W - left - right;
+      const sx = (v) => left + ((v - min) / (max - min)) * pW, zero = sx(0);
+      const items = rows.map((r, i) => {
+        const v = Number(r[key]); if (!Number.isFinite(v)) return "";
+        const y = 8 + i * rowH, col = r.method === "gmm" ? "#6d3b6e" : (String(r.config).includes("FastText") ? "#264d7a" : (String(r.config).includes("Estructurales") ? "#2b6b3e" : "#c84b31"));
+        const lbl = String(r.config || "").replace(/^\d+\.\s*/, "").slice(0, 38);
+        return `<text x="${left - 8}" y="${y + 16}" text-anchor="end" font-size="10.5" fill="#5d554d">${escapeHtml(lbl)}</text><rect x="${Math.min(zero, sx(v))}" y="${y + 4}" width="${Math.max(2, Math.abs(sx(v) - zero))}" height="17" rx="4" fill="${col}" fill-opacity="0.88" /><text x="${Math.max(zero, sx(v)) + 5}" y="${y + 16}" font-size="10.5" fill="#1e1a17">${v.toFixed(3)}</text>`;
+      }).join("");
+      document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="${zero}" y1="4" x2="${zero}" y2="${H - 14}" stroke="#cfc5b7" />${items}</svg>`;
     }
 
     async function analyzeLeiden() {
-      const example_id = document.getElementById("ldExampleSelect").value;
-      const texto = document.getElementById("ldInput").value.trim();
+      const example_id = document.getElementById("ldExampleSelect").value, texto = document.getElementById("ldInput").value.trim();
       const res = await (await fetch("/api/leiden/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto, example_id }) })).json();
       if (!res.ok) { document.getElementById("ldSummaryText").textContent = res.error || "Error"; return; }
       const cId = res.cluster_leiden?.id ?? res.gmm?.cluster_id ?? "—";
-      const gmmProbs = res.gmm?.probabilidades || [];
-      const topGmm = gmmProbs.find((p) => p.cluster_id === res.gmm?.cluster_id) || gmmProbs[0];
-      document.getElementById("ldClusterTitle").textContent = res.cluster_leiden?.disponible ? `COMUNIDAD LEIDEN #${cId}` : `CLÚSTER GMM #${cId}`;
-      const isOut = res.lof?.is_outlier;
-      const ob = document.getElementById("ldOutlierBadge");
+      document.getElementById("ldClusterTitle").textContent = res.cluster_leiden?.disponible ? `COMUNIDAD LEIDEN #${cId}` : `CLÚSTER GMM #${cId} (Coseno ${res.cluster_leiden?.similitud_coseno ?? "—"})`;
+      const isOut = res.lof?.is_outlier, ob = document.getElementById("ldOutlierBadge");
       ob.className = `intent-badge ${isOut ? "badge-red" : "badge-green"}`;
       ob.textContent = isOut ? "OUTLIER (LOF)" : "INLIER NORMAL";
       document.getElementById("ldSummaryText").textContent = res.texto || texto;
-      document.getElementById("ldGmmInfo").textContent = `GMM C${res.gmm?.cluster_id ?? "—"} (${topGmm ? (topGmm.probabilidad * 100).toFixed(1) : "—"}%)`;
+      document.getElementById("ldLeidenNote").textContent = res.cluster_leiden?.nota || "";
       document.getElementById("ldLofInfo").textContent = `LOF Score: ${res.lof?.puntaje ?? "—"}`;
-      document.getElementById("ldKeywordsBox").innerHTML = (res.top_terminos_log_odds || []).map((t) => `<span class="token-pill">${escapeHtml(t.termino || t)}</span>`).join("");
+
+      const toks = res.tokens_preprocesados || [];
+      document.getElementById("ldTokensBox").innerHTML = toks.length ? toks.map((t) => `<span class="token-pill">${escapeHtml(t)}</span>`).join("") : `<span style="color:var(--ink-muted);font-size:0.84rem;">Sin tokens útiles.</span>`;
+
+      const feats = res.features_estructurales || {};
+      document.getElementById("ldStructGrid").innerHTML = Object.entries(feats).map(([k, v]) => `<div class="feature-card"><span>${escapeHtml(k.replaceAll("_", " "))}</span><strong>${Number(v).toFixed(3)}</strong></div>`).join("");
+
+      const probs = res.gmm?.probabilidades || [];
+      const maxP = Math.max(0.000001, ...probs.map((p) => Number(p.probabilidad) || 0));
+      document.getElementById("ldGmmInfo").textContent = `Asignado: C${res.gmm?.cluster_id ?? "—"}`;
+      document.getElementById("ldGmmProbsBox").innerHTML = probs.map((p) => {
+        const pct = p.probabilidad * 100;
+        const lbl = pct > 0 && pct < 0.01 ? `${pct.toExponential(1)}%` : `${pct.toFixed(2)}%`;
+        return `<div class="prob-row"><span>Clúster ${p.cluster_id}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, (p.probabilidad / maxP) * 100)}%;background:${PALETTE[p.cluster_id % PALETTE.length]};"></div></div><strong style="text-align:right;font-family:'JetBrains Mono',monospace;">${lbl}</strong></div>`;
+      }).join("");
+
+      document.getElementById("ldKeywordsBox").innerHTML = (res.top_terminos_log_odds || []).map((t) => `<span class="token-pill">${escapeHtml(t.termino || t)} (${Number(t.puntaje || 0).toFixed(2)})</span>`).join("");
       document.getElementById("ldSimilarBox").innerHTML = (res.ejemplos_similares_mismo_cluster || []).map((s) => `<div class="clause-card"><span class="clause-text">${escapeHtml(s.texto)}</span><span class="clause-meta">sim=${s.similitud_coseno}</span></div>`).join("");
-      document.getElementById("ldStructBox").textContent = JSON.stringify(res.features_estructurales || {}, null, 2);
+    }
+
+    function renderMiniLine(containerId, rows, xKey, series) {
+      const valid = (rows || []).filter((r) => Number.isFinite(Number(r[xKey])));
+      if (!valid.length) { document.getElementById(containerId).innerHTML = `<div class="empty-state">Los datos aparecerán durante el entrenamiento.</div>`; return; }
+      const W = 500, H = 205, pad = 42, xs = valid.map((r) => Number(r[xKey])), minX = Math.min(...xs), maxX = Math.max(...xs);
+      const sx = (v) => pad + ((v - minX) / (maxX - minX || 1)) * (W - 2 * pad);
+      const rendered = series.map((s, idx) => {
+        const vals = valid.map((r) => Number(r[s.key])).filter(Number.isFinite); if (!vals.length) return "";
+        const minY = Math.min(...vals), maxY = Math.max(...vals), sy = (v) => H - pad - ((v - minY) / (maxY - minY || 1)) * (H - 2 * pad);
+        const pts = valid.map((r) => `${sx(Number(r[xKey])).toFixed(1)},${sy(Number(r[s.key])).toFixed(1)}`).join(" ");
+        return `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.4" /><text x="${pad + idx * 170}" y="${H - 10}" font-size="10" fill="${s.color}">● ${s.label}</text>`;
+      }).join("");
+      document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" />${rendered}</svg>`;
     }
 
     async function pollLeidenTrain() {
       if (ldPollTimer) clearTimeout(ldPollTimer);
       try {
         const st = await (await fetch("/api/leiden/train/status")).json();
+        const curIdx = LD_PHASES.indexOf(st.stage || "idle");
+        document.getElementById("ldPhaseList").innerHTML = LD_PHASES.map((ph, idx) => `<div class="phase ${st.stage === "done" || idx < curIdx ? "done" : (ph === st.stage ? "active" : "")}">${ph.replaceAll("_", " ")}</div>`).join("");
         document.getElementById("ldTrainStage").textContent = st.stage_label || "";
         document.getElementById("ldTrainPct").textContent = `${st.progress_pct || 0}%`;
         document.getElementById("ldTrainBar").style.width = `${st.progress_pct || 0}%`;
         document.getElementById("ldTrainTime").textContent = st.running ? "Entrenando..." : (st.finished_at ? `Finalizado: ${st.finished_at}` : "Estado: en espera");
-        renderCircularGraph("ldGraphStage", LEIDEN_LAYERS, { id: "evaluation", top: "Leiden", bot: "Q/Sil" }, "← Optimización de modularidad en grafo k-NN y ablación", st.active_node, Boolean(st.running));
+        renderCircularGraph("ldGraphStage", LEIDEN_LAYERS, { id: "validation", top: "Leiden", bot: "Q/Sil" }, "← Sensibilidad de parámetros (resolución Leiden / k en GMM) · Ablación", st.active_node, Boolean(st.running));
+
+        const live = st.live_metrics || {};
+        const lSw = (live.leiden_sweep?.length ? live.leiden_sweep : ldMetricCache?.charts?.leiden_sweep) || [];
+        const gSw = (live.gmm_sweep?.length ? live.gmm_sweep : ldMetricCache?.charts?.gmm_sweep) || [];
+        renderMiniLine("ldLiveLeidenChart", lSw, "resolution", [{ key: "modularity", label: "Modularidad", color: "#2b6b3e" }, { key: "n_clusters", label: "Clústeres", color: "#264d7a" }]);
+        renderMiniLine("ldLiveGmmChart", gSw, "k", [{ key: "bic", label: "BIC", color: "#c84b31" }, { key: "aic", label: "AIC", color: "#6d3b6e" }]);
+
         if (st.logs?.length) { const b = document.getElementById("ldLogBox"); b.textContent = st.logs.join("\n"); b.scrollTop = b.scrollHeight; }
         if (st.running) ldPollTimer = setTimeout(pollLeidenTrain, 800);
       } catch {}
@@ -1286,20 +1563,12 @@
     document.getElementById("refreshCompBtn").addEventListener("click", loadComparison);
     document.getElementById("compRunBtn").addEventListener("click", runLiveComparison);
 
-    function renderCompareBars(containerId, models, key, suffix = "", higherGood = true) {
-      const vals = models.map((m) => (typeof m[key] === "number" ? m[key] : 0));
-      const maxV = Math.max(0.01, ...vals);
+    function renderCompareBars(containerId, models, key, suffix = "") {
+      const vals = models.map((m) => (typeof m[key] === "number" ? m[key] : 0)), maxV = Math.max(0.01, ...vals);
       const colors = { dbscan: "#c84b31", kmeans: "#264d7a", leiden: "#2b6b3e" };
       document.getElementById(containerId).innerHTML = models.map((m) => {
-        const v = typeof m[key] === "number" ? m[key] : null;
-        const pct = v != null ? Math.min(100, (v / maxV) * 100) : 0;
-        return `
-          <div class="bar-row">
-            <span><strong>${escapeHtml(m.name)}</strong></span>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${colors[m.id] || "#264d7a"};"></div></div>
-            <span style="text-align:right;font-family:'JetBrains Mono',monospace;">${v != null ? v + suffix : "—"}</span>
-          </div>
-        `;
+        const v = typeof m[key] === "number" ? m[key] : null, pct = v != null ? Math.min(100, (v / maxV) * 100) : 0;
+        return `<div class="bar-row"><span><strong>${escapeHtml(m.name)}</strong></span><div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${colors[m.id] || "#264d7a"};"></div></div><span style="text-align:right;font-family:'JetBrains Mono',monospace;">${v != null ? v + suffix : "—"}</span></div>`;
       }).join("");
     }
 
@@ -1310,22 +1579,17 @@
         const readyCount = models.filter((m) => m.ready).length;
         document.getElementById("globalDot").className = readyCount === 3 ? "dot ok" : "dot warn";
         document.getElementById("globalStatusText").textContent = `${readyCount}/3 modelos activos`;
-
         document.getElementById("compWinnerKpis").innerHTML = `
-          <div class="kpi-card"><div class="label">Mejor Silhouette (↑)</div><div class="value">${w.silhouette ? w.silhouette.value : "—"}</div><div class="sub">${w.silhouette ? escapeHtml(w.silhouette.name) : "Sin datos"}</div></div>
-          <div class="kpi-card"><div class="label">Mejor Davies-Bouldin (↓)</div><div class="value">${w.davies_bouldin ? w.davies_bouldin.value : "—"}</div><div class="sub">${w.davies_bouldin ? escapeHtml(w.davies_bouldin.name) : "Sin datos"}</div></div>
-          <div class="kpi-card"><div class="label">Mejor Calinski-Harabasz (↑)</div><div class="value">${w.calinski_harabasz ? w.calinski_harabasz.value : "—"}</div><div class="sub">${w.calinski_harabasz ? escapeHtml(w.calinski_harabasz.name) : "Sin datos"}</div></div>
+          <div class="kpi-card"><div class="label">Mejor Silhouette (↑)</div><div class="value">${w.silhouette ? w.silhouette.value : "—"}</div><div class="sub">${w.silhouette ? escapeHtml(w.silhouette.name) : "—"}</div></div>
+          <div class="kpi-card"><div class="label">Mejor Davies-Bouldin (↓)</div><div class="value">${w.davies_bouldin ? w.davies_bouldin.value : "—"}</div><div class="sub">${w.davies_bouldin ? escapeHtml(w.davies_bouldin.name) : "—"}</div></div>
+          <div class="kpi-card"><div class="label">Mejor Calinski-Harabasz (↑)</div><div class="value">${w.calinski_harabasz ? w.calinski_harabasz.value : "—"}</div><div class="sub">${w.calinski_harabasz ? escapeHtml(w.calinski_harabasz.name) : "—"}</div></div>
           <div class="kpi-card"><div class="label">Modelos Integrados</div><div class="value">${readyCount} / 3</div><div class="sub">DBSCAN · k-Means · Leiden</div></div>
         `;
         renderCompareBars("compSilChart", models, "silhouette");
-        renderCompareBars("compDbChart", models, "davies_bouldin", "", false);
+        renderCompareBars("compDbChart", models, "davies_bouldin");
         renderCompareBars("compClustersChart", models, "n_clusters");
         renderCompareBars("compNoiseChart", models, "noise_pct", "%");
-
-        document.getElementById("compTable").innerHTML = `
-          <thead><tr><th>Modelo</th><th>Rama</th><th>Vectorización</th><th>Muestras</th><th>Clústeres</th><th>Silhouette (↑)</th><th>Davies-Bouldin (↓)</th><th>Calinski-H (↑)</th><th>Ruido %</th><th>Métrica Propia</th></tr></thead>
-          <tbody>${models.map((m) => `<tr><td><strong>${escapeHtml(m.name)}</strong></td><td><code>${escapeHtml(m.branch)}</code></td><td>${escapeHtml(m.vectorization)}</td><td>${m.samples ?? "—"}</td><td>${m.n_clusters ?? "—"}</td><td><strong>${m.silhouette ?? "—"}</strong></td><td>${m.davies_bouldin ?? "—"}</td><td>${m.calinski_harabasz ?? "—"}</td><td>${m.noise_pct != null ? m.noise_pct + "%" : "—"}</td><td>${escapeHtml(m.extra_value)}</td></tr>`).join("")}</tbody>
-        `;
+        document.getElementById("compTable").innerHTML = `<thead><tr><th>Modelo</th><th>Rama</th><th>Vectorización</th><th>Muestras</th><th>Clústeres</th><th>Silhouette (↑)</th><th>Davies-Bouldin (↓)</th><th>Calinski-H (↑)</th><th>Ruido %</th><th>Métrica Propia</th></tr></thead><tbody>${models.map((m) => `<tr><td><strong>${escapeHtml(m.name)}</strong></td><td><code>${escapeHtml(m.branch)}</code></td><td>${escapeHtml(m.vectorization)}</td><td>${m.samples ?? "—"}</td><td>${m.n_clusters ?? "—"}</td><td><strong>${m.silhouette ?? "—"}</strong></td><td>${m.davies_bouldin ?? "—"}</td><td>${m.calinski_harabasz ?? "—"}</td><td>${m.noise_pct != null ? m.noise_pct + "%" : "—"}</td><td>${escapeHtml(m.extra_value)}</td></tr>`).join("")}</tbody>`;
         if (models.some((m) => m.training)) setTimeout(loadComparison, 1500);
       } catch {}
     }
@@ -1337,21 +1601,9 @@
         const res = await (await fetch("/api/compare/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ texto }) })).json();
         const db = res.dbscan || {}, km = res.kmeans || {}, ld = res.leiden || {};
         document.getElementById("compLiveResults").innerHTML = `
-          <div class="ticket" style="margin:0;">
-            <div class="ticket-head"><span class="ticket-id">1. DBSCAN</span><span class="intent-badge badge-green">${db.ok ? db.tipo_detectado : "ERROR"}</span></div>
-            <div class="order-text" style="font-size:0.94rem;">${escapeHtml(db.ok ? db.comanda_cocina : db.error)}</div>
-            <div class="ticket-foot"><span>Reducción: ${db.reduccion_lectura_pct ?? "—"}%</span><span>${db.latency_ms ?? "—"} ms</span></div>
-          </div>
-          <div class="ticket" style="margin:0;">
-            <div class="ticket-head"><span class="ticket-id">2. k-MEANS</span><span class="intent-badge badge-blue">${km.ok ? "C" + km.cluster : "SIN ENTRENAR"}</span></div>
-            <div class="order-text" style="font-size:0.94rem;">${escapeHtml(km.ok ? (km.direct_order || km.label) : km.error)}</div>
-            <div class="ticket-foot"><span>${escapeHtml(km.label || "—")}</span><span>Sim: ${km.similarity != null ? (km.similarity * 100).toFixed(1) + "%" : "—"}</span></div>
-          </div>
-          <div class="ticket" style="margin:0;">
-            <div class="ticket-head"><span class="ticket-id">3. LEIDEN</span><span class="intent-badge ${ld.lof?.is_outlier ? "badge-red" : "badge-green"}">${ld.ok ? "C" + (ld.cluster_leiden?.id ?? ld.gmm?.cluster_id ?? "—") : "ERROR"}</span></div>
-            <div class="order-text" style="font-size:0.94rem;">${escapeHtml(ld.ok ? (ld.top_terminos_log_odds || []).slice(0, 5).map((t) => t.termino || t).join(", ") : ld.error)}</div>
-            <div class="ticket-foot"><span>LOF: ${ld.lof?.puntaje ?? "—"}</span><span>Sim cos: ${ld.cluster_leiden?.similitud_coseno ?? "—"}</span></div>
-          </div>
+          <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">1. DBSCAN</span><span class="intent-badge badge-green">${db.ok ? db.tipo_detectado : "ERROR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(db.ok ? db.comanda_cocina : db.error)}</div><div class="ticket-foot"><span>Reducción: ${db.reduccion_lectura_pct ?? "—"}%</span><span>${db.latency_ms ?? "—"} ms</span></div></div>
+          <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">2. k-MEANS</span><span class="intent-badge badge-blue">${km.ok ? "C" + km.cluster : "SIN ENTRENAR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(km.ok ? (km.direct_order || km.label) : km.error)}</div><div class="ticket-foot"><span>${escapeHtml(km.label || "—")}</span><span>Sim: ${km.similarity != null ? (km.similarity * 100).toFixed(1) + "%" : "—"}</span></div></div>
+          <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">3. LEIDEN</span><span class="intent-badge ${ld.lof?.is_outlier ? "badge-red" : "badge-green"}">${ld.ok ? "C" + (ld.cluster_leiden?.id ?? ld.gmm?.cluster_id ?? "—") : "ERROR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(ld.ok ? (ld.top_terminos_log_odds || []).slice(0, 5).map((t) => t.termino || t).join(", ") : ld.error)}</div><div class="ticket-foot"><span>LOF: ${ld.lof?.puntaje ?? "—"}</span><span>Sim cos: ${ld.cluster_leiden?.similitud_coseno ?? "—"}</span></div></div>
         `;
       } finally { btn.disabled = false; btn.textContent = "Comparar en los 3 Modelos"; }
     }
@@ -1359,7 +1611,7 @@
     // Init
     renderCircularGraph("trainingGraph", DBSCAN_LAYERS, { id: "sweep", top: "eps", bot: "Sil" }, "← Barrido de sensibilidad eps · Densidad y Silhouette", "idle", false);
     renderCircularGraph("kmGraphStage", KMEANS_LAYERS, { id: "eval", top: "k=3..6", bot: "Sil" }, "← Evaluación iterativa de k (Método del Codo y Silhouette)", "idle", false);
-    renderCircularGraph("ldGraphStage", LEIDEN_LAYERS, { id: "evaluation", top: "Leiden", bot: "Q/Sil" }, "← Optimización de modularidad en grafo k-NN y ablación", "idle", false);
+    renderCircularGraph("ldGraphStage", LEIDEN_LAYERS, { id: "validation", top: "Leiden", bot: "Q/Sil" }, "← Sensibilidad de parámetros (resolución Leiden / k en GMM) · Ablación", "idle", false);
     loadDBSCANStatus();
     pollDBSCANTrain();
     loadComparison();
