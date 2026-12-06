@@ -59,8 +59,8 @@ class DBSCANService:
             "active_node": "idle",
             "progress_pct": 0.0,
             "eps_config": 0.42,
-            "min_samples_config": 4,
-            "max_features_config": 800,
+            "min_samples_config": 6,
+            "max_features_config": 1000,
             "ngram_max_config": 2,
             "sweep_history": [],
             "logs": [],
@@ -97,8 +97,8 @@ class DBSCANService:
         hp = m.get("hyperparams", {})
         with self._lock:
             self._train_state["eps_config"] = hp.get("eps", 0.42)
-            self._train_state["min_samples_config"] = hp.get("min_samples", 4)
-            self._train_state["max_features_config"] = hp.get("max_features", 800)
+            self._train_state["min_samples_config"] = hp.get("min_samples", 6)
+            self._train_state["max_features_config"] = hp.get("max_features", 1000)
             self._train_state["ngram_max_config"] = hp.get("ngram_max", 2)
             self._train_state["sweep_history"] = m.get("eps_sweep", [])
             self._train_state["stage"] = "done"
@@ -241,6 +241,136 @@ class DBSCANService:
                 self._train_state["error"] = err
 
 
+def build_comparison_payload(
+    service: DBSCANService,
+    kmeans_service: KMeansService,
+    leiden_service: Optional[LeidenService],
+) -> Dict[str, Any]:
+    """Consolida métricas comparables de DBSCAN, K-Means y Leiden en un solo payload."""
+    from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score
+
+    # 1. DBSCAN (romane-camilo)
+    db_status = service.get_status()
+    db_m = db_status.get("metrics") or {}
+    db_entry = {
+        "id": "dbscan",
+        "name": "DBSCAN (Densidad)",
+        "branch": "romane-camilo",
+        "ready": bool(db_status.get("model_loaded")),
+        "vectorization": "TF-IDF (1,2) · Cláusulas",
+        "metric_space": "Distancia Coseno",
+        "samples": db_m.get("total_clauses"),
+        "n_clusters": db_m.get("n_clusters"),
+        "silhouette": db_m.get("silhouette_score"),
+        "davies_bouldin": db_m.get("davies_bouldin_index"),
+        "calinski_harabasz": db_m.get("calinski_harabasz_index"),
+        "noise_pct": db_m.get("noise_pct"),
+        "extra_label": "Reducción lectura / Densidad mediana",
+        "extra_value": (
+            f"{db_m.get('avg_text_reduction_pct', '—')}% · "
+            f"ρ_med={(db_m.get('density_stats') or {}).get('median', '—')}"
+        ),
+        "error": db_status.get("load_error"),
+    }
+
+    # 2. K-Means (ricardo-alex)
+    km_status = kmeans_service.get_status()
+    if (
+        km_status.get("ok")
+        and not km_status.get("trained")
+        and not km_status.get("training")
+        and not km_status.get("error")
+    ):
+        kmeans_service.start_training()
+        km_status = kmeans_service.get_status()
+
+    km_m = km_status.get("model") or {}
+    km_db = None
+    km_ch = None
+    if kmeans_service.artifacts is not None:
+        try:
+            coords = kmeans_service.artifacts.coords_3d
+            lbls = kmeans_service.artifacts.labels
+            if len(set(lbls)) >= 2:
+                km_db = round(float(davies_bouldin_score(coords, lbls)), 4)
+                km_ch = round(float(calinski_harabasz_score(coords, lbls)), 2)
+        except Exception:
+            pass
+
+    km_entry = {
+        "id": "kmeans",
+        "name": "k-Means (Particiones)",
+        "branch": "ricardo-alex",
+        "ready": bool(km_status.get("trained")),
+        "training": bool(km_status.get("training")),
+        "vectorization": "TF-IDF + SVD 3D · Mensajes",
+        "metric_space": "Euclidiana (L2 norm)",
+        "samples": (km_status.get("dataset") or {}).get("valid"),
+        "n_clusters": km_m.get("best_k"),
+        "silhouette": round(float(km_m["silhouette"]), 4) if km_m.get("silhouette") is not None else None,
+        "davies_bouldin": km_db,
+        "calinski_harabasz": km_ch,
+        "noise_pct": 0.0 if km_status.get("trained") else None,
+        "extra_label": "Inercia (SSE)",
+        "extra_value": f"{km_m['inertia']:.1f}" if km_m.get("inertia") is not None else "Entrenando...",
+        "error": km_status.get("error"),
+    }
+
+    # 3. Leiden (jhoan-franklin)
+    ld_status = leiden_service.get_status() if leiden_service is not None else {"model_loaded": False, "load_error": "No inicializado"}
+    ld_payload = leiden_service.get_metrics() if leiden_service is not None else {}
+    ld_metrics = ld_payload.get("metrics") or {}
+    best_ld = ld_metrics.get("best_leiden") or {}
+    lof_info = ld_metrics.get("lof") or {}
+    ld_docs = ld_metrics.get("corpus_documents")
+    ld_noise_pct = None
+    if isinstance(lof_info.get("outlier_pct"), (int, float)):
+        ld_noise_pct = round(float(lof_info["outlier_pct"]), 2)
+    elif isinstance(lof_info.get("n_outliers"), (int, float)) and ld_docs:
+        ld_noise_pct = round((float(lof_info["n_outliers"]) / float(ld_docs)) * 100.0, 2)
+
+    ld_entry = {
+        "id": "leiden",
+        "name": "Leiden (Grafos k-NN + UMAP)",
+        "branch": "jhoan-franklin",
+        "ready": bool(ld_status.get("model_loaded") or best_ld),
+        "vectorization": "PPMI+SVD + Estructurales + UMAP",
+        "metric_space": "Grafo k-NN + Coseno",
+        "samples": ld_docs,
+        "n_clusters": best_ld.get("n_clusters"),
+        "silhouette": best_ld.get("silhouette_cosine"),
+        "davies_bouldin": best_ld.get("davies_bouldin"),
+        "calinski_harabasz": best_ld.get("calinski_harabasz"),
+        "noise_pct": ld_noise_pct,
+        "extra_label": "Modularidad / Resolución",
+        "extra_value": (
+            f"Q={best_ld.get('modularity', '—')} (γ={best_ld.get('resolution', '—')})"
+            if best_ld
+            else "—"
+        ),
+        "error": ld_status.get("load_error"),
+    }
+
+    models = [db_entry, km_entry, ld_entry]
+
+    def _best(key: str, higher_is_better: bool = True) -> Optional[Dict[str, Any]]:
+        valid = [m for m in models if isinstance(m.get(key), (int, float))]
+        if not valid:
+            return None
+        winner = max(valid, key=lambda m: m[key]) if higher_is_better else min(valid, key=lambda m: m[key])
+        return {"id": winner["id"], "name": winner["name"], "value": winner[key]}
+
+    return {
+        "ok": True,
+        "models": models,
+        "winners": {
+            "silhouette": _best("silhouette", True),
+            "davies_bouldin": _best("davies_bouldin", False),
+            "calinski_harabasz": _best("calinski_harabasz", True),
+        },
+    }
+
+
 def create_handler(
     service: DBSCANService,
     kmeans_service: KMeansService,
@@ -297,6 +427,10 @@ def create_handler(
                 self.send_header("Content-Length", str(len(html)))
                 self.end_headers()
                 self.wfile.write(html)
+                return
+
+            if path == "/api/comparison":
+                self._send_json(build_comparison_payload(service, kmeans_service, leiden_service))
                 return
 
             if path == "/api/status":
@@ -411,11 +545,36 @@ def create_handler(
             if path == "/api/train/start":
                 res = service.start_training(
                     eps=float(data.get("eps", 0.42)),
-                    min_samples=int(data.get("min_samples", 4)),
-                    max_features=int(data.get("max_features", 800)),
+                    min_samples=int(data.get("min_samples", 6)),
+                    max_features=int(data.get("max_features", 1000)),
                     ngram_max=int(data.get("ngram_max", 2)),
                 )
                 self._send_json(res, status=200 if res.get("ok") else 409)
+                return
+
+            if path == "/api/compare/predict":
+                texto = str(data.get("texto", "")).strip()
+                if not texto:
+                    self._send_json({"ok": False, "error": "Ingresa un mensaje para comparar."}, status=400)
+                    return
+                res_db = service.predict(texto)
+                res_km = kmeans_service.analyze(texto)
+                if leiden_service is not None:
+                    try:
+                        res_ld = leiden_service.analyze(texto, None)
+                    except Exception as exc:
+                        res_ld = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+                else:
+                    res_ld = {"ok": False, "error": "Leiden no inicializado"}
+                self._send_json(
+                    {
+                        "ok": True,
+                        "texto": texto,
+                        "dbscan": res_db,
+                        "kmeans": res_km,
+                        "leiden": res_ld,
+                    }
+                )
                 return
 
             if path == "/api/kmeans/train":

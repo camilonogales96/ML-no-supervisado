@@ -437,6 +437,55 @@ class SintetizadorPedidosDBSCAN:
         noise_count = int(np.sum(labels == -1))
         border_count = int(len(labels) - core_count - noise_count)
 
+        # Densidad local por cláusula: vecinos dentro del radio eps (distancia coseno)
+        nn_radius = NearestNeighbors(radius=self.eps, metric="cosine")
+        nn_radius.fit(X)
+        neigh_lists = nn_radius.radius_neighbors(X, return_distance=False)
+        local_densities = np.array([len(lst) for lst in neigh_lists], dtype=int)
+
+        dens_sorted = np.sort(local_densities)
+        idx_dens_sample = np.linspace(0, len(dens_sorted) - 1, min(80, len(dens_sorted)), dtype=int)
+        density_sorted_curve = [
+            {"idx": int(i), "density": int(dens_sorted[i])}
+            for i in idx_dens_sample
+        ]
+
+        # Histograma por rangos de densidad (separando Ruido/Borde vs Core >= min_samples)
+        ms = self.min_samples
+        rangos = [
+            ("1 (Aislado)", 1, 1, "ruido"),
+            (f"2–{max(2, ms - 1)} (< min)", 2, max(2, ms - 1), "borde"),
+            (f"{ms}–{ms * 2}", ms, ms * 2, "core"),
+            (f"{ms * 2 + 1}–{ms * 5}", ms * 2 + 1, ms * 5, "core"),
+            (f"{ms * 5 + 1}–{ms * 10}", ms * 5 + 1, ms * 10, "core"),
+            (f"{ms * 10 + 1}–{ms * 25}", ms * 10 + 1, ms * 25, "core"),
+            (f"> {ms * 25}", ms * 25 + 1, 10**9, "core"),
+        ]
+        density_histogram = []
+        for etiqueta_r, lo, hi, zona in rangos:
+            if lo > hi:
+                continue
+            cnt = int(np.sum((local_densities >= lo) & (local_densities <= hi)))
+            density_histogram.append(
+                {
+                    "label": etiqueta_r,
+                    "min": int(lo),
+                    "max": int(hi) if hi < 10**9 else int(np.max(local_densities)),
+                    "count": cnt,
+                    "pct": round((cnt / max(1, len(local_densities))) * 100.0, 2),
+                    "zone": zona,
+                }
+            )
+
+        density_stats = {
+            "min": int(np.min(local_densities)),
+            "median": round(float(np.median(local_densities)), 1),
+            "mean": round(float(np.mean(local_densities)), 1),
+            "p90": round(float(np.percentile(local_densities, 90)), 1),
+            "max": int(np.max(local_densities)),
+            "threshold_min_samples": int(self.min_samples),
+        }
+
         # Proyección 2D con TruncatedSVD para visualizar los clústeres DBSCAN
         reportar("svd", "Calculando proyección 2D (TruncatedSVD) y perfilado automático de clústeres...", 88.0)
         self.svd = TruncatedSVD(n_components=2, random_state=42)
@@ -535,6 +584,7 @@ class SintetizadorPedidosDBSCAN:
                     "cluster": lbl,
                     "tipo": tipo_pto,
                     "rol": rol_pto,
+                    "density": int(local_densities[i]),
                     "texto": clausulas[i][:70],
                 }
             )
@@ -590,6 +640,9 @@ class SintetizadorPedidosDBSCAN:
             "k_distance_curve": k_distance_curve,
             "eps_sweep": eps_sweep,
             "scatter_points": scatter_points,
+            "density_stats": density_stats,
+            "density_histogram": density_histogram,
+            "density_sorted_curve": density_sorted_curve,
         }
 
         reportar("done", f"Entrenamiento DBSCAN completado en {elapsed_ms} ms ({n_clusters} clústeres).", 100.0)
@@ -746,9 +799,9 @@ class SintetizadorPedidosDBSCAN:
         return joblib.load(ruta_modelo)
 
     def generar_graficas_png(self, ruta_png: str) -> str:
-        """Genera un panel 2x2 de gráficas con matplotlib y lo guarda como PNG."""
+        """Genera un panel 2x3 de gráficas con matplotlib (incluye densidad) y lo guarda como PNG."""
         os.makedirs(os.path.dirname(ruta_png), exist_ok=True)
-        fig, axes = plt.subplots(2, 2, figsize=(13, 9), facecolor="#f6f2ea")
+        fig, axes = plt.subplots(2, 3, figsize=(16, 9.2), facecolor="#f6f2ea")
         fig.suptitle(
             f"Evaluación Modelo No Supervisado DBSCAN (eps={self.eps}, min_samples={self.min_samples}, cosine)",
             fontsize=13,
@@ -776,8 +829,26 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8, loc="best")
         ax.grid(alpha=0.25)
 
-        # 2. Curva k-Distance (codo para elegir eps)
+        # 2. Gráfica de Densidad Local DBSCAN (histograma por rangos de vecinos en radio eps)
         ax = axes[0, 1]
+        ax.set_facecolor("#fffdf9")
+        dh = self.metrics.get("density_histogram", [])
+        if dh:
+            labels_h = [b["label"] for b in dh]
+            counts_h = [b["count"] for b in dh]
+            colors_h = [
+                "#9b2626" if b["zone"] == "ruido" else ("#9c5d0f" if b["zone"] == "borde" else "#2b6b3e")
+                for b in dh
+            ]
+            ax.bar(range(len(labels_h)), counts_h, color=colors_h, alpha=0.88)
+            ax.set_xticks(range(len(labels_h)))
+            ax.set_xticklabels(labels_h, rotation=24, ha="right", fontsize=8)
+        ax.set_title(f"Densidad Local DBSCAN (Vecinos en radio eps={self.eps})", fontsize=10, fontweight="bold")
+        ax.set_ylabel("Cantidad de cláusulas")
+        ax.grid(axis="y", alpha=0.25)
+
+        # 3. Curva k-Distance (codo para elegir eps)
+        ax = axes[0, 2]
         ax.set_facecolor("#fffdf9")
         kd = self.metrics.get("k_distance_curve", [])
         if kd:
@@ -789,7 +860,7 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8)
         ax.grid(alpha=0.25)
 
-        # 3. Sensibilidad de eps: Silhouette Score y % Ruido
+        # 4. Sensibilidad de eps: Silhouette Score y % Ruido
         ax = axes[1, 0]
         ax.set_facecolor("#fffdf9")
         sw = self.metrics.get("eps_sweep", [])
@@ -806,8 +877,25 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8)
         ax.grid(alpha=0.25)
 
-        # 4. Top clústeres por tamaño
+        # 5. Perfil de Densidad Ordenada (vs umbral min_samples)
         ax = axes[1, 1]
+        ax.set_facecolor("#fffdf9")
+        dc = self.metrics.get("density_sorted_curve", [])
+        if dc:
+            xs_d = [p["idx"] for p in dc]
+            ys_d = [p["density"] for p in dc]
+            ax.fill_between(xs_d, ys_d, color="#2b6b3e", alpha=0.22)
+            ax.plot(xs_d, ys_d, color="#2b6b3e", linewidth=2, label="Vecinos en radio eps")
+            ax.axhline(self.min_samples, color="#c84b31", linestyle="--", linewidth=1.6, label=f"min_samples = {self.min_samples}")
+            ax.set_yscale("symlog", linthresh=10)
+        ax.set_title("Curva de Densidad Ordenada (Core vs. Ruido)", fontsize=10, fontweight="bold")
+        ax.set_xlabel("Cláusulas ordenadas por densidad")
+        ax.set_ylabel("Vecinos dentro de eps (escala log)")
+        ax.legend(fontsize=8)
+        ax.grid(alpha=0.25)
+
+        # 6. Top clústeres por tamaño
+        ax = axes[1, 2]
         ax.set_facecolor("#fffdf9")
         top_cl = self.metrics.get("clusters", [])[:10]
         if top_cl:

@@ -1,6 +1,6 @@
 {
-  "trained_at": "2026-12-05 11:26:33",
-  "train_time_ms": 28840.8,
+  "trained_at": "2026-12-06 16:45:49",
+  "train_time_ms": 21875.3,
   "hyperparams": {
     "eps": 0.42,
     "min_samples": 6,
@@ -2921,6 +2921,7 @@
       "cluster": 0,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 67,
       "texto": "hola caserito buenas"
     },
     {
@@ -2929,6 +2930,7 @@
       "cluster": 8,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 40,
       "texto": "oye"
     },
     {
@@ -2937,6 +2939,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -2945,6 +2948,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -2953,6 +2957,7 @@
       "cluster": 25,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "pesima atencion"
     },
     {
@@ -2961,6 +2966,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "una sprite plis"
     },
     {
@@ -2969,6 +2975,7 @@
       "cluster": 35,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "che excelente servicio como siempre"
     },
     {
@@ -2977,6 +2984,7 @@
       "cluster": 37,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 97,
       "texto": "buen dia"
     },
     {
@@ -2985,6 +2993,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me sirve cuatro combos de papas regulares cambiame el tomate por mayon"
     },
     {
@@ -2993,6 +3002,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 4,
       "texto": "cuatro burger doble"
     },
     {
@@ -3001,6 +3011,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "cinco patatas sale"
     },
     {
@@ -3009,6 +3020,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con tres anillos de cebolla sin bacon con extra picante"
     },
     {
@@ -3017,6 +3029,7 @@
       "cluster": 109,
       "tipo": "border",
       "rol": "producto",
+      "density": 3,
       "texto": "cuatro papas regulares joya"
     },
     {
@@ -3025,6 +3038,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -3033,6 +3047,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -3041,6 +3056,7 @@
       "cluster": 41,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 44,
       "texto": "perdon que dude tanto"
     },
     {
@@ -3049,6 +3065,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "mas cuatro papas pero sin tomate de diez"
     },
     {
@@ -3057,6 +3074,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "todo por alla"
     },
     {
@@ -3065,6 +3083,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -3073,6 +3092,7 @@
       "cluster": 8,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 40,
       "texto": "oye"
     },
     {
@@ -3081,6 +3101,7 @@
       "cluster": 43,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "de nuevo"
     },
     {
@@ -3089,6 +3110,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "seis patatas rusticas nada de salsa picante"
     },
     {
@@ -3097,6 +3119,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "2 papas"
     },
     {
@@ -3105,6 +3128,7 @@
       "cluster": 44,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 47,
       "texto": "si aun no sale el envio anademe 2 hamburguesa especial"
     },
     {
@@ -3113,6 +3137,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "mas seis refresco de naranja joya"
     },
     {
@@ -3121,6 +3146,7 @@
       "cluster": 40,
       "tipo": "border",
       "rol": "producto",
+      "density": 5,
       "texto": "ademas de dos botella de cheeseburger"
     },
     {
@@ -3129,6 +3155,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -3137,6 +3164,7 @@
       "cluster": 38,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 9,
       "texto": "a lo que pedi hace ratito aumentale 4 burger doble agregale bbq cambia"
     },
     {
@@ -3145,6 +3173,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con un patatas rusticas cero cebolla cambiar mostaza por queso cheddar"
     },
     {
@@ -3153,6 +3182,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "quisiera cinco orden de cerveza con extra tomate"
     },
     {
@@ -3161,6 +3191,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 4,
       "texto": "para ordenar 6 doble carne sin ketchup mas ketchup"
     },
     {
@@ -3169,6 +3200,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "plis quisiera 2 botella de cheeseburger cambiando el lechuga por bbq p"
     },
     {
@@ -3177,6 +3209,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -3185,6 +3218,7 @@
       "cluster": 55,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "metanle"
     },
     {
@@ -3193,6 +3227,7 @@
       "cluster": 44,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 47,
       "texto": "si aun no sale el envio anademe 3 coca sin tocino"
     },
     {
@@ -3201,6 +3236,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 19,
       "texto": "un segundo"
     },
     {
@@ -3209,6 +3245,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "deme por favor un botellas lata de cerveza con extra picante"
     },
     {
@@ -3217,6 +3254,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "pensandolo bien mejor quisiera pedirme cinco birra menos ketchup"
     },
     {
@@ -3225,6 +3263,7 @@
       "cluster": 60,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "ok muchas gracias por responder"
     },
     {
@@ -3233,6 +3272,7 @@
       "cluster": 76,
       "tipo": "core",
       "rol": "producto",
+      "density": 9,
       "texto": "me mandaron fanta en lugar de coca cola"
     },
     {
@@ -3241,6 +3281,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -3249,6 +3290,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 29,
       "texto": "con 1 trocitos de pollo"
     },
     {
@@ -3257,6 +3299,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "cuatro trocitos de pollo agregale cebolla caramelizada"
     },
     {
@@ -3265,6 +3308,7 @@
       "cluster": 80,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "tienen algo sin azucar aparte de agua"
     },
     {
@@ -3273,6 +3317,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "quiero pedir"
     },
     {
@@ -3281,6 +3326,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "ademas de seis fanta naranja"
     },
     {
@@ -3289,6 +3335,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "tardes me sirve 3 refresco lima limon"
     },
     {
@@ -3297,6 +3344,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -3305,6 +3353,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -3313,6 +3362,7 @@
       "cluster": 54,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "antes de que cierren mi comanda"
     },
     {
@@ -3321,6 +3371,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "1 anillos de cebolla agregale mostaza cambiando el huevo frito por fav"
     },
     {
@@ -3329,6 +3380,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "tres fanta"
     },
     {
@@ -3337,6 +3389,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "mejor anotame tres nuggets de pollo gracias che"
     },
     {
@@ -3345,6 +3398,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "seis porciones coca light agregale bbq"
     },
     {
@@ -3353,6 +3407,7 @@
       "cluster": 21,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "un minuto que estoy revisando el menu de diez"
     },
     {
@@ -3361,6 +3416,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "quisiera pedirme 3 sprite quitale mayonesa por favorcito"
     },
     {
@@ -3369,6 +3425,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -3377,6 +3434,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -3385,6 +3443,7 @@
       "cluster": 18,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 14,
       "texto": "que les vaya muy bien plis"
     },
     {
@@ -3393,6 +3452,7 @@
       "cluster": 74,
       "tipo": "core",
       "rol": "producto",
+      "density": 8,
       "texto": "estoy dudando entre aros de cebolla o papas rusticas"
     },
     {
@@ -3401,6 +3461,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -3409,6 +3470,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "ademas de uno clasica con extra pepinillos"
     },
     {
@@ -3417,6 +3479,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "uno agua sin gas mas mayonesa"
     },
     {
@@ -3425,6 +3488,7 @@
       "cluster": 1,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 46,
       "texto": "me da"
     },
     {
@@ -3433,6 +3497,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "ademas de una combos de papas quitar tomate extra picante"
     },
     {
@@ -3441,6 +3506,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "plis"
     },
     {
@@ -3449,6 +3515,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -3457,6 +3524,7 @@
       "cluster": 31,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 52,
       "texto": "hace un rato hice un pedido"
     },
     {
@@ -3465,6 +3533,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "con 3 aros de cebolla"
     },
     {
@@ -3473,6 +3542,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 14,
       "texto": "cinco refresco lima limon cero pepinillos"
     },
     {
@@ -3481,6 +3551,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "majos quisiera pedir uno sprite"
     },
     {
@@ -3489,6 +3560,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "una agua mineral extra hielo joya"
     },
     {
@@ -3497,6 +3569,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -3505,6 +3578,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -3513,6 +3587,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -3521,6 +3596,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -3529,6 +3605,7 @@
       "cluster": 49,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "ponme"
     },
     {
@@ -3537,6 +3614,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "pensandolo bien mejor ponme tres lata burger doble quitale bacon vale"
     },
     {
@@ -3545,6 +3623,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -3553,6 +3632,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 11,
       "texto": "ademas de tres refresco de naranja"
     },
     {
@@ -3561,6 +3641,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "con 3 papas vale"
     },
     {
@@ -3569,6 +3650,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "voy a querer 3 aros de cebolla gracias che"
     },
     {
@@ -3577,6 +3659,7 @@
       "cluster": 10,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 75,
       "texto": "gracias de antemano"
     },
     {
@@ -3585,6 +3668,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -3593,6 +3677,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 0,
       "texto": "2 helados nomas"
     },
     {
@@ -3601,6 +3686,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "tres patatas rusticas quitale pepinillos joya"
     },
     {
@@ -3609,6 +3695,7 @@
       "cluster": 0,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 67,
       "texto": "hola caserito buenas"
     },
     {
@@ -3617,6 +3704,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "al final nos pones 5 chela"
     },
     {
@@ -3625,6 +3713,7 @@
       "cluster": 72,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "solo saludaba"
     },
     {
@@ -3633,6 +3722,7 @@
       "cluster": 94,
       "tipo": "core",
       "rol": "producto",
+      "density": 9,
       "texto": "el pan de las hamburguesas contiene semillas o gluten"
     },
     {
@@ -3641,6 +3731,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 30,
       "texto": "5 agua sin gas"
     },
     {
@@ -3649,6 +3740,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -3657,6 +3749,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -3665,6 +3758,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -3673,6 +3767,7 @@
       "cluster": 36,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 99,
       "texto": "quisiera pedir"
     },
     {
@@ -3681,6 +3776,7 @@
       "cluster": 106,
       "tipo": "border",
       "rol": "producto",
+      "density": 5,
       "texto": "uno hamburguesa clasica"
     },
     {
@@ -3689,6 +3785,7 @@
       "cluster": 25,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "pesima atencion"
     },
     {
@@ -3697,6 +3794,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "ademas de 2 botella de burger doble cero queso cheddar por favorcito"
     },
     {
@@ -3705,6 +3803,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 9,
       "texto": "nos pones 6 botellas de refresco lima limon"
     },
     {
@@ -3713,6 +3812,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 26,
       "texto": "con 1 coca cola"
     },
     {
@@ -3721,6 +3821,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -3729,6 +3830,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "mejor voy a querer seis chela con salsa picante"
     },
     {
@@ -3737,6 +3839,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me traes cinco cheeseburger"
     },
     {
@@ -3745,6 +3848,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "sumale 2 coca"
     },
     {
@@ -3753,6 +3857,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -3761,6 +3866,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "voy a querer cinco hamburguesa sin salsa barbacoa"
     },
     {
@@ -3769,6 +3875,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "oigan me preparas tres hamburguesa con doble carne agregale hielo"
     },
     {
@@ -3777,6 +3884,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -3785,6 +3893,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "uno sprite mas mostaza"
     },
     {
@@ -3793,6 +3902,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -3801,6 +3911,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "al final quisiera pedir uno aros de cebolla adicional de huevo"
     },
     {
@@ -3809,6 +3920,7 @@
       "cluster": 45,
       "tipo": "core",
       "rol": "producto",
+      "density": 11,
       "texto": "que onda buenas la hamburguesa vino con cebolla"
     },
     {
@@ -3817,6 +3929,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "quisiera pedirme cuatro burger con queso pero sin huevo frito"
     },
     {
@@ -3825,6 +3938,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 4,
       "texto": "che buenas me traes un hamburguesa con queso"
     },
     {
@@ -3833,6 +3947,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -3841,6 +3956,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -3849,6 +3965,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "plis me preparas uno porcion de papas"
     },
     {
@@ -3857,6 +3974,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 27,
       "texto": "4 burger con queso"
     },
     {
@@ -3865,6 +3983,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "cinco hamburguesa con queso cero queso cheddar de diez"
     },
     {
@@ -3873,6 +3992,7 @@
       "cluster": 49,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "ponme"
     },
     {
@@ -3881,6 +4001,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -3889,6 +4010,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "4 sprite nada de ketchup con extra salsa barbacoa"
     },
     {
@@ -3897,6 +4019,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "uno anillos de cebolla doble huevo frito"
     },
     {
@@ -3905,6 +4028,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "6 doble carne"
     },
     {
@@ -3913,6 +4037,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -3921,6 +4046,7 @@
       "cluster": 41,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 44,
       "texto": "perdon que dude tanto"
     },
     {
@@ -3929,6 +4055,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -3937,6 +4064,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "oigan quisiera seis sprite cambiar sal por ketchup sale"
     },
     {
@@ -3945,6 +4073,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -3953,6 +4082,7 @@
       "cluster": 56,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 11,
       "texto": "aceptan pagos con tarjeta o transferencia"
     },
     {
@@ -3961,6 +4091,7 @@
       "cluster": 108,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "mas dos trocitos de pollo no le pongas cebolla caramelizada"
     },
     {
@@ -3969,6 +4100,7 @@
       "cluster": 54,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "antes de que cierren mi comanda"
     },
     {
@@ -3977,6 +4109,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 26,
       "texto": "una anillos de cebolla"
     },
     {
@@ -3985,6 +4118,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -3993,6 +4127,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4001,6 +4136,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -4009,6 +4145,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -4017,6 +4154,7 @@
       "cluster": 5,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 69,
       "texto": "bueno ya me decidi"
     },
     {
@@ -4025,6 +4163,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -4033,6 +4172,7 @@
       "cluster": 99,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "hacen envios fuera del centro de la ciudad"
     },
     {
@@ -4041,6 +4181,7 @@
       "cluster": 37,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 97,
       "texto": "buen dia"
     },
     {
@@ -4049,6 +4190,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -4057,6 +4199,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4065,6 +4208,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "uno sprite pero sin picante"
     },
     {
@@ -4073,6 +4217,7 @@
       "cluster": 5,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 69,
       "texto": "bueno ya me decidi"
     },
     {
@@ -4081,6 +4226,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -4089,6 +4235,7 @@
       "cluster": 104,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "che me mandas 1 nuggets mas cebolla caramelizada gracias che"
     },
     {
@@ -4097,6 +4244,7 @@
       "cluster": 54,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "antes de que cierren mi comanda"
     },
     {
@@ -4105,6 +4253,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -4113,6 +4262,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "ademas de seis porcion de clasica cero mostaza agregale mayonesa"
     },
     {
@@ -4121,6 +4271,7 @@
       "cluster": 1,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 46,
       "texto": "me da"
     },
     {
@@ -4129,6 +4280,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "tardes me gustaria pedir 5 lata de cerveza cero cebolla caramelizada c"
     },
     {
@@ -4137,6 +4289,7 @@
       "cluster": 68,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 18,
       "texto": "cancelen todo lo que pedi hace un rato"
     },
     {
@@ -4145,6 +4298,7 @@
       "cluster": 66,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "che"
     },
     {
@@ -4153,6 +4307,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -4161,6 +4316,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "dos la especial cero sal mas ketchup"
     },
     {
@@ -4169,6 +4325,7 @@
       "cluster": 52,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "tardan demasiado"
     },
     {
@@ -4177,6 +4334,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 17,
       "texto": "2 patatas rusticas"
     },
     {
@@ -4185,6 +4343,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -4193,6 +4352,7 @@
       "cluster": 21,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "un minuto que estoy revisando el menu"
     },
     {
@@ -4201,6 +4361,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -4209,6 +4370,7 @@
       "cluster": 70,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "cual es el costo del envio a zona centro"
     },
     {
@@ -4217,6 +4379,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4225,6 +4388,7 @@
       "cluster": 37,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 97,
       "texto": "buen dia"
     },
     {
@@ -4233,6 +4397,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "que onda buenas me preparas 3 porcion hamburguesa doble"
     },
     {
@@ -4241,6 +4406,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 27,
       "texto": "3 burger con queso"
     },
     {
@@ -4249,6 +4415,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4257,6 +4424,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -4265,6 +4433,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4273,6 +4442,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "con cinco la especial con extra cebolla caramelizada"
     },
     {
@@ -4281,6 +4451,7 @@
       "cluster": 48,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "tienen servicio de entrega a domicilio"
     },
     {
@@ -4289,6 +4460,7 @@
       "cluster": 46,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "enseguida te paso mi pedido"
     },
     {
@@ -4297,6 +4469,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4305,6 +4478,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "mas 5 coca cola cero mostaza extra picante"
     },
     {
@@ -4313,6 +4487,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -4321,6 +4496,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -4329,6 +4505,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -4337,6 +4514,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con 6 sprite nada de queso cheddar agregale mayonesa"
     },
     {
@@ -4345,6 +4523,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "una chela sin tomate cambiame el huevo frito por favor por tomate"
     },
     {
@@ -4353,6 +4532,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -4361,6 +4541,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con uno papas especiadas cambiar mostaza por mayonesa"
     },
     {
@@ -4369,6 +4550,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4377,6 +4559,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "voy a querer un papas"
     },
     {
@@ -4385,6 +4568,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "anoteme seis porcion de papas por favorcito"
     },
     {
@@ -4393,6 +4577,7 @@
       "cluster": 54,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "antes de que cierren mi comanda"
     },
     {
@@ -4401,6 +4586,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -4409,6 +4595,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -4417,6 +4604,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "la carne de la hamburguesa llego cruda por dentro"
     },
     {
@@ -4425,6 +4613,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -4433,6 +4622,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -4441,6 +4631,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 0,
       "texto": "nadie confirma"
     },
     {
@@ -4449,6 +4640,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "majos me pones tres fanta naranja quitale sal agregale mostaza"
     },
     {
@@ -4457,6 +4649,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "una agua sin gas quitale ketchup agregale bbq"
     },
     {
@@ -4465,6 +4658,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "ademas de cuatro doble carne no le pongas huevo mas mayonesa vale"
     },
     {
@@ -4473,6 +4667,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -4481,6 +4676,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4489,6 +4685,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4497,6 +4694,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "tardes anoteme 1 hamburguesa completa quitale sal agregale mostaza cam"
     },
     {
@@ -4505,6 +4703,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4513,6 +4712,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -4521,6 +4721,7 @@
       "cluster": 88,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "amigos"
     },
     {
@@ -4529,6 +4730,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4537,6 +4739,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -4545,6 +4748,7 @@
       "cluster": 85,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "puedo agregarle algo mas"
     },
     {
@@ -4553,6 +4757,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "hamburguesa doble sin cebolla"
     },
     {
@@ -4561,6 +4766,7 @@
       "cluster": 65,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 40,
       "texto": "me gustaria pedir"
     },
     {
@@ -4569,6 +4775,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "con 6 hamburguesa quitale mayonesa gracias che"
     },
     {
@@ -4577,6 +4784,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "mas 4 porciones de agua mineral en vez de queso cheddar por favor por "
     },
     {
@@ -4585,6 +4793,7 @@
       "cluster": 10,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 75,
       "texto": "gracias de antemano"
     },
     {
@@ -4593,6 +4802,7 @@
       "cluster": 5,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 69,
       "texto": "bueno ya me decidi"
     },
     {
@@ -4601,6 +4811,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "nos pones seis combos de hamburguesa doble doble lechuga"
     },
     {
@@ -4609,6 +4820,7 @@
       "cluster": 41,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 44,
       "texto": "perdon que dude tanto"
     },
     {
@@ -4617,6 +4829,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "que onda buenas para pedir 3 nuggets"
     },
     {
@@ -4625,6 +4838,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "puedo cambiar ingredientes sin costo extra"
     },
     {
@@ -4633,6 +4847,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4641,6 +4856,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "nos pones una combos de nuggets de pollo cero lechuga"
     },
     {
@@ -4649,6 +4865,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 20,
       "texto": "que onda buenas ya no quiero nada"
     },
     {
@@ -4657,6 +4874,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -4665,6 +4883,7 @@
       "cluster": 58,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 30,
       "texto": "ay no se"
     },
     {
@@ -4673,6 +4892,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "anoteme una hamburguesa completa"
     },
     {
@@ -4681,6 +4901,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -4689,6 +4910,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me sirve 6 coca cola cambiar ketchup por salsa picante"
     },
     {
@@ -4697,6 +4919,7 @@
       "cluster": 37,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 97,
       "texto": "buen dia"
     },
     {
@@ -4705,6 +4928,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4713,6 +4937,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "voy a querer 1 vaso papas regulares cero cebolla"
     },
     {
@@ -4721,6 +4946,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4729,6 +4955,7 @@
       "cluster": 5,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 69,
       "texto": "bueno ya"
     },
     {
@@ -4737,6 +4964,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -4745,6 +4973,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 19,
       "texto": "ya no quiero nada"
     },
     {
@@ -4753,6 +4982,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -4761,6 +4991,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -4769,6 +5000,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "perdon me arrepenti de la cerveza"
     },
     {
@@ -4777,6 +5009,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me preparas uno doble carne cambiar ketchup por favor por bacon plis"
     },
     {
@@ -4785,6 +5018,7 @@
       "cluster": 65,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 40,
       "texto": "me gustaria pedir"
     },
     {
@@ -4793,6 +5027,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "deseo pedir uno sprite cambiando bacon por mayonesa"
     },
     {
@@ -4801,6 +5036,7 @@
       "cluster": 52,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "tardan demasiado"
     },
     {
@@ -4809,6 +5045,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -4817,6 +5054,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "nos pones tres botellas hamburguesa doble quitale bbq"
     },
     {
@@ -4825,6 +5063,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -4833,6 +5072,7 @@
       "cluster": 10,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 75,
       "texto": "gracias de antemano"
     },
     {
@@ -4841,6 +5081,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -4849,6 +5090,7 @@
       "cluster": 63,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 11,
       "texto": "me cobraron de mas en la cuenta"
     },
     {
@@ -4857,6 +5099,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "mas dos refresco de naranja agregale picante"
     },
     {
@@ -4865,6 +5108,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 37,
       "texto": "me das"
     },
     {
@@ -4873,6 +5117,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -4881,6 +5126,7 @@
       "cluster": 0,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 67,
       "texto": "hola caserito buenas"
     },
     {
@@ -4889,6 +5135,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 37,
       "texto": "me das"
     },
     {
@@ -4897,6 +5144,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "mas cuatro porciones doble carne extra salsa picante"
     },
     {
@@ -4905,6 +5153,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -4913,6 +5162,7 @@
       "cluster": 10,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 75,
       "texto": "gracias de antemano"
     },
     {
@@ -4921,6 +5171,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 4,
       "texto": "pensandolo bien mejor quiero pedir cinco nuggets de pollo"
     },
     {
@@ -4929,6 +5180,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "perdon"
     },
     {
@@ -4937,6 +5189,7 @@
       "cluster": 99,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "hacen envios fuera del centro de la ciudad"
     },
     {
@@ -4945,6 +5198,7 @@
       "cluster": 68,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 18,
       "texto": "cancelen todo lo que pedi hace un rato"
     },
     {
@@ -4953,6 +5207,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 21,
       "texto": "6 aros de cebolla quitar bacon con huevo"
     },
     {
@@ -4961,6 +5216,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "al final marcha 4 vaso de doble carne quitale hielo"
     },
     {
@@ -4969,6 +5225,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -4977,6 +5234,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "para ordenar un ordenes de sprite"
     },
     {
@@ -4985,6 +5243,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "tardes quisiera pedir una hamburguesa con queso mas ketchup"
     },
     {
@@ -4993,6 +5252,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "1 papas fritas cambiame el huevo frito por pepinillos"
     },
     {
@@ -5001,6 +5261,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 21,
       "texto": "con tres aros de cebolla"
     },
     {
@@ -5009,6 +5270,7 @@
       "cluster": 98,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "plis necesito cancelar mi pedido"
     },
     {
@@ -5017,6 +5279,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "uno combo de sprite cambiando el sal por salsa barbacoa"
     },
     {
@@ -5025,6 +5288,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -5033,6 +5297,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me sirve uno lata patatas fritas sin nada de cebolla caramelizada"
     },
     {
@@ -5041,6 +5306,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "che poneme cinco coca light joya"
     },
     {
@@ -5049,6 +5315,7 @@
       "cluster": 86,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "da de baja mi pedido"
     },
     {
@@ -5057,6 +5324,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -5065,6 +5333,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -5073,6 +5342,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "como va"
     },
     {
@@ -5081,6 +5351,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -5089,6 +5360,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -5097,6 +5369,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "vale"
     },
     {
@@ -5105,6 +5378,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "mas un agua sin gas"
     },
     {
@@ -5113,6 +5387,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "majos nos pones 4 porciones de birra no le pongas pepinillos"
     },
     {
@@ -5121,6 +5396,7 @@
       "cluster": 44,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 46,
       "texto": "si aun no sale el envio anademe 5 nuggets de pollo"
     },
     {
@@ -5129,6 +5405,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -5137,6 +5414,7 @@
       "cluster": 24,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 43,
       "texto": "mmm espera"
     },
     {
@@ -5145,6 +5423,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -5153,6 +5432,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "anoteme cuatro aros de cebolla con extra ketchup"
     },
     {
@@ -5161,6 +5441,7 @@
       "cluster": 92,
       "tipo": "core",
       "rol": "producto",
+      "density": 7,
       "texto": "3 fanta"
     },
     {
@@ -5169,6 +5450,7 @@
       "cluster": 36,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 99,
       "texto": "quisiera pedir"
     },
     {
@@ -5177,6 +5459,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "ademas de 6 nuggets de pollo gracias che"
     },
     {
@@ -5185,6 +5468,7 @@
       "cluster": 102,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "ya recibi el pedido"
     },
     {
@@ -5193,6 +5477,7 @@
       "cluster": 96,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "disculpe"
     },
     {
@@ -5201,6 +5486,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "4 papas plis"
     },
     {
@@ -5209,6 +5495,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -5217,6 +5504,7 @@
       "cluster": 6,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 45,
       "texto": "me pones"
     },
     {
@@ -5225,6 +5513,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 37,
       "texto": "me das"
     },
     {
@@ -5233,6 +5522,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -5241,6 +5531,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 5,
       "texto": "sumale 2 sprites"
     },
     {
@@ -5249,6 +5540,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "para ordenar un porcion de la especial no le pongas queso cheddar con "
     },
     {
@@ -5257,6 +5549,7 @@
       "cluster": 79,
       "tipo": "core",
       "rol": "producto",
+      "density": 9,
       "texto": "cuanto cuesta la hamburguesa doble con papas"
     },
     {
@@ -5265,6 +5558,7 @@
       "cluster": 8,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 40,
       "texto": "oye"
     },
     {
@@ -5273,6 +5567,7 @@
       "cluster": 6,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 45,
       "texto": "me pones"
     },
     {
@@ -5281,6 +5576,7 @@
       "cluster": 5,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 69,
       "texto": "bueno ya"
     },
     {
@@ -5289,6 +5585,7 @@
       "cluster": 6,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 45,
       "texto": "me pones"
     },
     {
@@ -5297,6 +5594,7 @@
       "cluster": 14,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 55,
       "texto": "disculpa"
     },
     {
@@ -5305,6 +5603,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "quiero pedir"
     },
     {
@@ -5313,6 +5612,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -5321,6 +5621,7 @@
       "cluster": 78,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "tienen menu infantil o porciones mas pequenas"
     },
     {
@@ -5329,6 +5630,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "uno coca zero"
     },
     {
@@ -5337,6 +5639,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -5345,6 +5648,7 @@
       "cluster": 6,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 45,
       "texto": "me pones"
     },
     {
@@ -5353,6 +5657,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "tardes"
     },
     {
@@ -5361,6 +5666,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con cinco patatas rusticas no poner cebolla caramelizada cambiando sal"
     },
     {
@@ -5369,6 +5675,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con cuatro hamburguesa"
     },
     {
@@ -5377,6 +5684,7 @@
       "cluster": 69,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 39,
       "texto": "al final cambie de opinion"
     },
     {
@@ -5385,6 +5693,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "un vasos trocitos de pollo sale"
     },
     {
@@ -5393,6 +5702,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -5401,6 +5711,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 4,
       "texto": "si me los cobraron en la factura"
     },
     {
@@ -5409,6 +5720,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "voy a querer un nuggets joya"
     },
     {
@@ -5417,6 +5729,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 28,
       "texto": "dos orden aros de cebolla"
     },
     {
@@ -5425,6 +5738,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "nos pones 3 coca zero no poner pepinillos"
     },
     {
@@ -5433,6 +5747,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -5441,6 +5756,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -5449,6 +5765,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "anotame un hamburguesa con queso nada de sal con hielo"
     },
     {
@@ -5457,6 +5774,7 @@
       "cluster": 32,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 51,
       "texto": "agregale"
     },
     {
@@ -5465,6 +5783,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -5473,6 +5792,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "quisiera pedirme uno ordenes de refresco lima limon pero sin pepinillo"
     },
     {
@@ -5481,6 +5801,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -5489,6 +5810,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -5497,6 +5819,7 @@
       "cluster": 80,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "que bebidas sin azucar tienen disponibles hoy"
     },
     {
@@ -5505,6 +5828,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "quisiera 5 papas especiadas sin tomate agregale hielo"
     },
     {
@@ -5513,6 +5837,7 @@
       "cluster": 40,
       "tipo": "core",
       "rol": "producto",
+      "density": 12,
       "texto": "2 vaso de botella de agua"
     },
     {
@@ -5521,6 +5846,7 @@
       "cluster": 29,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "genial"
     },
     {
@@ -5529,6 +5855,7 @@
       "cluster": 24,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 43,
       "texto": "mmm espera"
     },
     {
@@ -5537,6 +5864,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 4,
       "texto": "dos hamburguesa de queso mas queso"
     },
     {
@@ -5545,6 +5873,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 15,
       "texto": "sumale 3 patatas se lo agradeceria"
     },
     {
@@ -5553,6 +5882,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "pensandolo bien mejor para ordenar 6 sprite mas huevo"
     },
     {
@@ -5561,6 +5891,7 @@
       "cluster": 39,
       "tipo": "core",
       "rol": "producto",
+      "density": 8,
       "texto": "las hamburguesas vienen con papas fritas incluidas"
     },
     {
@@ -5569,6 +5900,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 19,
       "texto": "6 coca light"
     },
     {
@@ -5577,6 +5909,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -5585,6 +5918,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -5593,6 +5927,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "voy a querer 5 orden de coca light"
     },
     {
@@ -5601,6 +5936,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -5609,6 +5945,7 @@
       "cluster": 80,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "que bebidas sin azucar tienen disponibles hoy"
     },
     {
@@ -5617,6 +5954,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "che buenas quisiera pedir 6 nuggets de pollo nada de bacon adicional d"
     },
     {
@@ -5625,6 +5963,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -5633,6 +5972,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 52,
       "texto": "que tal"
     },
     {
@@ -5641,6 +5981,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -5649,6 +5990,7 @@
       "cluster": 43,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "de nuevo"
     },
     {
@@ -5657,6 +5999,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -5665,6 +6008,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -5673,6 +6017,7 @@
       "cluster": 14,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 55,
       "texto": "disculpa"
     },
     {
@@ -5681,6 +6026,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "tardes me da cinco burger especial sin nada de sal por favorcito"
     },
     {
@@ -5689,6 +6035,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "que onda buenas quisiera 4 lata de anillos de cebolla doble pepinillos"
     },
     {
@@ -5697,6 +6044,7 @@
       "cluster": 21,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "un minuto que estoy revisando el menu plis"
     },
     {
@@ -5705,6 +6053,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -5713,6 +6062,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 5,
       "texto": "dos chelas"
     },
     {
@@ -5721,6 +6071,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 3,
       "texto": "voy a querer 6 burger doble nada de cebolla"
     },
     {
@@ -5729,6 +6080,7 @@
       "cluster": 73,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 19,
       "texto": "le pregunto a mi familia que quiere cenar"
     },
     {
@@ -5737,6 +6089,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 24,
       "texto": "con 3 nuggets de pollo"
     },
     {
@@ -5745,6 +6098,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "sumale un botellas de burger con queso"
     },
     {
@@ -5753,6 +6107,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 14,
       "texto": "con 4 la especial joya"
     },
     {
@@ -5761,6 +6116,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 5,
       "texto": "pensandolo bien mejor voy a querer 5 agua mineral"
     },
     {
@@ -5769,6 +6125,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 21,
       "texto": "1 hamburguesa doble"
     },
     {
@@ -5777,6 +6134,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -5785,6 +6143,7 @@
       "cluster": 33,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 12,
       "texto": "llevo esperando mas de una hora"
     },
     {
@@ -5793,6 +6152,7 @@
       "cluster": 64,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "el repartidor no me dio ticket"
     },
     {
@@ -5801,6 +6161,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 15,
       "texto": "4 papas joya"
     },
     {
@@ -5809,6 +6170,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -5817,6 +6179,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -5825,6 +6188,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "me traes dos coca zero"
     },
     {
@@ -5833,6 +6197,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -5841,6 +6206,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -5849,6 +6215,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -5857,6 +6224,7 @@
       "cluster": 37,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 97,
       "texto": "buen dia"
     },
     {
@@ -5865,6 +6233,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 21,
       "texto": "anular el pedido urgente"
     },
     {
@@ -5873,6 +6242,7 @@
       "cluster": 1,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 46,
       "texto": "me da"
     },
     {
@@ -5881,6 +6251,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "2 agua doble bbq vale"
     },
     {
@@ -5889,6 +6260,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "1 fanta menos huevo doble hielo plis"
     },
     {
@@ -5897,6 +6269,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "deme por favor 3 agua sin gas agregale pepinillos"
     },
     {
@@ -5905,6 +6278,7 @@
       "cluster": 57,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 17,
       "texto": "disculpe pero me llego la orden incompleta"
     },
     {
@@ -5913,6 +6287,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "deseo pedir 5 hamburguesa con queso nada de queso cheddar agregale ceb"
     },
     {
@@ -5921,6 +6296,7 @@
       "cluster": 37,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 97,
       "texto": "buen dia"
     },
     {
@@ -5929,6 +6305,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "seis doble carne cero bacon mas bbq"
     },
     {
@@ -5937,6 +6314,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "4 hamburguesa de queso no poner bbq con extra queso cheddar"
     },
     {
@@ -5945,6 +6323,7 @@
       "cluster": 31,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 52,
       "texto": "hace un rato hice un pedido"
     },
     {
@@ -5953,6 +6332,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "tardes voy a querer 6 coca no poner salsa picante"
     },
     {
@@ -5961,6 +6341,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me sirve 6 papas rusticas no le pongas bbq doble mayonesa en vez de bb"
     },
     {
@@ -5969,6 +6350,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -5977,6 +6359,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "como va quisiera pedir seis combos de sprite no poner cebolla mas huev"
     },
     {
@@ -5985,6 +6368,7 @@
       "cluster": 38,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 35,
       "texto": "a lo que pedi hace ratito aumentale tres hamburguesa especial"
     },
     {
@@ -5993,6 +6377,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "deseo pedir cinco coca cola cambiando el queso cheddar por ketchup"
     },
     {
@@ -6001,6 +6386,7 @@
       "cluster": 31,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 52,
       "texto": "hace un rato hice un pedido"
     },
     {
@@ -6009,6 +6395,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -6017,6 +6404,7 @@
       "cluster": 20,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 142,
       "texto": "hola buenas"
     },
     {
@@ -6025,6 +6413,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -6033,6 +6422,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con tres doble burger con tocino sale"
     },
     {
@@ -6041,6 +6431,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 4,
       "texto": "mas un coca zero nada de salsa barbacoa"
     },
     {
@@ -6049,6 +6440,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -6057,6 +6449,7 @@
       "cluster": 22,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 44,
       "texto": "perdon que vuelva a escribir"
     },
     {
@@ -6065,6 +6458,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -6073,6 +6467,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 19,
       "texto": "seis aros de cebolla"
     },
     {
@@ -6081,6 +6476,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "todavia alcanzo a aumentarle a mi pedido cinco fanta naranja cambiame "
     },
     {
@@ -6089,6 +6485,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 3,
       "texto": "me traes 2 aros de diez"
     },
     {
@@ -6097,6 +6494,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -6105,6 +6503,7 @@
       "cluster": 1,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 46,
       "texto": "me da"
     },
     {
@@ -6113,6 +6512,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "mas 5 hamburguesa doble quitale hielo se lo agradeceria"
     },
     {
@@ -6121,6 +6521,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -6129,6 +6530,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "aceptan transferencia bancaria al momento de entregar"
     },
     {
@@ -6137,6 +6539,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 11,
       "texto": "6 papas especiadas"
     },
     {
@@ -6145,6 +6548,7 @@
       "cluster": 5,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 31,
       "texto": "mmm bueno ya no dudo mas"
     },
     {
@@ -6153,6 +6557,7 @@
       "cluster": 10,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 75,
       "texto": "gracias de antemano"
     },
     {
@@ -6161,6 +6566,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "me preparas 2 cerveza con salsa barbacoa sale"
     },
     {
@@ -6169,6 +6575,7 @@
       "cluster": 9,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "todavia alcanzo a aumentarle a mi pedido 4 lata de fanta mas mostaza c"
     },
     {
@@ -6177,6 +6584,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 52,
       "texto": "que tal"
     },
     {
@@ -6185,6 +6593,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "cuatro porcion de papas extra cebolla cambiando el hielo por lechuga"
     },
     {
@@ -6193,6 +6602,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -6201,6 +6611,7 @@
       "cluster": 29,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "dale"
     },
     {
@@ -6209,6 +6620,7 @@
       "cluster": 65,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 40,
       "texto": "me gustaria pedir"
     },
     {
@@ -6217,6 +6629,7 @@
       "cluster": 38,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 29,
       "texto": "a lo que pedi hace ratito aumentale seis agua sin gas"
     },
     {
@@ -6225,6 +6638,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "sumale cuatro refresco lima limon agregale salsa barbacoa"
     },
     {
@@ -6233,6 +6647,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "oigan quisiera cinco papas regulares quitale cebolla caramelizada"
     },
     {
@@ -6241,6 +6656,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "ademas de uno burger doble plis"
     },
     {
@@ -6249,6 +6665,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -6257,6 +6674,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -6265,6 +6683,7 @@
       "cluster": 13,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 177,
       "texto": "buenas noches"
     },
     {
@@ -6273,6 +6692,7 @@
       "cluster": 16,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 192,
       "texto": "buenas"
     },
     {
@@ -6281,6 +6701,7 @@
       "cluster": 111,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "que salsas tienen aparte de mayonesa"
     },
     {
@@ -6289,6 +6710,7 @@
       "cluster": 43,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "de nuevo"
     },
     {
@@ -6297,6 +6719,7 @@
       "cluster": 115,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 10,
       "texto": "abren los feriados"
     },
     {
@@ -6305,6 +6728,7 @@
       "cluster": 6,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 45,
       "texto": "me pones"
     },
     {
@@ -6313,6 +6737,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "con tres combo de hamburguesa con doble carne agregale bacon"
     },
     {
@@ -6321,6 +6746,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "anoteme 4 sprite agregale mostaza"
     },
     {
@@ -6329,6 +6755,7 @@
       "cluster": 2,
       "tipo": "border",
       "rol": "cortesia_relleno",
+      "density": 2,
       "texto": "que onda buenas para pedir 3 nuggets de pollo agregale cebolla"
     },
     {
@@ -6337,6 +6764,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "mas un orden nuggets de pollo cero huevo frito doble bacon"
     },
     {
@@ -6345,6 +6773,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -6353,6 +6782,7 @@
       "cluster": 7,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 292,
       "texto": "muchas gracias"
     },
     {
@@ -6361,6 +6791,7 @@
       "cluster": 10,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 75,
       "texto": "gracias de antemano"
     },
     {
@@ -6369,6 +6800,7 @@
       "cluster": 24,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 43,
       "texto": "mmm espera"
     },
     {
@@ -6377,6 +6809,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 9,
       "texto": "cuatro papas rusticas se lo agradeceria"
     },
     {
@@ -6385,6 +6818,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -6393,6 +6827,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 52,
       "texto": "que tal"
     },
     {
@@ -6401,6 +6836,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 2,
       "texto": "3 aros no poner queso agregale tomate"
     },
     {
@@ -6409,6 +6845,7 @@
       "cluster": -1,
       "tipo": "noise",
       "rol": "ruido",
+      "density": 1,
       "texto": "marcha 4 hamburguesa especial con huevo frito"
     },
     {
@@ -6417,6 +6854,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 7,
       "texto": "tres papas rusticas de diez"
     },
     {
@@ -6425,6 +6863,7 @@
       "cluster": 114,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "no se puede comer asi"
     },
     {
@@ -6433,6 +6872,7 @@
       "cluster": 50,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 64,
       "texto": "disculpe la molestia"
     },
     {
@@ -6441,6 +6881,7 @@
       "cluster": 28,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 201,
       "texto": "por favor"
     },
     {
@@ -6449,6 +6890,7 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
     },
     {
@@ -6457,6 +6899,7 @@
       "cluster": 3,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 78,
       "texto": "dios se lo pague"
     },
     {
@@ -6465,6 +6908,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 49,
       "texto": "quiero pedir"
     },
     {
@@ -6473,6 +6917,7 @@
       "cluster": 15,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 53,
       "texto": "me olvide de pedir algo en mi orden anterior"
     },
     {
@@ -6481,6 +6926,7 @@
       "cluster": 12,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 313,
       "texto": "porfa"
     },
     {
@@ -6489,6 +6935,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 25,
       "texto": "nuggets de pollo"
     },
     {
@@ -6497,6 +6944,7 @@
       "cluster": 19,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 413,
       "texto": "hola"
     },
     {
@@ -6505,6 +6953,7 @@
       "cluster": 54,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 41,
       "texto": "antes de que cierren mi comanda"
     },
     {
@@ -6513,6 +6962,7 @@
       "cluster": 114,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 8,
       "texto": "no se puede comer asi"
     },
     {
@@ -6521,6 +6971,7 @@
       "cluster": 116,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 11,
       "texto": "por la rapida respuesta"
     },
     {
@@ -6529,6 +6980,7 @@
       "cluster": 71,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 11,
       "texto": "le pusieron salsa picante igual"
     },
     {
@@ -6537,6 +6989,7 @@
       "cluster": 122,
       "tipo": "core",
       "rol": "producto",
+      "density": 7,
       "texto": "6 aros"
     },
     {
@@ -6545,6 +6998,7 @@
       "cluster": 118,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "marco el pedido como entregado"
     },
     {
@@ -6553,6 +7007,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 13,
       "texto": "seis porcion de papas"
     },
     {
@@ -6561,6 +7016,7 @@
       "cluster": 1,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 46,
       "texto": "me da"
     },
     {
@@ -6569,6 +7025,7 @@
       "cluster": 2,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 6,
       "texto": "3 porcion de papas quitar cebolla doble mostaza"
     },
     {
@@ -6577,6 +7034,7 @@
       "cluster": 11,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 136,
       "texto": "buenas tardes"
     },
     {
@@ -6585,7 +7043,396 @@
       "cluster": 4,
       "tipo": "core",
       "rol": "cortesia_relleno",
+      "density": 394,
       "texto": "gracias"
+    }
+  ],
+  "density_stats": {
+    "min": 0,
+    "median": 40.0,
+    "mean": 105.0,
+    "p90": 394.0,
+    "max": 413,
+    "threshold_min_samples": 6
+  },
+  "density_histogram": [
+    {
+      "label": "1 (Aislado)",
+      "min": 1,
+      "max": 1,
+      "count": 829,
+      "pct": 11.31,
+      "zone": "ruido"
+    },
+    {
+      "label": "2–5 (< min)",
+      "min": 2,
+      "max": 5,
+      "count": 1011,
+      "pct": 13.79,
+      "zone": "borde"
+    },
+    {
+      "label": "6–12",
+      "min": 6,
+      "max": 12,
+      "count": 1100,
+      "pct": 15.01,
+      "zone": "core"
+    },
+    {
+      "label": "13–30",
+      "min": 13,
+      "max": 30,
+      "count": 567,
+      "pct": 7.74,
+      "zone": "core"
+    },
+    {
+      "label": "31–60",
+      "min": 31,
+      "max": 60,
+      "count": 978,
+      "pct": 13.34,
+      "zone": "core"
+    },
+    {
+      "label": "61–150",
+      "min": 61,
+      "max": 150,
+      "count": 830,
+      "pct": 11.32,
+      "zone": "core"
+    },
+    {
+      "label": "> 150",
+      "min": 151,
+      "max": 413,
+      "count": 1982,
+      "pct": 27.04,
+      "zone": "core"
+    }
+  ],
+  "density_sorted_curve": [
+    {
+      "idx": 0,
+      "density": 0
+    },
+    {
+      "idx": 92,
+      "density": 1
+    },
+    {
+      "idx": 185,
+      "density": 1
+    },
+    {
+      "idx": 278,
+      "density": 1
+    },
+    {
+      "idx": 371,
+      "density": 1
+    },
+    {
+      "idx": 463,
+      "density": 1
+    },
+    {
+      "idx": 556,
+      "density": 1
+    },
+    {
+      "idx": 649,
+      "density": 1
+    },
+    {
+      "idx": 742,
+      "density": 1
+    },
+    {
+      "idx": 834,
+      "density": 1
+    },
+    {
+      "idx": 927,
+      "density": 2
+    },
+    {
+      "idx": 1020,
+      "density": 2
+    },
+    {
+      "idx": 1113,
+      "density": 2
+    },
+    {
+      "idx": 1205,
+      "density": 2
+    },
+    {
+      "idx": 1298,
+      "density": 3
+    },
+    {
+      "idx": 1391,
+      "density": 3
+    },
+    {
+      "idx": 1484,
+      "density": 3
+    },
+    {
+      "idx": 1576,
+      "density": 4
+    },
+    {
+      "idx": 1669,
+      "density": 4
+    },
+    {
+      "idx": 1762,
+      "density": 5
+    },
+    {
+      "idx": 1855,
+      "density": 5
+    },
+    {
+      "idx": 1947,
+      "density": 6
+    },
+    {
+      "idx": 2040,
+      "density": 7
+    },
+    {
+      "idx": 2133,
+      "density": 7
+    },
+    {
+      "idx": 2226,
+      "density": 8
+    },
+    {
+      "idx": 2318,
+      "density": 8
+    },
+    {
+      "idx": 2411,
+      "density": 9
+    },
+    {
+      "idx": 2504,
+      "density": 9
+    },
+    {
+      "idx": 2597,
+      "density": 10
+    },
+    {
+      "idx": 2690,
+      "density": 10
+    },
+    {
+      "idx": 2782,
+      "density": 11
+    },
+    {
+      "idx": 2875,
+      "density": 12
+    },
+    {
+      "idx": 2968,
+      "density": 12
+    },
+    {
+      "idx": 3061,
+      "density": 13
+    },
+    {
+      "idx": 3153,
+      "density": 14
+    },
+    {
+      "idx": 3246,
+      "density": 16
+    },
+    {
+      "idx": 3339,
+      "density": 19
+    },
+    {
+      "idx": 3432,
+      "density": 23
+    },
+    {
+      "idx": 3524,
+      "density": 30
+    },
+    {
+      "idx": 3617,
+      "density": 37
+    },
+    {
+      "idx": 3710,
+      "density": 40
+    },
+    {
+      "idx": 3803,
+      "density": 41
+    },
+    {
+      "idx": 3895,
+      "density": 44
+    },
+    {
+      "idx": 3988,
+      "density": 45
+    },
+    {
+      "idx": 4081,
+      "density": 46
+    },
+    {
+      "idx": 4174,
+      "density": 49
+    },
+    {
+      "idx": 4266,
+      "density": 51
+    },
+    {
+      "idx": 4359,
+      "density": 52
+    },
+    {
+      "idx": 4452,
+      "density": 53
+    },
+    {
+      "idx": 4545,
+      "density": 64
+    },
+    {
+      "idx": 4637,
+      "density": 67
+    },
+    {
+      "idx": 4730,
+      "density": 75
+    },
+    {
+      "idx": 4823,
+      "density": 78
+    },
+    {
+      "idx": 4916,
+      "density": 97
+    },
+    {
+      "idx": 5009,
+      "density": 99
+    },
+    {
+      "idx": 5101,
+      "density": 136
+    },
+    {
+      "idx": 5194,
+      "density": 136
+    },
+    {
+      "idx": 5287,
+      "density": 142
+    },
+    {
+      "idx": 5380,
+      "density": 177
+    },
+    {
+      "idx": 5472,
+      "density": 177
+    },
+    {
+      "idx": 5565,
+      "density": 192
+    },
+    {
+      "idx": 5658,
+      "density": 192
+    },
+    {
+      "idx": 5751,
+      "density": 201
+    },
+    {
+      "idx": 5843,
+      "density": 201
+    },
+    {
+      "idx": 5936,
+      "density": 292
+    },
+    {
+      "idx": 6029,
+      "density": 292
+    },
+    {
+      "idx": 6122,
+      "density": 292
+    },
+    {
+      "idx": 6214,
+      "density": 313
+    },
+    {
+      "idx": 6307,
+      "density": 313
+    },
+    {
+      "idx": 6400,
+      "density": 313
+    },
+    {
+      "idx": 6493,
+      "density": 313
+    },
+    {
+      "idx": 6585,
+      "density": 394
+    },
+    {
+      "idx": 6678,
+      "density": 394
+    },
+    {
+      "idx": 6771,
+      "density": 394
+    },
+    {
+      "idx": 6864,
+      "density": 394
+    },
+    {
+      "idx": 6956,
+      "density": 413
+    },
+    {
+      "idx": 7049,
+      "density": 413
+    },
+    {
+      "idx": 7142,
+      "density": 413
+    },
+    {
+      "idx": 7235,
+      "density": 413
+    },
+    {
+      "idx": 7328,
+      "density": 413
     }
   ],
   "dataset_source": "data/dataset/train.json + val.json (solo texto, sin etiquetas)"

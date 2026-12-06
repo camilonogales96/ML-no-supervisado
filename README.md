@@ -1,77 +1,85 @@
-# Descubrimiento de Patrones en Pedidos mediante Clustering No Supervisado
+# Gestor de Pedidos · Suite de Aprendizaje No Supervisado (NLP)
 
-Pipeline de Machine Learning **no supervisado y 100% desde cero** (sin modelos preentrenados, sin TF-IDF, sin K-Means, sin HDBSCAN y sin RNN/LSTM/GRU) para descubrir tipos de pedidos de restaurante y detectar solicitudes atípicas (outliers).
+Proyecto integrado de **Machine Learning No Supervisado + Procesamiento de Lenguaje Natural (NLP)** en Python que procesa mensajes largos y coloquiales de clientes de un restaurante, agrupa patrones de texto **sin etiquetas** y sintetiza comandas rápidas de leer.
 
----
+Integra **3 modelos no supervisados** en una sola interfaz web Python (`http://127.0.0.1:8000`) con **4 pestañas principales**:
+1. **DBSCAN** (`romane-camilo`) — Clustering por densidad sobre cláusulas (`TF-IDF` + distancia coseno + Levenshtein + **gráfica de densidad local**).
+2. **k-Means** (`ricardo-alex`) — Clustering por particiones sobre mensajes (`TF-IDF` + `SVD 3D` + barrido $k=3..6$).
+3. **Leiden** (`jhoan-franklin`) — Comunidades sobre grafo $k$-NN (`PPMI+SVD` + `FastText` + rasgos estructurales + `UMAP` + `Denoising Autoencoder` + `Leiden` + `GMM` + `LOF`).
+4. **Comparativa** — Panel unificado de métricas, gráficas comparativas lado a lado y prueba simultánea de un mismo mensaje en los 3 modelos.
 
-## 1. Arquitectura Implementada
-
-1. **Preprocesamiento (`src/preprocessing/text_cleaner.py`):** tokenización por reglas, normalización Unicode y numérica (`"dos" -> "2"`), singularización ligera y manejo configurable de stopwords de cortesía (preservando negaciones y modificadores).
-2. **Vectorización sin TF-IDF (`src/vectorization/`):**
-   * **PPMI + SVD (`ppmi_svd.py`):** co-ocurrencia ponderada $1/d$, matriz PPMI y factorización SVD en NumPy (`64D`, L2).
-   * **FastText propio (`fasttext_scratch.py`):** Skip-Gram con n-gramas de caracteres (`n=3..5`) y Negative Sampling en PyTorch (`64D`, L2).
-   * **Features estructurales (`structural_features.py`):** 15 descriptores de la ontología (`menu_ontology.json`).
-3. **Reducción No Lineal (`src/reduction/`):**
-   * **UMAP (`umap_reducer.py`):** `12D` con métrica coseno (`min_dist=0.0`) + análisis de estabilidad por semilla.
-   * **Contraste profundo (`denoising_ae.py`):** Autoencoder Denoising MLP desde cero en PyTorch.
-4. **Clustering y Atípicos (`src/clustering/`):**
-   * **Leiden sobre grafo kNN (`leiden_knn.py`):** comunidades ponderadas por similitud coseno (`igraph` + `leidenalg`).
-   * **GMM (`gmm_clusterer.py`):** mezcla gaussiana (EM) calibrada por BIC/AIC.
-   * **LOF (`lof_outliers.py`):** detección de atípicos independiente (`metric='cosine'`).
-5. **Evaluación y Ablación (`src/evaluation/`):** Davies-Bouldin, Calinski-Harabasz, Silhouette coseno, Modularidad, estabilidad Bootstrap (`ARI`), coherencia `NPMI` y perfilado por Log-Odds.
+Cada modelo cuenta con las 3 subpestañas: **Analizador**, **Dataset y Modelo** y **Entrenamiento**.
 
 ---
 
-## 2. Instalación en Otro Equipo (Python 3.10 – 3.14, 64-bit)
+## Guía de Instalación
 
-```bash
-git clone https://github.com/camilonogales96/ML-no-supervisado.git
-cd ML-no-supervisado
-git checkout jhoan-franklin
+### Requisitos previos
+- **Python 3.10 a 3.13**
+- **Git** (opcional, para clonar el repositorio)
 
+### 1. Clonar el repositorio y entrar a la carpeta
+```powershell
+git clone <URL_DE_TU_REPOSITORIO>
+cd "Machine no supervisado"
+```
+
+### 2. Crear y activar el entorno virtual
+
+**Windows (PowerShell):**
+```powershell
 python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\activate
-# Linux / macOS:
-# source .venv/bin/activate
+.\.venv\Scripts\Activate.ps1
+```
+> Si PowerShell bloquea scripts locales, ejecuta una sola vez:
+> ```powershell
+> Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+> ```
 
+**Linux / macOS:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar todas las dependencias
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
+*(Instala `numpy`, `scipy`, `pandas`, `scikit-learn`, `umap-learn`, `igraph`, `leidenalg`, `joblib`, `matplotlib`, `seaborn`, `tqdm` y `torch`).*
 
-> **Tip en Linux (para evitar descargar ~2 GB de CUDA en `torch`):**
-> ```bash
-> pip install torch --index-url https://download.pytorch.org/whl/cpu
-> pip install -r requirements.txt
-> ```
-
----
-
-## 3. Prueba Rápida en Vivo (Sin Re-entrenar)
-
-Los pesos y el bundle de inferencia (`models/inference_bundle.joblib`, `models/ppmi_svd_nostop.npz`, `models/vocab_nostop.json`) ya están incluidos:
-
-```bash
-python demo.py
-```
-
-O evaluando una frase directamente:
-
-```bash
-python demo.py --text "Hola buenas tardes, quisiera 2 hamburguesas dobles sin cebolla y papas"
-```
+### 4. Verificar archivos de datos y modelos
+Asegúrate de contar con:
+- `data/menu_ontology.json` y `data/raw/menu_ontology.json`
+- `data/dataset/train.json`, `val.json`, `test.json`, `dataset_pedidos_lote1.csv`
+- Artefactos preentrenados en `models/` (si falta el de DBSCAN, se entrena automáticamente al iniciar).
 
 ---
 
-## 4. Re-entrenamiento Completo (Opcional)
+## Ejecución
 
-Requiere colocar los datasets base (`train.json`, `val.json`, `test.json`, `dataset_pedidos_lote1.csv`) en `data/raw/` junto a `menu_ontology.json`:
-
-```bash
-python src/data_prep.py
-python src/eda.py
-python src/vectorization/run_vectorization.py
-python src/clustering/run_clustering.py
-python src/clustering/train_inference.py
-python src/evaluation/run_evaluation.py
+### Iniciar la interfaz web integrada (recomendado)
+```powershell
+python src/main.py
 ```
+Abre automáticamente `http://127.0.0.1:8000` con las 4 pestañas (**DBSCAN**, **k-Means**, **Leiden** y **Comparativa**).
+
+### Opciones útiles
+```powershell
+# Forzar reentrenamiento de DBSCAN antes de abrir la web
+python src/main.py --train
+
+# Usar otro puerto o no abrir el navegador automáticamente
+python src/main.py --port 8050 --no-browser
+
+# Entrenar DBSCAN desde consola con hiperparámetros propios
+python src/train_dbscan.py --eps 0.42 --min-samples 6
+```
+
+---
+
+## Documentación detallada
+- Guía técnica completa del proyecto integrado (modelos, código, estructura, dependencias, métricas, gráficas, símbolos e instalación): **[DOCUMENTACION_PROYECTO_INTEGRADO.md](DOCUMENTACION_PROYECTO_INTEGRADO.md)**
+- Detalle específico de DBSCAN: [EXPLICACION_MODELO_DBSCAN.md](EXPLICACION_MODELO_DBSCAN.md)
+- Bibliografía verificada de DBSCAN: [BIBLIOGRAFIA_DBSCAN.md](BIBLIOGRAFIA_DBSCAN.md)
