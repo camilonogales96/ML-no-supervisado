@@ -58,7 +58,6 @@ def main() -> None:
         "all_concat",
     ]
 
-    # === FASE 4: UMAP 12D + Estabilidad por semilla + Autoencoder Denoising ===
     print("=== FASE 4 · REDUCCIÓN NO LINEAL (UMAP + AUTOENCODER DENOISING) ===")
     umap_spaces = {}
     for key in rep_keys:
@@ -67,7 +66,6 @@ def main() -> None:
             vecs[key], n_components=12, n_neighbors=20, min_dist=0.0, metric="cosine", random_state=42
         )
 
-    # Proyección 2D de la representación combinada principal
     umap_spaces["umap2d_ppmi_struct"] = reduce_umap(
         vecs["ppmi_struct"], n_components=2, n_neighbors=20, min_dist=0.15, metric="cosine", random_state=42
     )
@@ -75,7 +73,6 @@ def main() -> None:
     seed_stab = measure_umap_seed_stability(vecs["ppmi_struct"], seeds=[42, 7, 123], n_components=12)
     print(f"Estabilidad UMAP (kNN Jaccard entre semillas): {seed_stab}")
 
-    # Autoencoder Denoising sobre all_concat (143D -> 12D)
     X_ae_latent, ae_loss = train_denoising_autoencoder(
         vecs["all_concat"],
         latent_dim=12,
@@ -87,11 +84,9 @@ def main() -> None:
 
     np.savez_compressed(out_umap_npz, **umap_spaces)
 
-    # === FASE 5: LEIDEN kNN, GMM y LOF ===
     print("\n=== FASE 5 · CLUSTERING (LEIDEN + GMM) Y ATÍPICOS (LOF) ===")
     X_main = umap_spaces["umap_ppmi_struct"]
 
-    # 5A. Barrido de resolución Leiden sobre espacio principal (UMAP de PPMI+Estructurales)
     leiden_sweep = sweep_leiden_resolutions(
         X_main, resolutions=[0.2, 0.4, 0.6, 0.8, 1.0, 1.2], k_neighbors=15, metric="cosine", seed=42
     )
@@ -109,7 +104,6 @@ def main() -> None:
         }
         leiden_report.append(entry)
         print(f"  res={r['resolution']:.1f} | clusters={r['n_clusters']:2d} | mod={r['modularity']:.4f} | DB={m['davies_bouldin']} | CH={m['calinski_harabasz']}")
-        # Priorizar modularidad con granularidad operable (3 a 15 clústeres)
         if 3 <= r["n_clusters"] <= 15 and r["modularity"] > best_score:
             best_score = r["modularity"]
             best_leiden = r
@@ -117,7 +111,6 @@ def main() -> None:
     if best_leiden is None:
         best_leiden = max(leiden_sweep, key=lambda x: x["modularity"])
 
-    # 5B. Barrido GMM (EM + BIC) sobre espacio principal
     gmm_sweep = sweep_gmm_k(X_main, k_values=list(range(2, 13)), covariance_type="full", random_state=42)
     print("\nBarrido GMM (UMAP ppmi_struct):")
     gmm_report = []
@@ -133,19 +126,16 @@ def main() -> None:
         print(f"  k={r['n_components']:2d} | BIC={r['bic']:9.2f} | DB={m['davies_bouldin']} | CH={m['calinski_harabasz']}")
     best_gmm = gmm_sweep["best"]
 
-    # 5C. Detección de atípicos independiente con LOF
     lof_res = detect_outliers_lof(X_main, n_neighbors=20, contamination=0.05, metric="cosine")
     inter_leiden = compute_cluster_outlier_intersection(best_leiden["labels"], lof_res["is_outlier"])
     inter_gmm = compute_cluster_outlier_intersection(best_gmm["labels"], lof_res["is_outlier"])
     print(f"\nLOF Atípicos: {lof_res['n_outliers']} pedidos ({lof_res['outlier_pct']}%)")
 
-    # 5D. Contraste profundo: Autoencoder Denoising + GMM
     ae_gmm_sweep = sweep_gmm_k(X_ae_latent, k_values=list(range(2, 13)), covariance_type="full", random_state=42)
     best_ae_gmm = ae_gmm_sweep["best"]
     ae_metrics = safe_intrinsic_metrics(X_ae_latent, best_ae_gmm["labels"])
     print(f"\nContraste AE Denoising + GMM (k={best_ae_gmm['n_components']}): BIC={best_ae_gmm['bic']} | DB={ae_metrics['davies_bouldin']} | CH={ae_metrics['calinski_harabasz']}")
 
-    # Guardar salidas principales
     np.savez_compressed(
         out_clust_npz,
         leiden_labels=best_leiden["labels"],

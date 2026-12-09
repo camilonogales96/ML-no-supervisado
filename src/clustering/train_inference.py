@@ -36,7 +36,6 @@ def main() -> None:
     toks_base = [json.loads(x) for x in df["tokens_base"]]
     toks_nostop = [json.loads(x) for x in df["tokens_nostop"]]
 
-    # 1. Cargar PPMI+SVD ya entrenado y reajustar scaler estructural
     ppmi_vec = PPMISVDVectorizer.load(
         os.path.join(models_dir, "vocab_nostop.json"),
         os.path.join(models_dir, "ppmi_svd_nostop.npz"),
@@ -48,7 +47,6 @@ def main() -> None:
 
     X_ppmi_struct = normalize(np.hstack([X_ppmi, X_struct]), norm="l2").astype(np.float32)
 
-    # 2. Ajustar UMAP para transformación de textos nuevos
     print("Ajustando UMAP (12D coseno) para inferencia...")
     umap_model = umap.UMAP(
         n_components=12,
@@ -59,7 +57,6 @@ def main() -> None:
     )
     Z_umap = normalize(umap_model.fit_transform(X_ppmi_struct), norm="l2").astype(np.float32)
 
-    # 3. Ajustar GMM (k=12) sobre espacio UMAP
     print("Ajustando GMM (k=12)...")
     gmm_model = GaussianMixture(
         n_components=12,
@@ -70,7 +67,6 @@ def main() -> None:
     )
     gmm_labels = gmm_model.fit_predict(Z_umap)
 
-    # 4. Ajustar LOF (novelty=True) sobre espacio pre-UMAP (mayor sensibilidad a atípicos)
     print("Ajustando LOF (novelty=True, k=50, coseno)...")
     lof_model = LocalOutlierFactor(
         n_neighbors=50,
@@ -80,7 +76,6 @@ def main() -> None:
     )
     lof_model.fit(X_ppmi_struct)
 
-    # 5. Perfil de palabras clave (Log-Odds) de cada clúster GMM
     cluster_keywords = extract_cluster_keywords_log_odds(toks_nostop, gmm_labels, top_n=7)
     cluster_sizes = {int(c): int((gmm_labels == c).sum()) for c in np.unique(gmm_labels)}
 

@@ -207,7 +207,6 @@ class DBSCANService:
                     self._train_state["progress_pct"] = round(pct, 1)
                     if extra and "sweep_point" in extra:
                         self._train_state["sweep_history"].append(extra["sweep_point"])
-                # Pequeña pausa visual para observar el flujo de nodos en vivo
                 time.sleep(0.12)
 
             metricas = modelo.entrenar(mensajes, callback=on_progress)
@@ -249,7 +248,6 @@ def build_comparison_payload(
     """Consolida métricas comparables de DBSCAN, K-Means y Leiden en un solo payload."""
     from sklearn.metrics import calinski_harabasz_score, davies_bouldin_score
 
-    # 1. DBSCAN (romane-camilo)
     db_status = service.get_status()
     db_m = db_status.get("metrics") or {}
     db_entry = {
@@ -273,7 +271,6 @@ def build_comparison_payload(
         "error": db_status.get("load_error"),
     }
 
-    # 2. K-Means (ricardo-alex)
     km_status = kmeans_service.get_status()
     if (
         km_status.get("ok")
@@ -316,7 +313,6 @@ def build_comparison_payload(
         "error": km_status.get("error"),
     }
 
-    # 3. Leiden (jhoan-franklin)
     ld_status = leiden_service.get_status() if leiden_service is not None else {"model_loaded": False, "load_error": "No inicializado"}
     ld_payload = leiden_service.get_metrics() if leiden_service is not None else {}
     ld_metrics = ld_payload.get("metrics") or {}

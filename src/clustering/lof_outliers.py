@@ -23,7 +23,6 @@ def detect_outliers_lof(
     )
     preds = lof.fit_predict(X)
     is_outlier = preds == -1
-    # Mayor puntaje = más anómalo
     anomaly_scores = (-lof.negative_outlier_factor_).astype(np.float32)
 
     return {

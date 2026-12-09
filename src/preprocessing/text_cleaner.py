@@ -25,7 +25,6 @@ NUMBER_MAP = {
     "diez": "10",
 }
 
-# Stopwords de cortesía y relleno conversacional (no aportan contenido del pedido)
 DOMAIN_STOPWORDS: Set[str] = {
     "hola", "buenas", "buenos", "buen", "tardes", "noches", "dias", "día",
     "disculpe", "molestia", "pregunta", "por", "favor", "favorcito", "porfa",
@@ -41,7 +40,6 @@ DOMAIN_STOPWORDS: Set[str] = {
     "ademas", "además", "xfa", "porfavor", "x", "favor",
 }
 
-# Tokens protegidos que nunca deben eliminarse aunque aparezcan en otras listas
 PROTECTED_TOKENS: Set[str] = {
     "sin", "nada", "cero", "no", "quitar", "quitale", "quítale", "poner",
     "pongas", "menos", "pero", "con", "doble", "triple", "extra", "mas", "más",

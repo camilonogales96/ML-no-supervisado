@@ -389,9 +389,6 @@
       </div>
     </header>
 
-    <!-- ========================================================= -->
-    <!-- MODELO 1: DBSCAN (romane-camilo)                          -->
-    <!-- ========================================================= -->
     <section class="model-section active" id="sec-dbscan">
       <div class="subbar">
         <div class="tabs" data-subbar="dbscan">
@@ -404,7 +401,6 @@
 
       <div class="banner" id="dbWarningBanner"><span id="dbWarningText"></span></div>
 
-      <!-- DBSCAN: Analizador -->
       <div class="sub-view active" id="dbscan-analizador">
         <div class="workspace">
           <section>
@@ -454,11 +450,9 @@
         </div>
       </div>
 
-      <!-- DBSCAN: Dataset y Modelo (Incluye Agrupaciones de Puntos por Densidad) -->
       <div class="sub-view" id="dbscan-metricas">
         <div class="kpi-grid" id="kpiGrid"></div>
 
-        <!-- FILA PRINCIPAL: AGRUPACIONES POR DENSIDAD DBSCAN -->
         <div class="charts-grid">
           <div class="panel">
             <div class="panel-title">
@@ -517,7 +511,6 @@
         </div>
       </div>
 
-      <!-- DBSCAN: Entrenamiento -->
       <div class="sub-view" id="dbscan-entrenamiento">
         <div class="panel" style="margin-bottom:18px;">
           <div class="panel-title"><span>Control de Entrenamiento No Supervisado (DBSCAN)</span><span id="trainTimeInfo" style="text-transform:none;font-weight:500;">Estado: en espera</span></div>
@@ -545,9 +538,6 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- MODELO 2: K-MEANS (ricardo-alex - COMPLETO)               -->
-    <!-- ========================================================= -->
     <section class="model-section" id="sec-kmeans">
       <div class="subbar">
         <div class="tabs" data-subbar="kmeans">
@@ -558,7 +548,6 @@
         <span class="status-pill"><span class="dot" id="kmDot"></span><span id="kmStatusText">Inicializando k-Means...</span></span>
       </div>
 
-      <!-- K-MEANS: Analizador -->
       <div class="sub-view active" id="kmeans-analizador">
         <div class="workspace">
           <section>
@@ -609,7 +598,6 @@
         </div>
       </div>
 
-      <!-- K-MEANS: Dataset y Modelo (3D Rotable + Codo + Distribución + Explorador) -->
       <div class="sub-view" id="kmeans-metricas">
         <div class="kpi-grid" id="kmKpiGrid"></div>
 
@@ -661,7 +649,6 @@
         </div>
       </div>
 
-      <!-- K-MEANS: Entrenamiento -->
       <div class="sub-view" id="kmeans-entrenamiento">
         <div class="panel" style="margin-bottom:18px;">
           <div class="panel-title"><span>Control de Entrenamiento k-Means (TF-IDF + SVD 3D + Barrido k=3..6)</span><span id="kmTrainTime" style="text-transform:none;font-weight:500;">—</span></div>
@@ -681,9 +668,6 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- MODELO 3: LEIDEN (jhoan-franklin - COMPLETO)              -->
-    <!-- ========================================================= -->
     <section class="model-section" id="sec-leiden">
       <div class="subbar">
         <div class="tabs" data-subbar="leiden">
@@ -696,7 +680,6 @@
 
       <div class="banner" id="ldWarningBanner"><span id="ldWarningText"></span></div>
 
-      <!-- LEIDEN: Analizador -->
       <div class="sub-view active" id="leiden-analizador">
         <div class="workspace">
           <section>
@@ -753,7 +736,6 @@
         </div>
       </div>
 
-      <!-- LEIDEN: Dataset y Modelo (UMAP 2D + Donut LOF + Ablación ARI/NPMI + Sweeps) -->
       <div class="sub-view" id="leiden-metricas">
         <div class="kpi-grid" id="ldKpiGrid"></div>
 
@@ -794,7 +776,6 @@
         </div>
       </div>
 
-      <!-- LEIDEN: Entrenamiento (6 Fases + Grafo + 2 Gráficas en Vivo + Logs) -->
       <div class="sub-view" id="leiden-entrenamiento">
         <div class="panel" style="margin-bottom:18px;">
           <div class="panel-title"><span>Reentrenamiento del Pipeline Completo Leiden</span><span id="ldTrainTime" style="text-transform:none;font-weight:500;">Estado: en espera</span></div>
@@ -820,9 +801,6 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- PESTAÑA 4: COMPARATIVA DE LOS 3 MODELOS                   -->
-    <!-- ========================================================= -->
     <section class="model-section" id="sec-comparativa">
       <div class="subbar">
         <div>
@@ -865,7 +843,6 @@
     const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const PALETTE = ["#c84b31", "#2b6b3e", "#264d7a", "#9c5d0f", "#6d3b6e", "#18848a", "#d97706", "#059669", "#4f46e5", "#be185d", "#0284c7", "#65a30d"];
 
-    // ---------- TOP-LEVEL MODEL TABS & SUBTABS ----------
     document.querySelectorAll(".model-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".model-tab-btn").forEach((b) => b.classList.remove("active"));
@@ -894,9 +871,6 @@
       });
     });
 
-    // =========================================================================
-    // 1. DBSCAN (romane-camilo) + AGRUPACIONES POR DENSIDAD
-    // =========================================================================
     const msgInput = document.getElementById("msgInput");
     const analyzeBtn = document.getElementById("analyzeBtn");
     const trainBtn = document.getElementById("trainBtn");
@@ -1003,7 +977,6 @@
       const cidToColor = new Map();
       topRegions.forEach((r, idx) => cidToColor.set(r.cluster_id, PALETTE[idx % PALETTE.length]));
 
-      // Halos de densidad por clúster descubierto
       const halosSvg = topRegions.map((r) => {
         const col = cidToColor.get(r.cluster_id);
         const cx = sx(r.cx).toFixed(1), cy = sy(r.cy).toFixed(1);
@@ -1011,7 +984,6 @@
         return `<circle cx="${cx}" cy="${cy}" r="${radPx.toFixed(1)}" fill="${col}" fill-opacity="0.11" stroke="${col}" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"><title>Clúster #${r.cluster_id} (${escapeHtml(r.etiqueta)}): ${r.size} pts · densidad media=${r.mean_density}</title></circle>`;
       }).join("");
 
-      // Puntos: primero ruido (-1) con '×', luego otros clústeres, luego top clústeres (Core sólido / Borde con aro)
       const noiseSvg = points.filter((p) => p.cluster === -1).map((p) => {
         const cx = sx(p.x), cy = sy(p.y);
         return `<path d="M${(cx-2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx+2.4).toFixed(1)},${(cy+2.4).toFixed(1)} M${(cx+2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx-2.4).toFixed(1)},${(cy+2.4).toFixed(1)}" stroke="#9b2626" stroke-opacity="0.48" stroke-width="1.1"><title>Ruido (-1) · ρ=${p.density}: ${escapeHtml(p.texto)}</title></path>`;
@@ -1198,9 +1170,6 @@
       } catch { trainBtn.disabled = false; }
     }
 
-    // =========================================================================
-    // 2. K-MEANS (ricardo-alex - COMPLETO: 3D Rotable + Codo Dual + Explorador)
-    // =========================================================================
     let kmPollTimer = null, kmStatusCache = null, kmIs3d = true, kmRot = -0.65, kmDragX = null;
 
     document.querySelectorAll(".km-chip").forEach((c) => c.addEventListener("click", () => { document.getElementById("kmInput").value = c.dataset.sample; }));
@@ -1360,9 +1329,6 @@
       } finally { btn.disabled = false; }
     }
 
-    // =========================================================================
-    // 3. LEIDEN (jhoan-franklin - COMPLETO: Tokens + GMM + UMAP 2D + LOF + Ablación)
-    // =========================================================================
     let ldPollTimer = null, ldMetricCache = null;
     const LD_PHASES = ["data_prep", "eda", "vectorization", "reduction", "clustering", "evaluation"];
 
@@ -1403,7 +1369,6 @@
         <div class="kpi-card"><div class="label">Modularidad / ARI</div><div class="value">${best.modularity ?? "—"} / ${primary.bootstrap_ari_mean ?? "—"}</div><div class="sub">Grafo k-NN / Bootstrap</div></div>
       `;
 
-      // UMAP 2D
       const pts = ch.umap_2d;
       if (pts?.length) {
         document.getElementById("ldUmapCount").textContent = `${pts.length} documentos`;
@@ -1413,10 +1378,8 @@
         document.getElementById("ldUmapCount").textContent = "Pendiente";
       }
 
-      // Donut LOF
       renderLeidenLofDonut(ch.lof_distribution);
 
-      // Sweeps
       const sw = ch.leiden_sweep || [];
       if (sw.length) {
         const W = 500, H = 215, pad = 38, rs = sw.map((p) => p.resolution), minR = Math.min(...rs), maxR = Math.max(...rs) || 1;
@@ -1433,7 +1396,6 @@
         document.getElementById("ldGmmChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><path d="${pG}" fill="none" stroke="#6d3b6e" stroke-width="2.4" /><text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5d554d">GMM k vs Silhouette coseno</text></svg>`;
       }
 
-      // Barras de Ablación (Silhouette, Bootstrap ARI, NPMI)
       const abRows = ch.ablation || ab;
       renderLeidenAblationBars("ldAbSilChart", abRows, "silhouette_cosine");
       renderLeidenAblationBars("ldAbAriChart", abRows, "bootstrap_ari_mean");
@@ -1565,9 +1527,6 @@
       } catch {}
     }
 
-    // =========================================================================
-    // 4. COMPARATIVA DE LOS 3 MODELOS
-    // =========================================================================
     document.getElementById("refreshCompBtn").addEventListener("click", loadComparison);
     document.getElementById("compRunBtn").addEventListener("click", runLiveComparison);
 
@@ -1616,7 +1575,6 @@
       } finally { btn.disabled = false; btn.textContent = "Comparar en los 3 Modelos"; }
     }
 
-    // Init
     renderCircularGraph("trainingGraph", DBSCAN_LAYERS, { id: "sweep", top: "eps", bot: "Sil" }, "← Barrido de sensibilidad eps · Densidad y Silhouette", "idle", false);
     renderCircularGraph("kmGraphStage", KMEANS_LAYERS, { id: "eval", top: "k=3..6", bot: "Sil" }, "← Evaluación iterativa de k (Método del Codo y Silhouette)", "idle", false);
     renderCircularGraph("ldGraphStage", LEIDEN_LAYERS, { id: "validation", top: "Leiden", bot: "Q/Sil" }, "← Sensibilidad de parámetros (resolución Leiden / k en GMM) · Ablación", "idle", false);

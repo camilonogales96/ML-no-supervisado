@@ -94,12 +94,10 @@ def build_outliers(seed: int = 42) -> List[Tuple[str, str]]:
     ]
 
     for categoria, frases, objetivo in grupos:
-        # Incluir primero las frases exactas
         for frase in frases:
             if frase not in seen and len([x for x in outliers if x[1] == categoria]) < objetivo:
                 seen.add(frase)
                 outliers.append((frase, categoria))
-        # Generar variantes únicas hasta completar el objetivo
         intentos = 0
         while len([x for x in outliers if x[1] == categoria]) < objetivo and intentos < 500:
             intentos += 1
@@ -120,7 +118,6 @@ def load_raw_records(raw_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str,
     all_records: List[Dict[str, Any]] = []
     seen_texts = set()
 
-    # 1. Cargar lote1 (semilla real/multi-dialecto) primero para priorizarla
     lote1_path = os.path.join(raw_dir, "dataset_pedidos_lote1.csv")
     if os.path.exists(lote1_path):
         df_lote = pd.read_csv(lote1_path)
@@ -145,7 +142,6 @@ def load_raw_records(raw_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str,
                 "audit_num_items": n_items,
             })
 
-    # 2. Cargar train.json, val.json, test.json
     for fname in ["train.json", "val.json", "test.json"]:
         fpath = os.path.join(raw_dir, fname)
         if not os.path.exists(fpath):
@@ -168,7 +164,6 @@ def load_raw_records(raw_dir: str) -> Tuple[List[Dict[str, Any]], List[Dict[str,
                 "audit_num_items": n_items,
             })
 
-    # 3. Separar pedidos puros vs corpus completo deduplicado
     pedidos_only = [r for r in all_records if r["audit_intencion"] == "pedido"]
     return pedidos_only, all_records
 

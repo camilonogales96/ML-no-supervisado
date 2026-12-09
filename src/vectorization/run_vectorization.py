@@ -37,7 +37,6 @@ def main() -> None:
 
     print(f"Vectorizando {len(df)} documentos...")
 
-    # 1. Opción A · PPMI + SVD (sin stopwords y con stopwords para ablación)
     ppmi_nostop_vec = PPMISVDVectorizer(embedding_dim=64, window_size=4, min_freq=1)
     X_ppmi_nostop = ppmi_nostop_vec.fit_transform(toks_nostop)
     ppmi_nostop_vec.save(
@@ -52,7 +51,6 @@ def main() -> None:
         os.path.join(models_dir, "ppmi_svd_base.npz"),
     )
 
-    # 2. Opción B · FastText Propio (PyTorch Skip-Gram + n-gramas de caracteres)
     ft_nostop_vec = FastTextScratchVectorizer(embedding_dim=64, window_size=4, epochs=25, seed=42)
     X_ft_nostop = ft_nostop_vec.fit_transform(toks_nostop)
     ft_nostop_vec.save(
@@ -63,11 +61,9 @@ def main() -> None:
     ft_base_vec = FastTextScratchVectorizer(embedding_dim=64, window_size=4, epochs=25, seed=42)
     X_ft_base = ft_base_vec.fit_transform(toks_base)
 
-    # 3. Opción C · Features Estructurales de la Ontología
     struct_ext = StructuralFeatureExtractor(ontology_path)
     X_struct_raw, X_struct = struct_ext.fit_transform(raw_texts, toks_base, toks_nostop)
 
-    # 4. Combinaciones concatenadas (normalizadas L2)
     X_ppmi_struct = normalize(np.hstack([X_ppmi_nostop, X_struct]), norm="l2").astype(np.float32)
     X_ft_struct = normalize(np.hstack([X_ft_nostop, X_struct]), norm="l2").astype(np.float32)
     X_all = normalize(np.hstack([X_ppmi_nostop, X_ft_nostop, X_struct]), norm="l2").astype(np.float32)
@@ -103,7 +99,6 @@ def main() -> None:
         print(f"PPMI+SVD '{probe}' -> {ppmi_nostop_vec.most_similar(probe, top_n=4)}")
         print(f"FastText '{probe}' -> {ft_nostop_vec.most_similar(probe, top_n=4)}")
 
-    # Prueba de tolerancia a error ortográfico (OOV) con FastText propio
     print(f"FastText OOV typo 'hamburgesa' -> {ft_nostop_vec.most_similar('hamburgesa', top_n=4)}")
     print(f"\nArtefactos persistidos en: {out_npz}")
 

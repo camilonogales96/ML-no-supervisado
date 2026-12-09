@@ -71,14 +71,14 @@ class FastTextSkipGramModel(nn.Module):
         pos_ctx_ids: torch.Tensor,
         neg_ctx_ids: torch.Tensor,
     ) -> torch.Tensor:
-        v_center = self.encode_center(center_word_ids, center_subwords, center_mask)  # [B, D]
-        v_pos = self.ctx_emb(pos_ctx_ids)  # [B, D]
-        v_neg = self.ctx_emb(neg_ctx_ids)  # [B, K, D]
+        v_center = self.encode_center(center_word_ids, center_subwords, center_mask)
+        v_pos = self.ctx_emb(pos_ctx_ids)
+        v_neg = self.ctx_emb(neg_ctx_ids)
 
         pos_score = torch.sum(v_center * v_pos, dim=-1)
         pos_loss = F.logsigmoid(pos_score)
 
-        neg_score = torch.bmm(v_neg, v_center.unsqueeze(-1)).squeeze(-1)  # [B, K]
+        neg_score = torch.bmm(v_neg, v_center.unsqueeze(-1)).squeeze(-1)
         neg_loss = torch.sum(F.logsigmoid(-neg_score), dim=-1)
 
         return -torch.mean(pos_loss + neg_loss)
@@ -147,12 +147,10 @@ class FastTextScratchVectorizer:
         self.id2word = {i: w for w, i in self.vocab.items()}
         v_size = len(self.vocab)
 
-        # Distribución unigrama suavizada (f^0.75) para Negative Sampling
         counts = np.array([freqs[self.id2word[i]] for i in range(v_size)], dtype=np.float64)
         neg_probs = np.power(counts, 0.75)
         neg_probs /= neg_probs.sum()
 
-        # Generar pares (center_word, context_word_id)
         pairs: List[Tuple[str, int]] = []
         for doc in token_lists:
             filtered = [w for w in doc if w in self.vocab]
@@ -174,7 +172,6 @@ class FastTextScratchVectorizer:
         center_ids_all = np.array([self.vocab[w] for w in center_words_all], dtype=np.int64)
         pos_ids_all = np.array([p[1] for p in pairs], dtype=np.int64)
 
-        # Pre-paddear subwords de todo el vocabulario para indexación rápida
         vocab_words = [self.id2word[i] for i in range(v_size)]
         vocab_sw_tensor, vocab_mask_tensor = self._pad_subwords(vocab_words)
 
@@ -212,7 +209,6 @@ class FastTextScratchVectorizer:
         if self.model is None:
             raise RuntimeError("Debe llamar a fit() antes de transform().")
 
-        # Cachear embeddings de palabras vistas
         cache: Dict[str, np.ndarray] = {}
         unique_tokens = {tok for doc in token_lists for tok in doc}
         with torch.no_grad():

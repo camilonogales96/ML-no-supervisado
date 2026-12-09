@@ -42,7 +42,6 @@ class PPMISVDVectorizer:
         self.id2word = {i: w for w, i in self.vocab.items()}
         v_size = len(self.vocab)
 
-        # Matriz de co-ocurrencia ponderada por distancia 1/d
         cooc = np.zeros((v_size, v_size), dtype=np.float64)
         for doc in token_lists:
             ids = [self.vocab[w] for w in doc if w in self.vocab]
@@ -65,21 +64,18 @@ class PPMISVDVectorizer:
         row_sums = cooc.sum(axis=1, keepdims=True)
         col_sums = cooc.sum(axis=0, keepdims=True)
 
-        # P(w, c) / (P(w) * P(c))
         denom = row_sums @ col_sums
         with np.errstate(divide="ignore", invalid="ignore"):
             pmi = np.log2((cooc * total_cooc) / np.where(denom > 0, denom, 1.0))
         pmi = np.where((cooc > 0) & (denom > 0), pmi, 0.0)
         self.ppmi_matrix = np.maximum(0.0, pmi)
 
-        # Factorización SVD truncada (Levy & Goldberg: W = U * Sigma^p)
         u, s, _ = np.linalg.svd(self.ppmi_matrix, full_matrices=False)
         k = min(self.embedding_dim, u.shape[1])
         u_k = u[:, :k]
         s_k = np.power(np.maximum(s[:k], 0.0), self.svd_power)
         emb = u_k * s_k
 
-        # Rellenar si k < embedding_dim
         if k < self.embedding_dim:
             pad = np.zeros((v_size, self.embedding_dim - k), dtype=np.float64)
             emb = np.hstack([emb, pad])

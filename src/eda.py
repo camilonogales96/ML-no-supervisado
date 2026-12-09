@@ -75,7 +75,6 @@ def plot_length_distribution(stats_base: dict, stats_nostop: dict, out_path: str
 def plot_zipf_and_top_terms(stats_base: dict, stats_nostop: dict, out_path: str) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(16, 4.8))
 
-    # 1. Curva de Zipf (log-log)
     counts_sorted = np.array(sorted(stats_base["freqs"].values(), reverse=True))
     ranks = np.arange(1, len(counts_sorted) + 1)
     axes[0].loglog(ranks, counts_sorted, marker=".", linestyle="none", alpha=0.7, color="#3b4cc0")
@@ -84,14 +83,12 @@ def plot_zipf_and_top_terms(stats_base: dict, stats_nostop: dict, out_path: str)
     axes[0].set_ylabel("Frecuencia (log)")
     axes[0].grid(True, alpha=0.3)
 
-    # 2. Top-15 con stopwords
     top_b = stats_base["top_25"][:15]
     words_b, cnts_b = zip(*top_b)
     sns.barplot(x=list(cnts_b), y=list(words_b), ax=axes[1], color="#d95f02")
     axes[1].set_title("Top 15 términos (con cortesías)")
     axes[1].set_xlabel("Frecuencia")
 
-    # 3. Top-15 sin stopwords
     top_n = stats_nostop["top_25"][:15]
     words_n, cnts_n = zip(*top_n)
     sns.barplot(x=list(cnts_n), y=list(words_n), ax=axes[2], color="#1b9e77")
@@ -120,7 +117,6 @@ def plot_cosine_vs_euclidean(token_lists: list, out_path: str, sample_size: int 
         for tok in token_lists[doc_i]:
             mat[row_i, w2i[tok]] += 1.0
 
-    # Distancias sobre pares aleatorios
     cos_d = cosine_distances(mat)
     euc_d = euclidean_distances(mat)
 

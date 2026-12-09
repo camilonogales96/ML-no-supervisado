@@ -81,7 +81,6 @@ def evaluate_config(
 def plot_sweeps_and_ablation(phase4_5: dict, ablation_df: pd.DataFrame, figs_dir: str) -> None:
     os.makedirs(figs_dir, exist_ok=True)
 
-    # 1. Barrido GMM (BIC y Davies-Bouldin)
     gmm_df = pd.DataFrame(phase4_5["gmm_sweep"])
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     axes[0].plot(gmm_df["k"], gmm_df["bic"], marker="o", color="#2b5c8f")
@@ -99,7 +98,6 @@ def plot_sweeps_and_ablation(phase4_5: dict, ablation_df: pd.DataFrame, figs_dir
     plt.savefig(os.path.join(figs_dir, "eval_gmm_sweep.png"), dpi=150)
     plt.close()
 
-    # 2. Barrido Leiden (Modularidad y n_clusters)
     lei_df = pd.DataFrame(phase4_5["leiden_sweep"])
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     axes[0].plot(lei_df["resolution"], lei_df["modularity"], marker="o", color="#1b9e77")
@@ -117,7 +115,6 @@ def plot_sweeps_and_ablation(phase4_5: dict, ablation_df: pd.DataFrame, figs_dir
     plt.savefig(os.path.join(figs_dir, "eval_leiden_sweep.png"), dpi=150)
     plt.close()
 
-    # 3. Comparativa Ablación (Bootstrap ARI y Calinski-Harabasz)
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
     sns.barplot(data=ablation_df, y="config", x="bootstrap_ari_mean", ax=axes[0], color="#3b4cc0")
     axes[0].set_title("Estabilidad Bootstrap (ARI medio)")
@@ -183,7 +180,6 @@ def main() -> None:
 
     plot_sweeps_and_ablation(phase4_5, ablation_df, figs_dir)
 
-    # Perfilado por palabras clave (sin TF-IDF) del modelo principal (Config 4)
     main_res = saved_outputs["4. PPMI+Estruct (nostop) + UMAP + Leiden"]
     print("\n=== PERFIL DE CLÚSTERES (CONFIG 4: PPMI+ESTRUCT + UMAP + LEIDEN) ===")
     main_labels = main_res["labels"]
@@ -200,7 +196,6 @@ def main() -> None:
             "sample_orders": ejemplos,
         }
 
-    # Auditoría LOF post-hoc (solo verificación de capacidad de detección de atípicos inyectados)
     lof_res = detect_outliers_lof(reds["umap_ppmi_struct"], n_neighbors=20, contamination=0.05, metric="cosine")
     is_out = lof_res["is_outlier"]
     is_injected_outlier = audit_df["audit_intencion"].values == "outlier"

@@ -135,18 +135,15 @@ def load_and_clean_dataset() -> DatasetBundle:
     total_loaded = len(df_raw)
     df_work = df_raw.copy()
 
-    # Asegurar columna id legible
     if "id" not in df_work.columns:
         df_work["id"] = [f"reg_{i + 1:05d}" for i in range(len(df_work))]
 
-    # Limpieza estricta de nulos y vacíos sobre `texto`
     is_na = df_work["texto"].isna()
     df_work["texto"] = df_work["texto"].fillna("").astype(str).str.strip()
     valid_mask = (~is_na) & (df_work["texto"] != "")
     null_or_empty_removed = int((~valid_mask).sum())
     df_non_empty = df_work.loc[valid_mask].copy()
 
-    # Eliminación de duplicados en `texto` (comparando versión limpia)
     df_non_empty["_texto_dedup_key"] = df_non_empty["texto"].str.replace(r"\s+", " ", regex=True).str.strip()
     before_dedup = len(df_non_empty)
     df_clean = df_non_empty.drop_duplicates(subset=["_texto_dedup_key"], keep="first").copy()
@@ -154,7 +151,6 @@ def load_and_clean_dataset() -> DatasetBundle:
     df_clean.reset_index(drop=True, inplace=True)
     duplicates_removed = int(before_dedup - len(df_clean))
 
-    # Extraer únicamente `texto` como lista pura para el pipeline no supervisado
     texts_only: List[str] = df_clean["texto"].tolist()
 
     return DatasetBundle(
@@ -171,7 +167,6 @@ def _build_interpretive_label(cluster_id: int, top_terms: List[str]) -> str:
     """Construye una etiqueta interpretativa usando exclusivamente términos TF-IDF."""
     if not top_terms:
         return f"Grupo {cluster_id}"
-    # Priorizar términos informativos y evitar repetición exacta de unigrama dentro de bigrama
     selected: List[str] = []
     for term in top_terms:
         if len(selected) >= 3:
@@ -214,7 +209,6 @@ def _run_model_comparison(
             return None
         return float(silhouette_score(X_mat, lbls))
 
-    # 1. k-Means (referencia en la misma muestra)
     km_sil = _safe_silhouette(X_sub, km_sub_labels)
     results.append({
         "modelo": f"k-Means (k={best_k})",
@@ -225,7 +219,6 @@ def _run_model_comparison(
         "nota": "Modelo principal seleccionado por silueta",
     })
 
-    # 2. AgglomerativeClustering
     if sample_n >= 3:
         n_agg = min(best_k, sample_n - 1)
         agg = AgglomerativeClustering(n_clusters=n_agg, linkage="ward")
@@ -241,7 +234,6 @@ def _run_model_comparison(
             "nota": "Enlace Ward sobre TF-IDF",
         })
 
-    # 3. DBSCAN con distancia coseno
     min_samp = 2 if sample_n < 120 else 4
     best_db_labels = None
     best_db_eps = 0.78
@@ -253,7 +245,6 @@ def _run_model_comparison(
         n_clusters_try = len(set(lbl_try.tolist()) - {-1})
         if n_clusters_try >= 2 and valid_mask.sum() > n_clusters_try:
             sil_try = float(silhouette_score(X_sub[valid_mask], lbl_try[valid_mask]))
-            # Preferir configuraciones con buena silueta y cobertura razonable
             coverage = float(valid_mask.mean())
             combined = sil_try + 0.1 * coverage
             if combined > best_db_score:
@@ -306,7 +297,6 @@ def train_unsupervised_pipeline(texts: List[str]) -> UnsupervisedArtifacts:
     tfidf_matrix = vectorizer.fit_transform(texts)
     feature_names = np.array(vectorizer.get_feature_names_out())
 
-    # Evaluar k = 3, 4, 5, 6
     eval_metrics: List[Dict[str, Any]] = []
     kmeans_models: Dict[int, KMeans] = {}
     for k in K_CANDIDATES:
@@ -326,7 +316,6 @@ def train_unsupervised_pipeline(texts: List[str]) -> UnsupervisedArtifacts:
     if not eval_metrics:
         raise ValueError("No se pudo evaluar ningún valor de k válido para el tamaño del dataset.")
 
-    # Seleccionar mejor k por mayor coeficiente de silueta
     best_entry = max(eval_metrics, key=lambda item: (item["silhouette"], -item["k"]))
     best_k = int(best_entry["k"])
     best_silhouette = float(best_entry["silhouette"])
@@ -334,7 +323,6 @@ def train_unsupervised_pipeline(texts: List[str]) -> UnsupervisedArtifacts:
     best_kmeans = kmeans_models[best_k]
     labels = best_kmeans.labels_.copy()
 
-    # Reducción dimensional a 3 componentes con TruncatedSVD
     n_features = tfidf_matrix.shape[1]
     n_comp = min(3, n_features, max(1, len(texts) - 1))
     svd_model = TruncatedSVD(n_components=n_comp, random_state=42)
@@ -350,11 +338,9 @@ def train_unsupervised_pipeline(texts: List[str]) -> UnsupervisedArtifacts:
         coords_3d = coords_raw
         centroids_3d = centroids_raw
 
-    # Similitud coseno de cada documento con su centroide asignado
     sims_all = cosine_similarity(tfidf_matrix, best_kmeans.cluster_centers_)
     sim_to_centroid = np.array([float(sims_all[i, labels[i]]) for i in range(len(texts))])
 
-    # Términos top TF-IDF y etiquetas interpretativas por clúster
     cluster_top_terms: Dict[int, List[str]] = {}
     cluster_labels: Dict[int, str] = {}
     cluster_distribution: List[Dict[str, Any]] = []
@@ -426,7 +412,6 @@ def analyze_message_unsupervised(
         reverse=True,
     )
 
-    # Ejemplos similares dentro del mismo clúster
     same_cluster_idx = np.where(artifacts.labels == cluster_id)[0]
     similar_examples: List[Dict[str, Any]] = []
     if len(same_cluster_idx) > 0:
@@ -481,7 +466,6 @@ class DirectOrderExtractor:
         "combo", "combos", "caja", "cajas", "pieza", "piezas",
     ]
 
-    # Catálogo base + sinónimos coloquiales/regionales observados en el dominio
     BUILTIN_PRODUCTS: Dict[str, List[str]] = {
         "Hamburguesa Doble": [
             "hamburguesa doble", "hamburguesas dobles", "hamburgesa doble", "hamburgesas dobles",
@@ -589,7 +573,6 @@ class DirectOrderExtractor:
                         nombre = prod.get("nombre", "").strip()
                         if not nombre:
                             continue
-                        # Mapear al nombre canónico estándar cuando corresponda
                         if nombre == "Coca Cola":
                             nombre = "Coca-Cola 500ml"
                         elif nombre == "Fanta":
@@ -598,7 +581,6 @@ class DirectOrderExtractor:
                             nombre = "Agua 500ml"
                         for syn in prod.get("sinonimos", []):
                             s_norm = normalize_text(syn)
-                            # Evitar que "porcion de papas" eclipse la detección de unidad + producto
                             if s_norm.startswith("porcion de "):
                                 continue
                             self.synonym_to_canonical.setdefault(s_norm, nombre)
@@ -616,7 +598,6 @@ class DirectOrderExtractor:
             except Exception:
                 pass
 
-        # Ordenar sinónimos de mayor a menor longitud para evitar coincidencias parciales
         self.sorted_synonyms = sorted(
             self.synonym_to_canonical.keys(),
             key=lambda s: len(s),
@@ -635,7 +616,6 @@ class DirectOrderExtractor:
         if not norm:
             return {"items": [], "restricciones_globales": [], "comanda_texto": "Texto vacío."}
 
-        # Detectar restricción global (ej. "todo sin picante", "soy alérgico al huevo")
         restricciones_globales: List[str] = []
         global_match = re.search(r"\btodo\s+(sin\s+[a-z0-9\s]+?)(?:,|;|\bdale\b|$)", norm)
         if global_match:
@@ -644,7 +624,6 @@ class DirectOrderExtractor:
         if allergy_match:
             restricciones_globales.append(f"sin {allergy_match.group(1).strip()}")
 
-        # Buscar apariciones de productos en orden de aparición sin solapamiento
         spans: List[Tuple[int, int, str, str]] = []
         occupied = [False] * len(norm)
         for syn in self.sorted_synonyms:
@@ -670,7 +649,6 @@ class DirectOrderExtractor:
             qty = 1
             unit: Optional[str] = None
 
-            # Buscar unidad inmediatamente antes (ej. "una porcion de", "doble porcion de")
             unit_pattern = r"(?:\b(" + "|".join(re.escape(u) for u in sorted(self.units, key=len, reverse=True)) + r")\s+de\s*)$"
             um = re.search(unit_pattern, left_ctx)
             if um:
@@ -680,7 +658,6 @@ class DirectOrderExtractor:
             else:
                 left_for_qty = left_ctx
 
-            # Buscar multiplicadores compuestos ("media docena", "un par de") o cantidad al final del contexto izquierdo
             left_clean = re.sub(r"\s+de$", "", left_for_qty).strip()
             if re.search(r"\bmedia\s+docena$", left_clean):
                 qty = 6
@@ -695,12 +672,10 @@ class DirectOrderExtractor:
                     elif last_tok in self.number_words:
                         qty = self.number_words[last_tok]
 
-            # Evitar confundir el producto dentro de una queja o pregunta sin cantidad/verbo de pedido
             exclusiones: List[str] = []
             adiciones: List[str] = []
             modificaciones: List[str] = []
 
-            # Analizar contexto derecho en busca de exclusiones ("sin cebolla", "cero tomate", etc.)
             right_ctx_local = re.sub(r"\btodo\s+sin\s+[a-z0-9\s]+", "", right_ctx).strip()
             for exc_marker in self.sorted_exclusions:
                 exc_pat = (
@@ -719,7 +694,6 @@ class DirectOrderExtractor:
                             if part not in exclusiones:
                                 exclusiones.append(part)
 
-            # Analizar adiciones ("con extra queso", "tocino", etc.)
             add_pat = r"\b(?:con\s+extra|con|extra|agregale)\s+([a-z]+(?:\s+[a-z]+)?)"
             for am in re.finditer(add_pat, right_ctx):
                 cand = am.group(1).strip()
@@ -732,14 +706,12 @@ class DirectOrderExtractor:
                     if label not in adiciones:
                         adiciones.append(label)
 
-            # Detectar ingredientes listados tras coma después de "con ..." (ej. "con extra queso, tocino")
             if adiciones:
                 for ing in self.sorted_ingredients:
                     if re.search(r",\s*" + re.escape(ing) + r"\b", right_ctx):
                         if ing not in exclusiones and ing not in adiciones:
                             adiciones.append(ing)
 
-            # Modificaciones de preparación ("bien cocida", "heladitas", etc.)
             for mod_phrase in self.DEFAULT_MODIFICATION_PHRASES:
                 if mod_phrase in right_ctx and mod_phrase not in exclusiones:
                     if not (mod_phrase.startswith("sin ") and mod_phrase[4:] in exclusiones):
@@ -755,7 +727,6 @@ class DirectOrderExtractor:
                 "modificaciones": modificaciones,
             })
 
-        # Construir comanda resumida legible
         if items:
             comanda_parts: List[str] = []
             for it in items:

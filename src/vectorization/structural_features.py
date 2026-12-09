@@ -65,7 +65,6 @@ class StructuralFeatureExtractor:
                         self.known_vocab.update(cleaned.split())
                 for ing in item.get("ingredientes_base", []):
                     self.known_vocab.update(self._clean_phrase(ing).split())
-            # Ordenar de más largo a más corto para matching greedy sin doble conteo
             self.cat_phrases[cat] = sorted(set(phrases), key=len, reverse=True)
 
         self.ingredientes = sorted(

@@ -25,7 +25,6 @@ def build_knn_igraph(X: np.ndarray, k_neighbors: int = 15, metric: str = "cosine
                 continue
             pair = (i, j_int) if i < j_int else (j_int, i)
             sim = float(max(1e-6, 1.0 - dist)) if metric == "cosine" else float(1.0 / (1.0 + dist))
-            # Reforzar aristas mutuas o conservar similitud máxima
             if pair not in edge_weights or sim > edge_weights[pair]:
                 edge_weights[pair] = sim
 

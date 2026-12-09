@@ -220,8 +220,6 @@ class LeidenService:
         similarities = cosine_similarity(combined, self._corpus_vectors)[0]
         order = np.argsort(-similarities)
 
-        # Proyección segura en el espacio UMAP usando interpolación k-NN sobre embedding_
-        # (evita crashes de bytecode Numba al cargar umap_model serializado desde otra versión de Python)
         umap_emb = getattr(self._bundle.get("umap_model"), "embedding_", None)
         if umap_emb is not None and len(umap_emb) == len(self._corpus_vectors):
             top_k = order[: min(15, len(order))]

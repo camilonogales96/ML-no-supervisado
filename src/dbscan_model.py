@@ -287,10 +287,8 @@ def segmentar_en_clausulas(texto: str) -> List[str]:
     if not bruto:
         return []
 
-    # 1. Separar por signos de puntuación fuertes y saltos de línea
     trozos = re.split(r"[,;.\n!?¿¡]+", bruto)
 
-    # 2. Separar por conectores de enumeración (" y ", " también ", " además ")
     intermedios: List[str] = []
     for trozo in trozos:
         t = trozo.strip()
@@ -299,7 +297,6 @@ def segmentar_en_clausulas(texto: str) -> List[str]:
         sub = re.split(r"\s+(?:y|tambien|también|ademas|además)\s+", t, flags=re.IGNORECASE)
         intermedios.extend(s.strip() for s in sub if s.strip())
 
-    # 3. Extraer prefijos/sufijos de cortesía o intención de pedido como cláusulas aparte
     patron_ordenado = sorted(PREFIJOS_CORTESIA, key=len, reverse=True)
     regex_inicio = re.compile(r"^(" + "|".join(patron_ordenado) + r")\b\s*(.*)$", re.IGNORECASE)
     regex_fin = re.compile(r"^(.*?)\s*\b(" + "|".join(patron_ordenado) + r")$", re.IGNORECASE)
@@ -307,7 +304,6 @@ def segmentar_en_clausulas(texto: str) -> List[str]:
     clausulas: List[str] = []
     for frag in intermedios:
         actual = frag.strip()
-        # Extraer posibles múltiples prefijos (ej. "Hola quisiera pedir 2 burgers")
         for _ in range(3):
             norm = normalizar_texto(actual)
             m = regex_inicio.match(norm)
@@ -317,7 +313,6 @@ def segmentar_en_clausulas(texto: str) -> List[str]:
             else:
                 break
 
-        # Extraer sufijo de cortesía si quedó pegado al final
         norm_final = normalizar_texto(actual)
         m_fin = regex_fin.match(norm_final)
         if m_fin and m_fin.group(1).strip():
@@ -372,7 +367,6 @@ class SintetizadorPedidosDBSCAN:
                 return "Agua 500ml"
             return nombre_raw
 
-        # 1. Cargar ontología JSON (evitando que "porcion de papas" eclipse unidad+producto)
         for cat, items in self.ontologia.get("categorias", {}).items():
             for prod in items:
                 nombre = _nombre_canon(prod["nombre"])
@@ -391,7 +385,6 @@ class SintetizadorPedidosDBSCAN:
                     if s_norm and not s_norm.startswith("porcion de "):
                         entry["sinonimos_set"].add(s_norm)
 
-        # 2. Completar con catálogo y plurales/regionalismos del dominio
         for nombre, meta in PRODUCTOS_DOMINIO_EXTRA.items():
             entry = por_nombre.setdefault(
                 nombre,
@@ -428,7 +421,6 @@ class SintetizadorPedidosDBSCAN:
         tokens = clausula_norm.split()
         clausula_sing = _singularizar_frase(clausula_norm)
 
-        # 1. Coincidencia exacta (priorizando el sinónimo más largo, ej. "hamburguesas dobles" > "hamburguesas")
         mejor_prod = None
         mejor_score = 0.0
         mejor_span: Optional[Tuple[int, int]] = None
@@ -448,7 +440,6 @@ class SintetizadorPedidosDBSCAN:
         if mejor_prod is not None:
             return mejor_prod, min(1.0, mejor_score), metodo, mejor_span
 
-        # 2. Coincidencia tras singularización (ej. "hamburguesas dobles" -> "hamburguesa doble")
         for prod in self._productos_planos:
             for sin in prod["sinonimos"]:
                 sin_sing = _singularizar_frase(sin)
@@ -458,7 +449,6 @@ class SintetizadorPedidosDBSCAN:
                     if score > mejor_score:
                         mejor_score = score
                         mejor_prod = prod
-                        # Mapear posición aproximada en tokens al texto normalizado
                         n_words_before = len(clausula_sing[: m.start()].split())
                         n_words_match = len(sin_sing.split())
                         start_char = len(" ".join(tokens[:n_words_before])) + (1 if n_words_before > 0 else 0)
@@ -469,7 +459,6 @@ class SintetizadorPedidosDBSCAN:
         if mejor_prod is not None:
             return mejor_prod, min(1.0, mejor_score), metodo, mejor_span
 
-        # 3. Tolerancia a errores de tipeo con Levenshtein (priorizando sinónimos multipalabra)
         mejor_sim_lev = 0.0
         for prod in self._productos_planos:
             for sin in prod["sinonimos"]:
@@ -481,7 +470,6 @@ class SintetizadorPedidosDBSCAN:
                         dist = distancia_levenshtein(ventana, sin)
                         max_len = max(len(ventana), len(sin))
                         sim = 1.0 - (dist / max_len)
-                        # Bonus por multipalabra para no degradar "hamburgesas dobles" a "hamburguesa"
                         score_adj = sim + 0.15
                         if dist <= 2 and sim >= 0.74 and score_adj > mejor_sim_lev:
                             mejor_sim_lev = score_adj
@@ -519,7 +507,6 @@ class SintetizadorPedidosDBSCAN:
         unidad: Optional[str] = None
         cant = 1
 
-        # 1. Detectar unidad inmediatamente antes del producto (ej. "doble porcion de", "2 ordenes de")
         patron_unidades = "|".join(re.escape(u) for u in sorted(UNIDADES_CANONICAS.keys(), key=len, reverse=True))
         m_unit = re.search(rf"\b({patron_unidades})(?:\s+de)?$", izq)
         if m_unit:
@@ -528,14 +515,11 @@ class SintetizadorPedidosDBSCAN:
         else:
             izq_cant = izq
 
-        # 2. Detectar multiplicadores compuestos ("media docena de", "un par de")
         if re.search(r"\bmedia\s+docena(?:\s+de)?$", izq_cant):
             return 6, unidad
         if re.search(r"\b(?:un\s+)?par(?:\s+de)?$", izq_cant):
             return 2, unidad
 
-        # 3. Buscar último número o contador léxico en el contexto izquierdo
-        # (quitando un posible "de" final en construcciones como "doble de papas")
         izq_limpio = re.sub(r"\s+de$", "", izq_cant).strip()
         toks_izq = re.findall(r"\b[a-z0-9]+\b", izq_limpio)
         mapa = dict(MULTIPLICADORES_CONTADORES)
@@ -558,7 +542,6 @@ class SintetizadorPedidosDBSCAN:
     ) -> Tuple[List[str], List[str]]:
         exclusiones: List[str] = []
         adiciones: List[str] = []
-        # Analizar modificadores principalmente a la derecha del producto para no confundir "doble porcion"
         zona = clausula_norm[span_producto[1] :].strip() if span_producto else clausula_norm
         if not zona:
             return exclusiones, adiciones
@@ -579,7 +562,6 @@ class SintetizadorPedidosDBSCAN:
             reverse=True,
         )
 
-        # Exclusiones (con soporte de Levenshtein para ingredientes mal escritos como "sebolla")
         for m in marc_excl:
             for patron in re.finditer(r"\b" + re.escape(m) + r"\s+([a-z]+(?:\s+[a-z]+)?)", zona):
                 cand = patron.group(1).strip()
@@ -597,7 +579,6 @@ class SintetizadorPedidosDBSCAN:
                 if encontrado and encontrado not in exclusiones:
                     exclusiones.append(encontrado)
 
-        # Adiciones
         for m in marc_adic:
             for patron in re.finditer(r"\b" + re.escape(m) + r"\s+([a-z]+(?:\s+[a-z]+)?)", zona):
                 cand = patron.group(1).strip()
@@ -641,7 +622,6 @@ class SintetizadorPedidosDBSCAN:
         X = self.vectorizer.fit_transform(clausulas)
         self.corpus_vectores = X
 
-        # Curva k-distance (distancia coseno al k-ésimo vecino más cercano)
         reportar("kdist", f"Calculando distancias coseno y curva k-distance (k={self.min_samples})...", 38.0)
         k_vecinos = min(self.min_samples, max(2, X.shape[0] - 1))
         nn = NearestNeighbors(n_neighbors=k_vecinos, metric="cosine")
@@ -649,14 +629,12 @@ class SintetizadorPedidosDBSCAN:
         distancias, _ = nn.kneighbors(X)
         k_dists = np.sort(distancias[:, -1])
 
-        # Muestrear ~80 puntos para la gráfica SVG
         indices_muestra = np.linspace(0, len(k_dists) - 1, min(80, len(k_dists)), dtype=int)
         k_distance_curve = [
             {"idx": int(i), "dist": round(float(k_dists[i]), 4)}
             for i in indices_muestra
         ]
 
-        # Barrido de sensibilidad de eps (para curvas de entrenamiento y métricas)
         reportar("sweep", "Ejecutando barrido de sensibilidad del radio eps...", 52.0)
         eps_candidatos = sorted(
             set(
@@ -710,7 +688,6 @@ class SintetizadorPedidosDBSCAN:
                 {"sweep_point": punto},
             )
 
-        # Entrenamiento final con el eps elegido
         reportar("dbscan", f"Ajustando DBSCAN final (eps={self.eps}, min_samples={self.min_samples}, metric='cosine')...", 78.0)
         self.dbscan = DBSCAN(eps=self.eps, min_samples=self.min_samples, metric="cosine")
         labels = self.dbscan.fit_predict(X)
@@ -724,7 +701,6 @@ class SintetizadorPedidosDBSCAN:
         noise_count = int(np.sum(labels == -1))
         border_count = int(len(labels) - core_count - noise_count)
 
-        # Densidad local por cláusula: vecinos dentro del radio eps (distancia coseno)
         nn_radius = NearestNeighbors(radius=self.eps, metric="cosine")
         nn_radius.fit(X)
         neigh_lists = nn_radius.radius_neighbors(X, return_distance=False)
@@ -737,7 +713,6 @@ class SintetizadorPedidosDBSCAN:
             for i in idx_dens_sample
         ]
 
-        # Histograma por rangos de densidad (separando Ruido/Borde vs Core >= min_samples)
         ms = self.min_samples
         rangos = [
             ("1 (Aislado)", 1, 1, "ruido"),
@@ -773,12 +748,10 @@ class SintetizadorPedidosDBSCAN:
             "threshold_min_samples": int(self.min_samples),
         }
 
-        # Proyección 2D con TruncatedSVD para visualizar los clústeres DBSCAN
         reportar("svd", "Calculando proyección 2D (TruncatedSVD) y perfilado automático de clústeres...", 88.0)
         self.svd = TruncatedSVD(n_components=2, random_state=42)
         coords_2d = self.svd.fit_transform(X)
 
-        # Perfilar clústeres automáticamente (sin etiquetas manuales)
         vocab_terms = np.asarray(self.vectorizer.get_feature_names_out())
         self.cluster_profiles = {}
         unique_clusters = sorted(c for c in set(labels) if c != -1)
@@ -791,7 +764,6 @@ class SintetizadorPedidosDBSCAN:
             top_terms = [str(vocab_terms[i]) for i in top_idx if centroide[i] > 0]
             ejemplos = [clausulas[i] for i in idxs[:4]]
 
-            # Determinar automáticamente si el clúster representa un producto del menú o cortesía/relleno
             votos_producto: Dict[str, int] = {}
             for i in idxs[:60]:
                 prod, score, _, _ = self._buscar_producto_en_clausula(clausulas[i])
@@ -823,7 +795,6 @@ class SintetizadorPedidosDBSCAN:
                 "ejemplos": ejemplos,
             }
 
-        # Métricas no supervisadas de clustering
         mask_valid = labels != -1
         n_clusters = len(unique_clusters)
         sil_score = None
@@ -857,7 +828,6 @@ class SintetizadorPedidosDBSCAN:
             except Exception:
                 ch_index = None
 
-        # Puntos para Scatter 2D (~1,200 puntos representativos) + regiones de densidad por clúster
         step = max(1, len(clausulas) // 1200)
         scatter_points = []
         for i in range(0, len(clausulas), step):
@@ -884,7 +854,6 @@ class SintetizadorPedidosDBSCAN:
             reverse=True,
         )
 
-        # Regiones de densidad 2D para los 16 clústeres principales descubiertos por DBSCAN
         density_cluster_regions = []
         for cprof in clusters_list[:16]:
             cid = cprof["cluster_id"]
@@ -909,7 +878,6 @@ class SintetizadorPedidosDBSCAN:
                 }
             )
 
-        # Medir reducción promedio de lectura sobre una muestra del corpus
         muestra_msgs = mensajes[: min(120, len(mensajes))]
         reducciones = []
         pedidos_detectados = 0
@@ -1022,7 +990,6 @@ class SintetizadorPedidosDBSCAN:
                 accion = "retenido_pedido"
                 rol_clausula = "producto"
             elif cid == -1:
-                # Ruido DBSCAN sin producto: puede ser una nota especial o consulta
                 rol_clausula = "ruido"
                 accion = "nota_atipica"
                 if len(cl.split()) >= 3:
@@ -1130,7 +1097,6 @@ class SintetizadorPedidosDBSCAN:
             color="#1e1a17",
         )
 
-        # 1. Proyección 2D de clústeres DBSCAN
         ax = axes[0, 0]
         ax.set_facecolor("#fffdf9")
         pts = self.metrics.get("scatter_points", [])
@@ -1150,7 +1116,6 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8, loc="best")
         ax.grid(alpha=0.25)
 
-        # 2. Gráfica de Agrupaciones de Puntos por Densidad (coloreado por cada clúster DBSCAN)
         ax = axes[0, 1]
         ax.set_facecolor("#fffdf9")
         paleta = [
@@ -1161,19 +1126,16 @@ class SintetizadorPedidosDBSCAN:
         top_cids = [r["cluster_id"] for r in regiones[:12]]
         cid_to_color = {cid: paleta[idx % len(paleta)] for idx, cid in enumerate(top_cids)}
 
-        # Ruido (-1) en fondo con 'x' gris/roja
         ax.scatter(
             [p["x"] for p in pts if p["cluster"] == -1],
             [p["y"] for p in pts if p["cluster"] == -1],
             c="#b8aba0", marker="x", s=16, alpha=0.55, label="Ruido (-1)",
         )
-        # Otros clústeres menores
         ax.scatter(
             [p["x"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color],
             [p["y"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color],
             c="#78716c", s=14, alpha=0.45, label="Otros clústeres",
         )
-        # Top clústeres por densidad con halo y puntos Core/Borde
         for idx_r, reg in enumerate(regiones[:12]):
             cid = reg["cluster_id"]
             col = cid_to_color[cid]
@@ -1194,7 +1156,6 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=7, loc="best", ncol=2)
         ax.grid(alpha=0.25)
 
-        # 3. Curva k-Distance (codo para elegir eps)
         ax = axes[0, 2]
         ax.set_facecolor("#fffdf9")
         kd = self.metrics.get("k_distance_curve", [])
@@ -1207,7 +1168,6 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8)
         ax.grid(alpha=0.25)
 
-        # 4. Sensibilidad de eps: Silhouette Score y % Ruido
         ax = axes[1, 0]
         ax.set_facecolor("#fffdf9")
         sw = self.metrics.get("eps_sweep", [])
@@ -1224,7 +1184,6 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8)
         ax.grid(alpha=0.25)
 
-        # 5. Perfil de Densidad Ordenada (vs umbral min_samples)
         ax = axes[1, 1]
         ax.set_facecolor("#fffdf9")
         dc = self.metrics.get("density_sorted_curve", [])
@@ -1241,7 +1200,6 @@ class SintetizadorPedidosDBSCAN:
         ax.legend(fontsize=8)
         ax.grid(alpha=0.25)
 
-        # 6. Top clústeres por tamaño
         ax = axes[1, 2]
         ax.set_facecolor("#fffdf9")
         top_cl = self.metrics.get("clusters", [])[:10]
