@@ -1,6 +1,6 @@
 {
-  "trained_at": "2026-12-08 20:58:37",
-  "train_time_ms": 39931.3,
+  "trained_at": "2026-12-08 21:12:47",
+  "train_time_ms": 49581.0,
   "hyperparams": {
     "eps": 0.42,
     "min_samples": 6,
@@ -11,7 +11,7 @@
   "corpus_messages": 2236,
   "total_clauses": 7329,
   "vocab_size": 1000,
-  "menu_products": 13,
+  "menu_products": 18,
   "n_clusters": 123,
   "n_product_clusters": 18,
   "n_courtesy_clusters": 105,
@@ -22,7 +22,7 @@
   "silhouette_score": 0.6658,
   "davies_bouldin_index": 3.2823,
   "calinski_harabasz_index": 2826.2,
-  "avg_text_reduction_pct": 61.11,
+  "avg_text_reduction_pct": 57.66,
   "svd_explained_variance": 12.57,
   "clusters": [
     {
@@ -672,7 +672,7 @@
       "rol": "cortesia_relleno",
       "etiqueta": "Cortesía / Relleno (me gustaria, gustaria)",
       "producto_asociado": null,
-      "pureza_menu": 0.0,
+      "pureza_menu": 0.025,
       "top_terms": [
         "me gustaria",
         "gustaria",
@@ -774,8 +774,8 @@
       "cluster_id": 40,
       "size": 26,
       "rol": "producto",
-      "etiqueta": "Agua Mineral",
-      "producto_asociado": "Agua Mineral",
+      "etiqueta": "Agua 500ml",
+      "producto_asociado": "Agua 500ml",
       "pureza_menu": 0.962,
       "top_terms": [
         "botella de",
@@ -1564,8 +1564,8 @@
       "cluster_id": 76,
       "size": 9,
       "rol": "producto",
-      "etiqueta": "Coca Cola",
-      "producto_asociado": "Coca Cola",
+      "etiqueta": "Coca-Cola 500ml",
+      "producto_asociado": "Coca-Cola 500ml",
       "pureza_menu": 1.0,
       "top_terms": [
         "me mandaron",
@@ -1627,8 +1627,8 @@
       "cluster_id": 83,
       "size": 9,
       "rol": "producto",
-      "etiqueta": "Fanta",
-      "producto_asociado": "Fanta",
+      "etiqueta": "Fanta 500ml",
+      "producto_asociado": "Fanta 500ml",
       "pureza_menu": 1.0,
       "top_terms": [
         "una gaseosa",
@@ -1669,8 +1669,8 @@
       "cluster_id": 92,
       "size": 9,
       "rol": "producto",
-      "etiqueta": "Fanta",
-      "producto_asociado": "Fanta",
+      "etiqueta": "Fanta 500ml",
+      "producto_asociado": "Fanta 500ml",
       "pureza_menu": 0.778,
       "top_terms": [
         "fanta",
@@ -3771,7 +3771,7 @@
       "cluster": 40,
       "tipo": "border",
       "rol": "producto",
-      "etiqueta": "Agua Mineral",
+      "etiqueta": "Agua 500ml",
       "density": 4,
       "texto": "mas 2 botella de agua no poner cebolla"
     },
@@ -3961,7 +3961,7 @@
       "cluster": 76,
       "tipo": "core",
       "rol": "producto",
-      "etiqueta": "Coca Cola",
+      "etiqueta": "Coca-Cola 500ml",
       "density": 9,
       "texto": "me mandaron fanta en lugar de coca cola"
     },
@@ -6491,7 +6491,7 @@
       "cluster": 92,
       "tipo": "border",
       "rol": "producto",
-      "etiqueta": "Fanta",
+      "etiqueta": "Fanta 500ml",
       "density": 3,
       "texto": "3 ordenes fanta"
     },
@@ -6981,7 +6981,7 @@
       "cluster": 76,
       "tipo": "core",
       "rol": "producto",
-      "etiqueta": "Coca Cola",
+      "etiqueta": "Coca-Cola 500ml",
       "density": 9,
       "texto": "me mandaron fanta en vez de coca cola"
     },
@@ -7541,7 +7541,7 @@
       "cluster": 40,
       "tipo": "border",
       "rol": "producto",
-      "etiqueta": "Agua Mineral",
+      "etiqueta": "Agua 500ml",
       "density": 5,
       "texto": "nos pones 6 botella de agua nada de picante"
     },
@@ -11561,7 +11561,7 @@
       "cluster": 40,
       "tipo": "core",
       "rol": "producto",
-      "etiqueta": "Agua Mineral",
+      "etiqueta": "Agua 500ml",
       "density": 12,
       "texto": "2 vaso de botella de agua"
     },
@@ -11841,7 +11841,7 @@
       "cluster": 92,
       "tipo": "border",
       "rol": "producto",
-      "etiqueta": "Fanta",
+      "etiqueta": "Fanta 500ml",
       "density": 5,
       "texto": "mas 1 fanta"
     },
@@ -14821,7 +14821,7 @@
       "cluster": 40,
       "tipo": "core",
       "rol": "producto",
-      "etiqueta": "Agua Mineral",
+      "etiqueta": "Agua 500ml",
       "density": 8,
       "texto": "2 botella de agua nada de queso joya"
     },

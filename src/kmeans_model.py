@@ -457,9 +457,22 @@ class DirectOrderExtractor:
 
     DEFAULT_NUMBER_WORDS: Dict[str, int] = {
         "un": 1, "uno": 1, "una": 1,
-        "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
-        "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
-        "once": 11, "doce": 12,
+        "dos": 2, "par": 2, "doble": 2,
+        "tres": 3, "triple": 3,
+        "cuatro": 4, "cuadruple": 4,
+        "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
+        "once": 11, "doce": 12, "docena": 12,
+    }
+
+    UNIT_CANONICAL_MAP: Dict[str, str] = {
+        "porcion": "porcion", "porciones": "porcion",
+        "orden": "orden", "ordenes": "orden",
+        "vaso": "vaso", "vasos": "vaso",
+        "lata": "lata", "latas": "lata",
+        "botella": "botella", "botellas": "botella",
+        "combo": "combo", "combos": "combo",
+        "caja": "caja", "cajas": "caja",
+        "pieza": "pieza", "piezas": "pieza",
     }
 
     DEFAULT_UNITS: List[str] = [
@@ -471,21 +484,22 @@ class DirectOrderExtractor:
     # Catálogo base + sinónimos coloquiales/regionales observados en el dominio
     BUILTIN_PRODUCTS: Dict[str, List[str]] = {
         "Hamburguesa Doble": [
-            "hamburguesa doble", "hamburguesas dobles", "doble burger",
-            "burger doble", "hamburguesa con doble carne", "doble carne",
+            "hamburguesa doble", "hamburguesas dobles", "hamburgesa doble", "hamburgesas dobles",
+            "doble burger", "burger doble", "hamburguesa con doble carne", "doble carne",
         ],
         "Hamburguesa Especial": [
-            "hamburguesa especial", "hamburguesas especiales",
+            "hamburguesa especial", "hamburguesas especiales", "hamburgesa especial", "hamburgesas especiales",
             "burger especial", "la especial", "hamburguesa completa",
         ],
         "Cheeseburger": [
             "cheeseburger", "cheeseburgers", "hamburguesa con queso",
-            "hamburguesa de queso", "burger con queso",
+            "hamburguesa de queso", "hamburguesas con queso", "hamburguesas de queso",
+            "burger con queso",
         ],
         "Hamburguesa Simple": [
             "hamburguesa simple", "hamburguesas simples", "hamburguesa clasica",
             "hamburguesita", "hamburguesitas", "hamburguesa", "hamburguesas",
-            "burger", "burgers",
+            "hamburgesa", "hamburgesas", "burger", "burgers",
         ],
         "Pizza Pepperoni": [
             "pizza pepperoni", "pizzas pepperoni", "pizza de pepperoni", "pepperoni",
@@ -656,23 +670,30 @@ class DirectOrderExtractor:
             qty = 1
             unit: Optional[str] = None
 
-            # Buscar unidad inmediatamente antes (ej. "una porcion de")
-            unit_pattern = r"(?:\b(" + "|".join(re.escape(u) for u in self.units) + r")\s+de\s*)$"
+            # Buscar unidad inmediatamente antes (ej. "una porcion de", "doble porcion de")
+            unit_pattern = r"(?:\b(" + "|".join(re.escape(u) for u in sorted(self.units, key=len, reverse=True)) + r")\s+de\s*)$"
             um = re.search(unit_pattern, left_ctx)
             if um:
-                unit = um.group(1)
+                raw_unit = um.group(1)
+                unit = self.UNIT_CANONICAL_MAP.get(raw_unit, raw_unit)
                 left_for_qty = left_ctx[:um.start()].strip()
             else:
                 left_for_qty = left_ctx
 
-            # Buscar cantidad al final del contexto izquierdo
-            qty_tokens = re.findall(r"\b[a-z0-9]+\b", left_for_qty)
-            if qty_tokens:
-                last_tok = qty_tokens[-1]
-                if last_tok.isdigit():
-                    qty = int(last_tok)
-                elif last_tok in self.number_words:
-                    qty = self.number_words[last_tok]
+            # Buscar multiplicadores compuestos ("media docena", "un par de") o cantidad al final del contexto izquierdo
+            left_clean = re.sub(r"\s+de$", "", left_for_qty).strip()
+            if re.search(r"\bmedia\s+docena$", left_clean):
+                qty = 6
+            elif re.search(r"\b(?:un\s+)?par$", left_clean):
+                qty = 2
+            else:
+                qty_tokens = re.findall(r"\b[a-z0-9]+\b", left_clean)
+                if qty_tokens:
+                    last_tok = qty_tokens[-1]
+                    if last_tok.isdigit():
+                        qty = int(last_tok)
+                    elif last_tok in self.number_words:
+                        qty = self.number_words[last_tok]
 
             # Evitar confundir el producto dentro de una queja o pregunta sin cantidad/verbo de pedido
             exclusiones: List[str] = []
@@ -692,6 +713,8 @@ class DirectOrderExtractor:
                     parts = re.split(r"\s+(?:y|ni)\s+", raw_target)
                     for part in parts:
                         part = part.strip()
+                        if part == "sebolla":
+                            part = "cebolla"
                         if part in self.sorted_ingredients or part in ("picante", "sal", "hielo"):
                             if part not in exclusiones:
                                 exclusiones.append(part)

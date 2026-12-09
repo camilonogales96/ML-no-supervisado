@@ -112,6 +112,175 @@ def distancia_levenshtein(a: str, b: str) -> int:
     return prev[-1]
 
 
+def _singularizar_palabra(pal: str) -> str:
+    """Reduce plurales simples en español para emparejar variantes no vistas."""
+    if len(pal) <= 4:
+        return pal
+    if pal.endswith("ces") and len(pal) > 5:
+        return pal[:-3] + "z"
+    if pal.endswith("es") and len(pal) > 5 and pal[-3] not in "aeiou":
+        return pal[:-2]
+    if pal.endswith("s") and not pal.endswith("ss"):
+        return pal[:-1]
+    return pal
+
+
+def _singularizar_frase(texto: str) -> str:
+    return " ".join(_singularizar_palabra(p) for p in texto.split())
+
+
+PRODUCTOS_DOMINIO_EXTRA: Dict[str, Dict[str, Any]] = {
+    "Hamburguesa Simple": {
+        "categoria": "hamburguesas",
+        "precio": 5.0,
+        "sinonimos": [
+            "hamburguesa simple", "hamburguesas simples", "hamburguesa clasica",
+            "hamburguesita", "hamburguesitas", "hamburguesa", "hamburguesas",
+            "burger", "burgers",
+        ],
+    },
+    "Hamburguesa Doble": {
+        "categoria": "hamburguesas",
+        "precio": 7.5,
+        "sinonimos": [
+            "hamburguesa doble", "hamburguesas dobles", "doble burger",
+            "burger doble", "hamburguesa con doble carne", "doble carne",
+        ],
+    },
+    "Cheeseburger": {
+        "categoria": "hamburguesas",
+        "precio": 6.0,
+        "sinonimos": [
+            "cheeseburger", "cheeseburgers", "hamburguesa con queso",
+            "hamburguesa de queso", "hamburguesas con queso", "hamburguesas de queso",
+            "burger con queso",
+        ],
+    },
+    "Hamburguesa Especial": {
+        "categoria": "hamburguesas",
+        "precio": 8.5,
+        "sinonimos": [
+            "hamburguesa especial", "hamburguesas especiales",
+            "burger especial", "la especial", "hamburguesa completa",
+        ],
+    },
+    "Pizza Pepperoni": {
+        "categoria": "pizzas",
+        "precio": 9.0,
+        "sinonimos": [
+            "pizza pepperoni", "pizzas pepperoni", "pizza de pepperoni", "pepperoni",
+        ],
+    },
+    "Pizza Margarita": {
+        "categoria": "pizzas",
+        "precio": 8.0,
+        "sinonimos": [
+            "pizza margarita", "pizzas margarita", "pizza margarta", "margarita",
+        ],
+    },
+    "Alitas": {
+        "categoria": "acompanamientos",
+        "precio": 4.5,
+        "sinonimos": ["alitas de pollo", "alitas", "wings", "alas"],
+    },
+    "Papas Fritas": {
+        "categoria": "acompanamientos",
+        "precio": 2.5,
+        "sinonimos": [
+            "papas fritas", "patatas fritas", "papas regulares",
+            "papas", "patatas", "papitas", "papita",
+        ],
+    },
+    "Papas Rústicas": {
+        "categoria": "acompanamientos",
+        "precio": 3.0,
+        "sinonimos": ["papas rusticas", "patatas rusticas", "papas al horno", "papas especiadas"],
+    },
+    "Aros de Cebolla": {
+        "categoria": "acompanamientos",
+        "precio": 3.0,
+        "sinonimos": ["aros de cebolla", "anillos de cebolla", "aros"],
+    },
+    "Nuggets de Pollo": {
+        "categoria": "acompanamientos",
+        "precio": 3.5,
+        "sinonimos": ["nuggets de pollo", "nuggets", "trocitos de pollo"],
+    },
+    "Coca-Cola 500ml": {
+        "categoria": "bebidas",
+        "precio": 2.0,
+        "sinonimos": [
+            "coca cola", "coca-cola", "coca zero", "coca light",
+            "coca", "cocas", "gaseosa negra", "gaseosas negras",
+        ],
+    },
+    "Fanta 500ml": {
+        "categoria": "bebidas",
+        "precio": 2.0,
+        "sinonimos": ["fanta naranja", "refresco de naranja", "fanta", "fantas"],
+    },
+    "Sprite": {
+        "categoria": "bebidas",
+        "precio": 2.0,
+        "sinonimos": ["refresco lima limon", "refrescos lima limon", "sprite", "sprites"],
+    },
+    "Agua 500ml": {
+        "categoria": "bebidas",
+        "precio": 1.5,
+        "sinonimos": [
+            "agua mineral", "agua sin gas", "agua con gas", "botella de agua",
+            "agua", "aguas", "aguita", "aguitas",
+        ],
+    },
+    "Cerveza": {
+        "categoria": "bebidas",
+        "precio": 3.0,
+        "sinonimos": [
+            "lata de cerveza", "cerveza", "cervezas", "cervesa", "cervesas",
+            "birra", "birras", "chela", "chelas",
+        ],
+    },
+    "Brownie": {
+        "categoria": "postres",
+        "precio": 3.0,
+        "sinonimos": ["brownie", "brownies"],
+    },
+    "Helado": {
+        "categoria": "postres",
+        "precio": 2.5,
+        "sinonimos": ["helado", "helados"],
+    },
+}
+
+UNIDADES_CANONICAS: Dict[str, str] = {
+    "porcion": "porcion",
+    "porciones": "porcion",
+    "orden": "orden",
+    "ordenes": "orden",
+    "vaso": "vaso",
+    "vasos": "vaso",
+    "lata": "lata",
+    "latas": "lata",
+    "botella": "botella",
+    "botellas": "botella",
+    "combo": "combo",
+    "combos": "combo",
+    "caja": "caja",
+    "cajas": "caja",
+    "pieza": "pieza",
+    "piezas": "pieza",
+}
+
+MULTIPLICADORES_CONTADORES: Dict[str, int] = {
+    "un": 1, "uno": 1, "una": 1,
+    "dos": 2, "par": 2, "doble": 2,
+    "tres": 3, "triple": 3,
+    "cuatro": 4, "cuadruple": 4,
+    "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
+    "nueve": 9, "diez": 10, "once": 11, "doce": 12, "docena": 12,
+}
+
+
 def segmentar_en_clausulas(texto: str) -> List[str]:
     """Divide un mensaje largo en cláusulas cortas para agruparlas con DBSCAN."""
     bruto = texto.strip()
@@ -192,51 +361,141 @@ class SintetizadorPedidosDBSCAN:
         self._productos_planos: List[Dict[str, Any]] = self._construir_catalogo()
 
     def _construir_catalogo(self) -> List[Dict[str, Any]]:
-        catalogo: List[Dict[str, Any]] = []
+        por_nombre: Dict[str, Dict[str, Any]] = {}
+
+        def _nombre_canon(nombre_raw: str) -> str:
+            if nombre_raw == "Coca Cola":
+                return "Coca-Cola 500ml"
+            if nombre_raw == "Fanta":
+                return "Fanta 500ml"
+            if nombre_raw == "Agua Mineral":
+                return "Agua 500ml"
+            return nombre_raw
+
+        # 1. Cargar ontología JSON (evitando que "porcion de papas" eclipse unidad+producto)
         for cat, items in self.ontologia.get("categorias", {}).items():
             for prod in items:
-                sinonimos_norm = [normalizar_texto(s) for s in prod.get("sinonimos", [])]
-                nombre_norm = normalizar_texto(prod["nombre"])
-                if nombre_norm not in sinonimos_norm:
-                    sinonimos_norm.insert(0, nombre_norm)
-                catalogo.append(
+                nombre = _nombre_canon(prod["nombre"])
+                entry = por_nombre.setdefault(
+                    nombre,
                     {
                         "id": prod["id"],
                         "categoria": cat,
-                        "nombre": prod["nombre"],
+                        "nombre": nombre,
                         "precio": prod.get("precio", 0.0),
-                        "sinonimos": sorted(set(sinonimos_norm), key=len, reverse=True),
-                    }
+                        "sinonimos_set": set(),
+                    },
                 )
+                for s in [nombre] + list(prod.get("sinonimos", [])):
+                    s_norm = normalizar_texto(s)
+                    if s_norm and not s_norm.startswith("porcion de "):
+                        entry["sinonimos_set"].add(s_norm)
+
+        # 2. Completar con catálogo y plurales/regionalismos del dominio
+        for nombre, meta in PRODUCTOS_DOMINIO_EXTRA.items():
+            entry = por_nombre.setdefault(
+                nombre,
+                {
+                    "id": normalizar_texto(nombre).replace(" ", "_"),
+                    "categoria": meta["categoria"],
+                    "nombre": nombre,
+                    "precio": meta["precio"],
+                    "sinonimos_set": set(),
+                },
+            )
+            for s in [nombre] + meta["sinonimos"]:
+                s_norm = normalizar_texto(s)
+                if s_norm:
+                    entry["sinonimos_set"].add(s_norm)
+
+        catalogo: List[Dict[str, Any]] = []
+        for entry in por_nombre.values():
+            catalogo.append(
+                {
+                    "id": entry["id"],
+                    "categoria": entry["categoria"],
+                    "nombre": entry["nombre"],
+                    "precio": entry["precio"],
+                    "sinonimos": sorted(entry["sinonimos_set"], key=len, reverse=True),
+                }
+            )
         return catalogo
 
-    def _buscar_producto_en_clausula(self, clausula_norm: str) -> Tuple[Optional[Dict[str, Any]], float, str]:
-        """Empareja una cláusula con el menú usando coincidencia exacta + Levenshtein."""
+    def _buscar_producto_en_clausula(
+        self, clausula_norm: str
+    ) -> Tuple[Optional[Dict[str, Any]], float, str, Optional[Tuple[int, int]]]:
+        """Empareja una cláusula con el menú usando coincidencia exacta, singularización y Levenshtein."""
         tokens = clausula_norm.split()
+        clausula_sing = _singularizar_frase(clausula_norm)
+
+        # 1. Coincidencia exacta (priorizando el sinónimo más largo, ej. "hamburguesas dobles" > "hamburguesas")
         mejor_prod = None
         mejor_score = 0.0
+        mejor_span: Optional[Tuple[int, int]] = None
         metodo = "ninguno"
 
-        # 1. Coincidencia exacta por sinónimo (priorizando los más largos)
         for prod in self._productos_planos:
             for sin in prod["sinonimos"]:
-                if re.search(r"\b" + re.escape(sin) + r"\b", clausula_norm):
-                    score = 1.0 + (len(sin) / 100.0)
+                m = re.search(r"\b" + re.escape(sin) + r"\b", clausula_norm)
+                if m:
+                    score = 1.0 + (len(sin) / 100.0) + (len(sin.split()) * 0.2)
                     if score > mejor_score:
                         mejor_score = score
                         mejor_prod = prod
+                        mejor_span = (m.start(), m.end())
                         metodo = "exacto"
 
         if mejor_prod is not None:
-            return mejor_prod, min(1.0, mejor_score), metodo
+            return mejor_prod, min(1.0, mejor_score), metodo, mejor_span
 
-        # 2. Tolerancia a errores de tipeo con Distancia de Levenshtein (pág. 17)
+        # 2. Coincidencia tras singularización (ej. "hamburguesas dobles" -> "hamburguesa doble")
+        for prod in self._productos_planos:
+            for sin in prod["sinonimos"]:
+                sin_sing = _singularizar_frase(sin)
+                m = re.search(r"\b" + re.escape(sin_sing) + r"\b", clausula_sing)
+                if m:
+                    score = 1.0 + (len(sin_sing) / 100.0) + (len(sin_sing.split()) * 0.2)
+                    if score > mejor_score:
+                        mejor_score = score
+                        mejor_prod = prod
+                        # Mapear posición aproximada en tokens al texto normalizado
+                        n_words_before = len(clausula_sing[: m.start()].split())
+                        n_words_match = len(sin_sing.split())
+                        start_char = len(" ".join(tokens[:n_words_before])) + (1 if n_words_before > 0 else 0)
+                        end_char = len(" ".join(tokens[: n_words_before + n_words_match]))
+                        mejor_span = (start_char, end_char)
+                        metodo = "plural_normalizado"
+
+        if mejor_prod is not None:
+            return mejor_prod, min(1.0, mejor_score), metodo, mejor_span
+
+        # 3. Tolerancia a errores de tipeo con Levenshtein (priorizando sinónimos multipalabra)
         mejor_sim_lev = 0.0
         for prod in self._productos_planos:
             for sin in prod["sinonimos"]:
                 sin_tokens = sin.split()
+                if len(sin_tokens) >= 2:
+                    n = len(sin_tokens)
+                    for i in range(max(0, len(tokens) - n + 1)):
+                        ventana = " ".join(tokens[i : i + n])
+                        dist = distancia_levenshtein(ventana, sin)
+                        max_len = max(len(ventana), len(sin))
+                        sim = 1.0 - (dist / max_len)
+                        # Bonus por multipalabra para no degradar "hamburgesas dobles" a "hamburguesa"
+                        score_adj = sim + 0.15
+                        if dist <= 2 and sim >= 0.74 and score_adj > mejor_sim_lev:
+                            mejor_sim_lev = score_adj
+                            mejor_prod = prod
+                            s_ch = len(" ".join(tokens[:i])) + (1 if i > 0 else 0)
+                            e_ch = len(" ".join(tokens[: i + n]))
+                            mejor_span = (s_ch, e_ch)
+                            metodo = f"levenshtein(d={dist})"
+
+        for prod in self._productos_planos:
+            for sin in prod["sinonimos"]:
+                sin_tokens = sin.split()
                 if len(sin_tokens) == 1 and len(sin) >= 4:
-                    for tok in tokens:
+                    for i, tok in enumerate(tokens):
                         if len(tok) < 4:
                             continue
                         dist = distancia_levenshtein(tok, sin)
@@ -245,35 +504,65 @@ class SintetizadorPedidosDBSCAN:
                         if dist <= 2 and sim >= 0.72 and sim > mejor_sim_lev:
                             mejor_sim_lev = sim
                             mejor_prod = prod
-                            metodo = f"levenshtein(d={dist})"
-                elif len(sin_tokens) >= 2:
-                    n = len(sin_tokens)
-                    for i in range(max(0, len(tokens) - n + 1)):
-                        ventana = " ".join(tokens[i : i + n])
-                        dist = distancia_levenshtein(ventana, sin)
-                        max_len = max(len(ventana), len(sin))
-                        sim = 1.0 - (dist / max_len)
-                        if dist <= 2 and sim >= 0.76 and sim > mejor_sim_lev:
-                            mejor_sim_lev = sim
-                            mejor_prod = prod
+                            s_ch = len(" ".join(tokens[:i])) + (1 if i > 0 else 0)
+                            e_ch = len(" ".join(tokens[: i + 1]))
+                            mejor_span = (s_ch, e_ch)
                             metodo = f"levenshtein(d={dist})"
 
-        return mejor_prod, round(mejor_sim_lev, 4), metodo
+        return mejor_prod, round(min(1.0, mejor_sim_lev), 4), metodo, mejor_span
 
-    def _extraer_cantidad(self, clausula_norm: str) -> int:
-        mapa = self.ontologia.get("cantidades_lexicas", {})
-        for tok in clausula_norm.split():
-            if tok in mapa:
-                return int(mapa[tok])
-            if tok.isdigit():
-                val = int(tok)
+    def _extraer_cantidad_y_unidad(
+        self, clausula_norm: str, span_producto: Optional[Tuple[int, int]]
+    ) -> Tuple[int, Optional[str]]:
+        """Extrae cantidad/multiplicador (dos, doble, triple, media docena) y unidad (porcion, orden, etc.)."""
+        izq = clausula_norm[: span_producto[0]].strip() if span_producto else clausula_norm
+        unidad: Optional[str] = None
+        cant = 1
+
+        # 1. Detectar unidad inmediatamente antes del producto (ej. "doble porcion de", "2 ordenes de")
+        patron_unidades = "|".join(re.escape(u) for u in sorted(UNIDADES_CANONICAS.keys(), key=len, reverse=True))
+        m_unit = re.search(rf"\b({patron_unidades})(?:\s+de)?$", izq)
+        if m_unit:
+            unidad = UNIDADES_CANONICAS[m_unit.group(1)]
+            izq_cant = izq[: m_unit.start()].strip()
+        else:
+            izq_cant = izq
+
+        # 2. Detectar multiplicadores compuestos ("media docena de", "un par de")
+        if re.search(r"\bmedia\s+docena(?:\s+de)?$", izq_cant):
+            return 6, unidad
+        if re.search(r"\b(?:un\s+)?par(?:\s+de)?$", izq_cant):
+            return 2, unidad
+
+        # 3. Buscar último número o contador léxico en el contexto izquierdo
+        # (quitando un posible "de" final en construcciones como "doble de papas")
+        izq_limpio = re.sub(r"\s+de$", "", izq_cant).strip()
+        toks_izq = re.findall(r"\b[a-z0-9]+\b", izq_limpio)
+        mapa = dict(MULTIPLICADORES_CONTADORES)
+        for k, v in self.ontologia.get("cantidades_lexicas", {}).items():
+            mapa[normalizar_texto(str(k))] = int(v)
+
+        if toks_izq:
+            ultimo = toks_izq[-1]
+            if ultimo.isdigit():
+                val = int(ultimo)
                 if 1 <= val <= 30:
-                    return val
-        return 1
+                    cant = val
+            elif ultimo in mapa:
+                cant = int(mapa[ultimo])
 
-    def _extraer_modificadores(self, clausula_norm: str) -> Tuple[List[str], List[str]]:
+        return cant, unidad
+
+    def _extraer_modificadores(
+        self, clausula_norm: str, span_producto: Optional[Tuple[int, int]]
+    ) -> Tuple[List[str], List[str]]:
         exclusiones: List[str] = []
         adiciones: List[str] = []
+        # Analizar modificadores principalmente a la derecha del producto para no confundir "doble porcion"
+        zona = clausula_norm[span_producto[1] :].strip() if span_producto else clausula_norm
+        if not zona:
+            return exclusiones, adiciones
+
         ingredientes = sorted(
             [normalizar_texto(i) for i in self.ontologia.get("ingredientes_modificables", [])],
             key=len,
@@ -292,8 +581,7 @@ class SintetizadorPedidosDBSCAN:
 
         # Exclusiones (con soporte de Levenshtein para ingredientes mal escritos como "sebolla")
         for m in marc_excl:
-            patron = re.search(r"\b" + re.escape(m) + r"\s+([a-z]+(?:\s+[a-z]+)?)", clausula_norm)
-            if patron:
+            for patron in re.finditer(r"\b" + re.escape(m) + r"\s+([a-z]+(?:\s+[a-z]+)?)", zona):
                 cand = patron.group(1).strip()
                 encontrado = None
                 for ing in ingredientes:
@@ -311,8 +599,7 @@ class SintetizadorPedidosDBSCAN:
 
         # Adiciones
         for m in marc_adic:
-            patron = re.search(r"\b" + re.escape(m) + r"\s+([a-z]+(?:\s+[a-z]+)?)", clausula_norm)
-            if patron:
+            for patron in re.finditer(r"\b" + re.escape(m) + r"\s+([a-z]+(?:\s+[a-z]+)?)", zona):
                 cand = patron.group(1).strip()
                 for ing in ingredientes:
                     if cand.startswith(ing) and ing not in exclusiones and ing not in adiciones:
@@ -507,7 +794,7 @@ class SintetizadorPedidosDBSCAN:
             # Determinar automáticamente si el clúster representa un producto del menú o cortesía/relleno
             votos_producto: Dict[str, int] = {}
             for i in idxs[:60]:
-                prod, score, _ = self._buscar_producto_en_clausula(clausulas[i])
+                prod, score, _, _ = self._buscar_producto_en_clausula(clausulas[i])
                 if prod is not None and score >= 0.72:
                     votos_producto[prod["nombre"]] = votos_producto.get(prod["nombre"], 0) + 1
 
@@ -708,16 +995,16 @@ class SintetizadorPedidosDBSCAN:
         for cl in clausulas:
             cid, dist_cos, tipo_punto = self._asignar_cluster_nuevo(cl)
             perfil = self.cluster_profiles.get(cid) if cid != -1 else None
-            prod, score_prod, metodo_match = self._buscar_producto_en_clausula(cl)
+            prod, score_prod, metodo_match, span_prod = self._buscar_producto_en_clausula(cl)
 
             accion = "descartado_cortesia"
             rol_clausula = "cortesia_relleno"
             etiqueta_cluster = perfil["etiqueta"] if perfil else "Ruido / Atípico (-1)"
 
             if prod is not None and score_prod >= 0.72:
-                cantidad = self._extraer_cantidad(cl)
-                exclusiones, adiciones = self._extraer_modificadores(cl)
-                clave = (prod["nombre"], tuple(sorted(exclusiones)), tuple(sorted(adiciones)))
+                cantidad, unidad = self._extraer_cantidad_y_unidad(cl, span_prod)
+                exclusiones, adiciones = self._extraer_modificadores(cl, span_prod)
+                clave = (prod["nombre"], unidad or "", tuple(sorted(exclusiones)), tuple(sorted(adiciones)))
                 if clave in items_agregados:
                     items_agregados[clave]["cantidad"] += cantidad
                 else:
@@ -725,6 +1012,7 @@ class SintetizadorPedidosDBSCAN:
                         "producto_normalizado": prod["nombre"],
                         "categoria": prod["categoria"],
                         "cantidad": cantidad,
+                        "unidad": unidad,
                         "exclusiones": exclusiones,
                         "adiciones": adiciones,
                         "precio_unitario": prod["precio"],
@@ -761,7 +1049,10 @@ class SintetizadorPedidosDBSCAN:
         partes_comanda = []
         total_estimado = 0.0
         for it in items:
-            linea = f"{it['cantidad']}x {it['producto_normalizado']}"
+            linea = f"{it['cantidad']}x"
+            if it.get("unidad"):
+                linea += f" ({it['unidad']})"
+            linea += f" {it['producto_normalizado']}"
             detalles = []
             if it["exclusiones"]:
                 detalles.append("sin " + ", ".join(it["exclusiones"]))
@@ -793,6 +1084,7 @@ class SintetizadorPedidosDBSCAN:
             "items": [
                 {
                     "cantidad": it["cantidad"],
+                    "unidad": it.get("unidad"),
                     "producto": it["producto_normalizado"],
                     "exclusiones": it["exclusiones"],
                     "adiciones": it["adiciones"],
