@@ -1,239 +1,239 @@
 {
   "corpus_file": "corpus_pedidos.csv",
   "con_stopwords": {
-    "n_docs": 1999,
-    "total_tokens": 30790,
-    "vocab_size": 364,
-    "ttr": 0.0118,
-    "hapax_legomena": 58,
-    "len_mean": 15.4,
-    "len_std": 6.64,
+    "n_docs": 2032,
+    "total_tokens": 34174,
+    "vocab_size": 437,
+    "ttr": 0.0128,
+    "hapax_legomena": 91,
+    "len_mean": 16.82,
+    "len_std": 7.18,
     "len_min": 3,
-    "len_p50": 14,
-    "len_p95": 28,
-    "len_max": 46,
+    "len_p50": 16,
+    "len_p95": 30,
+    "len_max": 51,
     "top_25": [
       [
         "de",
-        1783
+        1971
       ],
       [
         "por",
-        1062
-      ],
-      [
-        "buenas",
-        930
+        1086
       ],
       [
         "1",
-        845
+        996
       ],
       [
         "gracias",
-        835
+        840
       ],
       [
-        "hola",
-        751
+        "buenas",
+        724
       ],
       [
         "con",
-        690
+        645
       ],
       [
         "me",
-        595
+        622
+      ],
+      [
+        "hola",
+        576
       ],
       [
         "favor",
-        541
-      ],
-      [
-        "pedir",
-        472
-      ],
-      [
-        "5",
-        461
-      ],
-      [
-        "3",
-        454
+        514
       ],
       [
         "queso",
-        453
+        482
       ],
       [
         "y",
-        447
-      ],
-      [
-        "hamburguesa",
-        445
-      ],
-      [
-        "cebolla",
-        444
-      ],
-      [
-        "2",
-        438
+        473
       ],
       [
         "6",
-        426
+        465
       ],
       [
-        "mas",
-        411
+        "cebolla",
+        460
+      ],
+      [
+        "2",
+        457
+      ],
+      [
+        "pedir",
+        452
+      ],
+      [
+        "hamburguesa",
+        450
+      ],
+      [
+        "3",
+        440
       ],
       [
         "4",
-        405
+        418
       ],
       [
-        "quisiera",
-        365
+        "mas",
+        410
+      ],
+      [
+        "5",
+        408
       ],
       [
         "sin",
-        355
+        378
       ],
       [
-        "doble",
-        353
-      ],
-      [
-        "muchas",
-        326
+        "a",
+        372
       ],
       [
         "papas",
-        309
+        366
+      ],
+      [
+        "doble",
+        349
+      ],
+      [
+        "tambien",
+        337
       ]
     ]
   },
   "sin_stopwords": {
-    "n_docs": 1999,
-    "total_tokens": 17203,
-    "vocab_size": 296,
-    "ttr": 0.0172,
-    "hapax_legomena": 55,
-    "len_mean": 8.61,
-    "len_std": 4.78,
+    "n_docs": 2032,
+    "total_tokens": 20687,
+    "vocab_size": 368,
+    "ttr": 0.0178,
+    "hapax_legomena": 87,
+    "len_mean": 10.18,
+    "len_std": 5.51,
     "len_min": 1,
-    "len_p50": 8,
-    "len_p95": 18,
-    "len_max": 33,
+    "len_p50": 9,
+    "len_p95": 21,
+    "len_max": 37,
     "top_25": [
       [
         "1",
-        845
+        996
       ],
       [
         "con",
-        690
-      ],
-      [
-        "5",
-        461
-      ],
-      [
-        "3",
-        454
+        645
       ],
       [
         "queso",
-        453
-      ],
-      [
-        "hamburguesa",
-        445
-      ],
-      [
-        "cebolla",
-        444
-      ],
-      [
-        "2",
-        438
+        482
       ],
       [
         "6",
-        426
+        465
       ],
       [
-        "mas",
-        411
+        "cebolla",
+        460
+      ],
+      [
+        "2",
+        457
+      ],
+      [
+        "hamburguesa",
+        450
+      ],
+      [
+        "3",
+        440
       ],
       [
         "4",
-        405
+        418
+      ],
+      [
+        "mas",
+        410
+      ],
+      [
+        "5",
+        408
       ],
       [
         "sin",
-        355
-      ],
-      [
-        "doble",
-        353
+        378
       ],
       [
         "papas",
-        309
+        366
       ],
       [
-        "picante",
-        302
-      ],
-      [
-        "salsa",
-        290
+        "doble",
+        349
       ],
       [
         "huevo",
-        284
+        301
       ],
       [
-        "agua",
-        232
-      ],
-      [
-        "burger",
-        231
-      ],
-      [
-        "extra",
-        217
-      ],
-      [
-        "coca",
-        211
-      ],
-      [
-        "nada",
-        207
+        "picante",
+        286
       ],
       [
         "no",
-        190
+        286
+      ],
+      [
+        "salsa",
+        281
+      ],
+      [
+        "agregale",
+        264
+      ],
+      [
+        "burger",
+        224
+      ],
+      [
+        "coca",
+        219
+      ],
+      [
+        "extra",
+        215
+      ],
+      [
+        "agua",
+        209
+      ],
+      [
+        "nada",
+        208
       ],
       [
         "refresco",
-        188
-      ],
-      [
-        "porcion",
-        187
+        203
       ]
     ]
   },
   "similarity_comparison": {
-    "cosine_dist_mean": 0.8768,
-    "cosine_dist_std": 0.1302,
-    "euclidean_dist_mean": 4.0101,
-    "euclidean_dist_std": 0.8254
+    "cosine_dist_mean": 0.8811,
+    "cosine_dist_std": 0.1253,
+    "euclidean_dist_mean": 4.4408,
+    "euclidean_dist_std": 0.9264
   }
 }

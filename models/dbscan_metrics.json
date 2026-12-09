@@ -1,6 +1,6 @@
 {
-  "trained_at": "2026-12-06 19:01:07",
-  "train_time_ms": 31135.3,
+  "trained_at": "2026-12-08 20:58:37",
+  "train_time_ms": 39931.3,
   "hyperparams": {
     "eps": 0.42,
     "min_samples": 6,

@@ -734,6 +734,12 @@
             </div>
 
             <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-title"><span>Comanda Estructurada · Ítems Extraídos</span></div>
+              <div class="table-wrap" style="margin-bottom:12px;"><table class="metrics-table" id="ldItemsTable"></table></div>
+              <pre class="json-box" id="ldContractBox">{}</pre>
+            </div>
+
+            <div class="panel" style="margin-bottom:16px;">
               <div class="panel-title"><span>Probabilidades GMM por Clúster</span><span id="ldGmmInfo" style="text-transform:none;font-weight:500;">GMM: —</span></div>
               <div id="ldGmmProbsBox"><div class="empty-state" style="padding:10px;">Las probabilidades aparecerán tras analizar.</div></div>
             </div>
@@ -1497,9 +1503,11 @@
       const isOut = res.lof?.is_outlier, ob = document.getElementById("ldOutlierBadge");
       ob.className = `intent-badge ${isOut ? "badge-red" : "badge-green"}`;
       ob.textContent = isOut ? "OUTLIER (LOF)" : "INLIER NORMAL";
-      document.getElementById("ldSummaryText").textContent = res.texto || texto;
+      document.getElementById("ldSummaryText").textContent = res.comanda_estructurada || res.texto || texto;
       document.getElementById("ldLeidenNote").textContent = res.cluster_leiden?.nota || "";
       document.getElementById("ldLofInfo").textContent = `LOF Score: ${res.lof?.puntaje ?? "—"}`;
+      document.getElementById("ldItemsTable").innerHTML = `<thead><tr><th>Cant.</th><th>Unidad</th><th>Producto</th><th>Modificaciones</th></tr></thead><tbody>${(res.items || []).map((it) => `<tr><td>${it.cantidad}</td><td>${escapeHtml(it.unidad)}</td><td><strong>${escapeHtml(it.producto)}</strong></td><td>${escapeHtml(it.modificaciones)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty-state">Sin ítems de pedido directo detectados</td></tr>`}</tbody>`;
+      document.getElementById("ldContractBox").textContent = JSON.stringify(res.contrato_json || {}, null, 2);
 
       const toks = res.tokens_preprocesados || [];
       document.getElementById("ldTokensBox").innerHTML = toks.length ? toks.map((t) => `<span class="token-pill">${escapeHtml(t)}</span>`).join("") : `<span style="color:var(--ink-muted);font-size:0.84rem;">Sin tokens útiles.</span>`;
@@ -1603,7 +1611,7 @@
         document.getElementById("compLiveResults").innerHTML = `
           <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">1. DBSCAN</span><span class="intent-badge badge-green">${db.ok ? db.tipo_detectado : "ERROR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(db.ok ? db.comanda_cocina : db.error)}</div><div class="ticket-foot"><span>Reducción: ${db.reduccion_lectura_pct ?? "—"}%</span><span>${db.latency_ms ?? "—"} ms</span></div></div>
           <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">2. k-MEANS</span><span class="intent-badge badge-blue">${km.ok ? "C" + km.cluster : "SIN ENTRENAR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(km.ok ? (km.direct_order || km.label) : km.error)}</div><div class="ticket-foot"><span>${escapeHtml(km.label || "—")}</span><span>Sim: ${km.similarity != null ? (km.similarity * 100).toFixed(1) + "%" : "—"}</span></div></div>
-          <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">3. LEIDEN</span><span class="intent-badge ${ld.lof?.is_outlier ? "badge-red" : "badge-green"}">${ld.ok ? "C" + (ld.cluster_leiden?.id ?? ld.gmm?.cluster_id ?? "—") : "ERROR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(ld.ok ? (ld.top_terminos_log_odds || []).slice(0, 5).map((t) => t.termino || t).join(", ") : ld.error)}</div><div class="ticket-foot"><span>LOF: ${ld.lof?.puntaje ?? "—"}</span><span>Sim cos: ${ld.cluster_leiden?.similitud_coseno ?? "—"}</span></div></div>
+          <div class="ticket" style="margin:0;"><div class="ticket-head"><span class="ticket-id">3. LEIDEN</span><span class="intent-badge ${ld.lof?.is_outlier ? "badge-red" : "badge-green"}">${ld.ok ? "C" + (ld.cluster_leiden?.id ?? ld.gmm?.cluster_id ?? "—") : "ERROR"}</span></div><div class="order-text" style="font-size:0.92rem;">${escapeHtml(ld.ok ? (ld.comanda_estructurada || (ld.top_terminos_log_odds || []).slice(0, 5).map((t) => t.termino || t).join(", ")) : ld.error)}</div><div class="ticket-foot"><span>LOF: ${ld.lof?.puntaje ?? "—"}</span><span>Sim cos: ${ld.cluster_leiden?.similitud_coseno ?? "—"}</span></div></div>
         `;
       } finally { btn.disabled = false; btn.textContent = "Comparar en los 3 Modelos"; }
     }

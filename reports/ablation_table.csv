@@ -1,11 +1,11 @@
 config,method,n_clusters,davies_bouldin,calinski_harabasz,silhouette_cosine,modularity,bootstrap_ari_mean,bootstrap_ari_std,npmi_mean,bic
-1. PPMI+SVD (nostop) + UMAP + Leiden,leiden,28,1.0387,436.69,0.4499,0.892,0.7582,0.0585,-0.0126,
-2. FastText (nostop) + UMAP + Leiden,leiden,28,0.7561,3435.79,0.5944,0.9044,0.7964,0.061,0.0549,
-3. Estructurales + UMAP + Leiden,leiden,47,0.4673,43357.38,0.771,0.9619,0.9051,0.0297,-0.0518,
-4. PPMI+Estruct (nostop) + UMAP + Leiden,leiden,38,0.5266,32901.02,0.7902,0.9545,0.9171,0.0204,-0.0089,
-5. FastText+Estruct + UMAP + Leiden,leiden,43,0.524,41494.08,0.7215,0.9559,0.8565,0.0282,-0.0126,
-6. Todas Concat + UMAP + Leiden,leiden,38,0.5436,29653.01,0.7285,0.9492,0.8663,0.0406,-0.015,
-7. SIN UMAP: PPMI+Estruct + Leiden,leiden,18,1.9188,156.42,0.2343,0.8473,0.9252,0.0299,-0.0331,
-8. CON Stopwords: PPMI (base) + UMAP + Leiden,leiden,24,1.0155,1880.06,0.4376,0.8695,0.7987,0.0546,-0.0168,
-9. PPMI+Estruct + UMAP + GMM,gmm,12,0.3638,9086.33,0.8569,,0.9803,0.0342,-0.0019,-182878.3
-10. Autoencoder Denoising + GMM,gmm,12,1.2546,468.23,0.4312,,0.7239,0.1112,0.0138,-89095.43
+1. PPMI+SVD (nostop) + UMAP + Leiden,leiden,21,0.7153,3106.29,0.5158,0.8947,0.7149,0.0613,0.0464,
+2. FastText (nostop) + UMAP + Leiden,leiden,27,0.719,6418.77,0.5891,0.9177,0.7693,0.0729,0.0618,
+3. Estructurales + UMAP + Leiden,leiden,35,0.4667,26348.68,0.7722,0.9581,0.9017,0.0344,-0.0356,
+4. PPMI+Estruct (nostop) + UMAP + Leiden,leiden,36,0.5317,13551.57,0.7376,0.9561,0.9515,0.0212,0.0452,
+5. FastText+Estruct + UMAP + Leiden,leiden,32,0.4858,13195.02,0.7434,0.9517,0.8929,0.0345,0.0544,
+6. Todas Concat + UMAP + Leiden,leiden,34,0.5574,12391.32,0.733,0.9559,0.8874,0.0386,0.0076,
+7. SIN UMAP: PPMI+Estruct + Leiden,leiden,15,2.0167,124.86,0.1808,0.7904,0.7506,0.0685,0.0414,
+8. CON Stopwords: PPMI (base) + UMAP + Leiden,leiden,21,0.6694,8712.17,0.5462,0.8843,0.7151,0.0698,0.0927,
+9. PPMI+Estruct + UMAP + GMM,gmm,11,0.7963,4448.93,0.6629,,0.8238,0.0712,-0.0145,-182878.98
+10. Autoencoder Denoising + GMM,gmm,12,1.5609,283.72,0.3219,,0.713,0.0753,0.011,-49094.72

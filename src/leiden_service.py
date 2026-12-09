@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import joblib
@@ -17,6 +18,7 @@ import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import normalize
 
+from src.kmeans_model import DirectOrderExtractor
 from src.preprocessing.text_cleaner import tokenize_and_clean
 from src.vectorization.ppmi_svd import PPMISVDVectorizer
 from src.vectorization.structural_features import StructuralFeatureExtractor
@@ -125,6 +127,7 @@ class LeidenService:
             self._leiden_labels = leiden_labels
             self._cluster_profiles = cluster_profiles
             self._gmm_keywords = bundle.get("cluster_keywords", {})
+            self._order_extractor = DirectOrderExtractor(Path(ONTOLOGY_PATH))
             self._loaded = True
             self._load_error = None
         except Exception as exc:
@@ -263,10 +266,53 @@ class LeidenService:
             for name in feature_names
         }
 
+        extracted = self._order_extractor.extract(text)
+        items_estructurados: List[Dict[str, Any]] = []
+        for item in extracted["items"]:
+            mods: List[str] = []
+            if item["exclusiones"]:
+                mods.append("sin " + ", ".join(item["exclusiones"]))
+            if item["adiciones"]:
+                mods.append("con " + ", ".join(item["adiciones"]))
+            if item["modificaciones"]:
+                mods.extend(item["modificaciones"])
+            items_estructurados.append({
+                "cantidad": item["cantidad"],
+                "unidad": item["unidad"] or "-",
+                "producto": item["producto_normalizado"],
+                "producto_detectado": item["producto_detectado"],
+                "exclusiones": item["exclusiones"],
+                "adiciones": item["adiciones"],
+                "modificaciones": " | ".join(mods) or "-",
+            })
+
+        contrato_json = {
+            "modelo": "Leiden (k-NN + UMAP + GMM + LOF)",
+            "cluster_leiden": leiden_cluster,
+            "gmm_cluster": int(gmm_order[0]),
+            "lof_estado": "atipico" if lof_prediction == -1 else "normal",
+            "comanda": extracted["comanda_texto"],
+            "restricciones_globales": extracted["restricciones_globales"],
+            "items": [
+                {
+                    "cantidad": it["cantidad"],
+                    "unidad": None if it["unidad"] == "-" else it["unidad"],
+                    "producto": it["producto"],
+                    "exclusiones": it["exclusiones"],
+                    "adiciones": it["adiciones"],
+                }
+                for it in items_estructurados
+            ],
+        }
+
         return {
             "ok": True,
             "texto": text,
             "source": source,
+            "comanda_estructurada": extracted["comanda_texto"],
+            "restricciones_globales": extracted["restricciones_globales"],
+            "items": items_estructurados,
+            "contrato_json": contrato_json,
             "tokens_preprocesados": tokens_nostop,
             "tokens_base": tokens_base,
             "cluster_leiden": {
