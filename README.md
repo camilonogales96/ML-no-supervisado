@@ -2,7 +2,7 @@
 
 Proyecto integrado de **Machine Learning No Supervisado + Procesamiento de Lenguaje Natural (NLP)** en Python que procesa mensajes largos y coloquiales de clientes de un restaurante, agrupa patrones de texto **sin etiquetas** y sintetiza comandas rápidas de leer.
 
-Integra **3 modelos no supervisados** en una sola interfaz web Python (`http://127.0.0.1:8000`) con **4 pestañas principales**:
+Integra **3 modelos no supervisados** en una sola interfaz web Python (`http://127.0.0.1:8001`) con **4 pestañas principales**:
 1. **DBSCAN** (`romane-camilo`) — Clustering por densidad sobre cláusulas (`TF-IDF` + distancia coseno + Levenshtein + **gráfica de densidad local**).
 2. **k-Means** (`ricardo-alex`) — Clustering por particiones sobre mensajes (`TF-IDF` + `SVD 3D` + barrido $k=3..6$).
 3. **Leiden** (`jhoan-franklin`) — Comunidades sobre grafo $k$-NN (`PPMI+SVD` + `FastText` + rasgos estructurales + `UMAP` + `Denoising Autoencoder` + `Leiden` + `GMM` + `LOF`).
@@ -63,7 +63,7 @@ Asegúrate de contar con:
 ```powershell
 python src/main.py
 ```
-Abre automáticamente `http://127.0.0.1:8000` con las 4 pestañas (**DBSCAN**, **k-Means**, **Leiden** y **Comparativa**).
+Abre automáticamente `http://127.0.0.1:8001` con las 4 pestañas (**DBSCAN**, **k-Means**, **Leiden** y **Comparativa**).
 
 ### Opciones útiles
 ```powershell

@@ -74,7 +74,7 @@ Machine no supervisado/
 │   ├── eda_summary.json            # Estadísticas exploratorias del corpus
 │   └── figures/                    # Figuras generadas por EDA y evaluación Leiden
 ├── src/
-│   ├── main.py                     # Punto de entrada principal (abre http://127.0.0.1:8000)
+│   ├── main.py                     # Punto de entrada principal (abre http://127.0.0.1:8001)
 │   ├── web_ui.py                   # Servidor HTTP y API REST de los 3 modelos + comparativa
 │   ├── dbscan_model.py             # Núcleo DBSCAN + Levenshtein + densidad + Matplotlib
 │   ├── train_dbscan.py             # Entrenamiento CLI de DBSCAN
@@ -239,7 +239,7 @@ pip install -r requirements.txt
 # Opcional: entrenar DBSCAN desde consola y generar reports/graficas_dbscan.png
 python src/train_dbscan.py --eps 0.42 --min-samples 6
 
-# Iniciar el servidor web integrado (abre http://127.0.0.1:8000 automáticamente)
+# Iniciar el servidor web integrado (abre http://127.0.0.1:8001 automáticamente)
 python src/main.py
 ```
 

@@ -72,7 +72,7 @@ Al analizar un mensaje nuevo en la pestaña **Analizador**, el método `procesar
 | Carga sin etiquetas y CLI | `src/train_dbscan.py` (L22–L90) | Lee solo `texto` de `train.json + val.json` y guarda `.joblib` |
 | Servidor web Python + hilo en vivo | `src/web_ui.py` (L39–L337) | API REST (`/api/predict`, `/api/status`, `/api/train/start`, `/api/plots/png`) |
 | Interfaz web y grafo SVG | `src/ui/index.html` | 3 pestañas, scatter SVD, curvas y grafo animado `renderPipelineGraph` |
-| Punto de entrada | `src/main.py` | Entrena si falta el modelo y abre `http://127.0.0.1:8000` |
+| Punto de entrada | `src/main.py` | Entrena si falta el modelo y abre `http://127.0.0.1:8001` |
 | Ontología y dataset | `data/menu_ontology.json`, `data/dataset/` | Catálogo de 13 productos y corpus de mensajes |
 
 ---
@@ -102,6 +102,6 @@ Al tratarse de **aprendizaje no supervisado**, la evaluación durante el entrena
 # 2. Entrenar desde consola (opcional, genera modelo y reports/graficas_dbscan.png)
 python src/train_dbscan.py --eps 0.42 --min-samples 6
 
-# 3. Iniciar servidor web en http://127.0.0.1:8000
+# 3. Iniciar servidor web en http://127.0.0.1:8001
 python src/main.py
 ```

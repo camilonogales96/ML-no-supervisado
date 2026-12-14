@@ -22,7 +22,7 @@ from src.web_ui import MODEL_PATH, launch_web_ui
 def main() -> None:
     parser = argparse.ArgumentParser(description="Síntesis de pedidos de restaurante con DBSCAN.")
     parser.add_argument("--host", default="127.0.0.1", help="Host del servidor web.")
-    parser.add_argument("--port", type=int, default=8000, help="Puerto del servidor web.")
+    parser.add_argument("--port", type=int, default=8001, help="Puerto del servidor web.")
     parser.add_argument("--train", action="store_true", help="Fuerza entrenamiento previo.")
     parser.add_argument("--no-browser", action="store_true", help="No abrir navegador automáticamente.")
     args = parser.parse_args()

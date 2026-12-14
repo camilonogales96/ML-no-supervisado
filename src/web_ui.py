@@ -594,7 +594,7 @@ def create_handler(
 
 def launch_web_ui(
     host: str = "127.0.0.1",
-    port: int = 8000,
+    port: int = 8001,
     open_browser: bool = True,
 ) -> None:
     service = DBSCANService()
