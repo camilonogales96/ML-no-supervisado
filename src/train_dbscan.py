@@ -40,7 +40,7 @@ def cargar_textos_sin_etiquetas(carpeta_dataset: str) -> List[Dict[str, str]]:
 
 
 def entrenar_desde_cli(
-    eps: float = 0.42,
+    eps: float = 0.37,
     min_samples: int = 6,
     max_features: int = 1000,
     ngram_max: int = 2,
@@ -90,7 +90,7 @@ def entrenar_desde_cli(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Entrena el sintetizador de pedidos con DBSCAN.")
-    parser.add_argument("--eps", type=float, default=0.42, help="Radio de vecindad coseno (eps).")
+    parser.add_argument("--eps", type=float, default=0.37, help="Radio de vecindad coseno (eps).")
     parser.add_argument("--min-samples", type=int, default=6, help="Vecinos mínimos para punto núcleo.")
     parser.add_argument("--max-features", type=int, default=1000, help="Tamaño máximo del vocabulario TF-IDF.")
     parser.add_argument("--ngram-max", type=int, default=2, help="N-grama máximo (1 o 2).")

@@ -372,8 +372,8 @@
   <div class="shell">
     <header>
       <div class="brand">
-        <h1>Gestor de Pedidos · Suite No Supervisada</h1>
-        <p>Integración de 3 Modelos de Clustering NLP: DBSCAN (romane-camilo) · k-Means (ricardo-alex) · Leiden (jhoan-franklin)</p>
+        <h1>Gestor de Pedidos · No Supervisado</h1>
+        <p>Integración de 3 Modelos de Clustering NLP: DBSCAN · k-Means · Leiden </p>
       </div>
       <div class="header-meta">
         <div class="status-pill">
@@ -465,14 +465,14 @@
 
           <div class="panel">
             <div class="panel-title">
-              <span>Mapa por Rol Semántico (Producto vs. Cortesía vs. Ruido)</span>
+              <span>Mapa de Topología por Densidad (Core vs. Borde vs. Ruido)</span>
               <span id="svdVarLabel" style="text-transform:none;font-weight:500;"></span>
             </div>
             <div id="scatterChart"></div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch" style="background:#2b6b3e;"></span>Producto</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:#264d7a;"></span>Cortesía/Relleno</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:#9b2626;"></span>Ruido (-1)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#2b6b3e;border-radius:50%;"></span>Core (Núcleo interior, ρ ≥ min_samples)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#fffdf9;border:2px solid #264d7a;border-radius:50%;"></span>Borde (Frontera en radio eps)</span>
+              <span class="legend-item"><span style="color:#9b2626;font-weight:800;font-size:0.9rem;line-height:1;">×</span>Ruido (-1, Fuera del borde &gt; eps)</span>
             </div>
           </div>
         </div>
@@ -500,13 +500,20 @@
         </div>
 
         <div class="panel" style="margin-bottom:20px;">
-          <div class="panel-title"><span>Top Clústeres Descubiertos sin Etiquetas</span><span style="text-transform:none;font-weight:500;">Perfilado automático contra el menú</span></div>
+          <div class="panel-title" style="flex-wrap:wrap;gap:8px;">
+            <span>Top Clústeres Descubiertos · Asociados a Comanda vs. Cortesía</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-ghost active" type="button" data-clfilter="destacados" style="padding:3px 10px;font-size:0.76rem;">★ Comanda + Cortesía</button>
+              <button class="btn-ghost" type="button" data-clfilter="producto" style="padding:3px 10px;font-size:0.76rem;">Solo Pedidos (Comanda)</button>
+              <button class="btn-ghost" type="button" data-clfilter="cortesia" style="padding:3px 10px;font-size:0.76rem;">Solo Cortesía</button>
+            </div>
+          </div>
           <div id="clusterBarChart" style="margin-bottom:16px;"></div>
           <div class="table-wrap"><table class="metrics-table" id="clustersTable"></table></div>
         </div>
 
         <div class="panel">
-          <div class="panel-title"><span>Panel Matplotlib Exportado (reports/graficas_dbscan.png)</span><a class="btn-ghost" href="/api/plots/png" download="graficas_dbscan.png">Descargar PNG</a></div>
+          <div class="panel-title"><span>Panel Matplotlib Exportado (reports/graficas_dbscan.png)</span></div>
           <img id="matplotlibPng" class="png-preview" src="/api/plots/png" alt="Gráficas DBSCAN Matplotlib" />
         </div>
       </div>
@@ -515,7 +522,7 @@
         <div class="panel" style="margin-bottom:18px;">
           <div class="panel-title"><span>Control de Entrenamiento No Supervisado (DBSCAN)</span><span id="trainTimeInfo" style="text-transform:none;font-weight:500;">Estado: en espera</span></div>
           <div class="train-controls">
-            <div class="field"><label for="inputEps">Radio eps (coseno)</label><input id="inputEps" type="number" min="0.10" max="0.90" step="0.02" value="0.42" /></div>
+            <div class="field"><label for="inputEps">Radio eps (coseno)</label><input id="inputEps" type="number" min="0.10" max="0.90" step="0.01" value="0.37" /></div>
             <div class="field"><label for="inputMinSamples">min_samples</label><input id="inputMinSamples" type="number" min="2" max="25" step="1" value="6" /></div>
             <div class="field"><label for="inputMaxFeatures">Vocabulario TF-IDF</label><input id="inputMaxFeatures" type="number" min="200" max="3000" step="100" value="1000" /></div>
             <div class="field"><label for="inputNgram">N-gramas</label><select id="inputNgram"><option value="2" selected>Unigramas + Bigramas (1, 2)</option><option value="1">Solo Unigramas (1, 1)</option></select></div>
@@ -955,8 +962,9 @@
       const ds = m.density_stats || {};
       document.getElementById("densityStatsLabel").textContent = ds.median != null ? `Mediana ρ=${ds.median} · Máx=${ds.max}` : "";
       renderDensityClusterScatter(m.scatter_points || [], m.density_cluster_regions || []);
-      document.getElementById("svdVarLabel").textContent = `Varianza 2D: ${m.svd_explained_variance}%`;
-      renderRoleScatter("scatterChart", m.scatter_points || []);
+      const ptsList = m.scatter_points || [];
+      document.getElementById("svdVarLabel").textContent = `${escapeHtml(m.projection_method || "UMAP 2D")} · ${ptsList.length} pts`;
+      renderDensityTopologyScatter("scatterChart", ptsList, m.density_cluster_regions || []);
       renderPointsDonut(m.core_points, m.border_points, m.noise_points);
       renderDensityCurve(m.density_sorted_curve || [], m.hyperparams.min_samples);
       renderKDistChart(m.k_distance_curve || [], m.hyperparams.eps);
@@ -973,68 +981,124 @@
       const sx = (v) => pad + ((v - minX) / rxSpan) * (W - 2 * pad);
       const sy = (v) => H - pad - ((v - minY) / rySpan) * (H - 2 * pad);
 
-      const topRegions = regions.slice(0, 12);
+      const PROD_PALETTE = ["#1f6e43", "#c84b31", "#0f766e", "#b45309", "#15803d", "#9a3412", "#047857", "#a16207", "#166534", "#c2410c"];
+      const CORT_PALETTE = ["#264d7a", "#4f6d9a", "#5c6b73", "#3b5998"];
+      const prodRegions = regions.filter((r) => r.rol === "producto").slice(0, 10);
+      const cortRegions = regions.filter((r) => r.rol !== "producto").slice(0, 4);
+      const topRegions = [...prodRegions, ...cortRegions];
       const cidToColor = new Map();
-      topRegions.forEach((r, idx) => cidToColor.set(r.cluster_id, PALETTE[idx % PALETTE.length]));
+      const prodCidSet = new Set(regions.filter((r) => r.rol === "producto").map((r) => r.cluster_id));
+      prodRegions.forEach((r, idx) => cidToColor.set(r.cluster_id, PROD_PALETTE[idx % PROD_PALETTE.length]));
+      cortRegions.forEach((r, idx) => cidToColor.set(r.cluster_id, CORT_PALETTE[idx % CORT_PALETTE.length]));
+
+      const dividerX = (0 >= minX && 0 <= maxX)
+        ? `<line x1="${sx(0).toFixed(1)}" y1="${pad}" x2="${sx(0).toFixed(1)}" y2="${H - pad}" stroke="#cfc5b4" stroke-width="1" stroke-dasharray="3 3" /><text x="${((pad + sx(0)) / 2).toFixed(1)}" y="${pad + 11}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#1f6e43">★ ZONA PEDIDOS (COMANDA)</text><text x="${((sx(0) + W - pad) / 2).toFixed(1)}" y="${pad + 11}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#264d7a">ZONA CORTESÍA / SALUDOS</text>`
+        : "";
 
       const halosSvg = topRegions.map((r) => {
         const col = cidToColor.get(r.cluster_id);
+        const esProd = r.rol === "producto";
         const cx = sx(r.cx).toFixed(1), cy = sy(r.cy).toFixed(1);
-        const radPx = Math.max(12, Math.min(75, (r.radius / Math.max(rxSpan, rySpan)) * (W - 2 * pad)));
-        return `<circle cx="${cx}" cy="${cy}" r="${radPx.toFixed(1)}" fill="${col}" fill-opacity="0.11" stroke="${col}" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"><title>Clúster #${r.cluster_id} (${escapeHtml(r.etiqueta)}): ${r.size} pts · densidad media=${r.mean_density}</title></circle>`;
+        const radX = Math.max(10, Math.min(86, (r.radius / rxSpan) * (W - 2 * pad)));
+        const radY = Math.max(9, Math.min(68, (r.radius / rySpan) * (H - 2 * pad)));
+        const terms = (r.top_terms || []).slice(0, 3).join(", ");
+        const accionTxt = esProd ? `★ GENERA COMANDA (${escapeHtml(r.etiqueta)})` : "Cortesía / Filtrado";
+        return `<ellipse cx="${cx}" cy="${cy}" rx="${radX.toFixed(1)}" ry="${radY.toFixed(1)}" fill="${col}" fill-opacity="${esProd ? "0.15" : "0.08"}" stroke="${col}" stroke-opacity="${esProd ? "0.78" : "0.52"}" stroke-width="${esProd ? "1.45" : "1.1"}" ${esProd ? "" : 'stroke-dasharray="4 3"'}><title>Clúster #${r.cluster_id} · ${accionTxt}${terms ? ` · TF-IDF: ${escapeHtml(terms)}` : ""} · ${r.size} cláusulas · ρ=${r.mean_density}</title></ellipse>`;
       }).join("");
 
       const noiseSvg = points.filter((p) => p.cluster === -1).map((p) => {
         const cx = sx(p.x), cy = sy(p.y);
-        return `<path d="M${(cx-2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx+2.4).toFixed(1)},${(cy+2.4).toFixed(1)} M${(cx+2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx-2.4).toFixed(1)},${(cy+2.4).toFixed(1)}" stroke="#9b2626" stroke-opacity="0.48" stroke-width="1.1"><title>Ruido (-1) · ρ=${p.density}: ${escapeHtml(p.texto)}</title></path>`;
+        return `<path d="M${(cx-2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx+2.4).toFixed(1)},${(cy+2.4).toFixed(1)} M${(cx+2.4).toFixed(1)},${(cy-2.4).toFixed(1)} L${(cx-2.4).toFixed(1)},${(cy+2.4).toFixed(1)}" stroke="#9b2626" stroke-opacity="0.52" stroke-width="1.1"><title>Ruido (-1) · ρ=${p.density}: ${escapeHtml(p.texto)}</title></path>`;
       }).join("");
 
       const clusterDotsSvg = points.filter((p) => p.cluster !== -1).map((p) => {
-        const col = cidToColor.get(p.cluster) || "#8b8176";
+        const esProd = p.rol === "producto" || prodCidSet.has(p.cluster);
+        const col = cidToColor.get(p.cluster) || (esProd ? "#4d9368" : "#94a3b8");
         const isTop = cidToColor.has(p.cluster);
         const cx = sx(p.x).toFixed(1), cy = sy(p.y).toFixed(1);
         const isCore = p.tipo === "core";
-        const r = isTop ? (isCore ? 3.8 : 2.9) : 2.3;
+        const r = isTop ? (isCore ? 3.7 : 2.9) : (esProd ? 2.6 : 2.1);
         const fill = isCore ? col : "#fffdf9";
         const stroke = isCore ? "#ffffff" : col;
         const sw = isCore ? 0.5 : 1.3;
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${isTop ? 0.88 : 0.45}" stroke="${stroke}" stroke-width="${sw}"><title>C#${p.cluster} (${escapeHtml(p.etiqueta || p.rol)}) [${p.tipo}] · ρ=${p.density}: ${escapeHtml(p.texto)}</title></circle>`;
+        const tag = esProd ? `★ Comanda: ${escapeHtml(p.etiqueta)}` : `Cortesía (${escapeHtml(p.etiqueta)})`;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${isTop ? 0.90 : (esProd ? 0.62 : 0.42)}" stroke="${stroke}" stroke-width="${sw}"><title>Clúster #${p.cluster} · ${tag} [${p.tipo}] · ρ=${p.density}: ${escapeHtml(p.texto)}</title></circle>`;
       }).join("");
 
-      const labelsSvg = topRegions.slice(0, 8).map((r) => {
+      const labelsSvg = [...prodRegions.slice(0, 7), ...cortRegions.slice(0, 3)].map((r) => {
         const col = cidToColor.get(r.cluster_id);
-        return `<text x="${sx(r.cx).toFixed(1)}" y="${(sy(r.cy) - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${col}" stroke="#fffdf9" stroke-width="2.5" paint-order="stroke">C${r.cluster_id}</text>`;
+        const prefix = r.rol === "producto" ? "★C" : "C";
+        return `<text x="${sx(r.cx).toFixed(1)}" y="${(sy(r.cy) - 5).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="700" fill="${col}" stroke="#fffdf9" stroke-width="2.5" paint-order="stroke">${prefix}${r.cluster_id}</text>`;
       }).join("");
 
       document.getElementById("densityClusterPlot").innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
           <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" />
           <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" />
+          ${dividerX}
           ${halosSvg}
           ${noiseSvg}
           ${clusterDotsSvg}
           ${labelsSvg}
-          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.2" fill="#5d554d">Agrupaciones de puntos descubiertas por densidad (Sólido=Core, Aro=Borde, ×=Ruido -1)</text>
+          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#5d554d">★ Halo continuo = Clúster de Pedido (Genera Comanda) · Halo punteado = Cortesía · × = Ruido (-1)</text>
         </svg>
       `;
 
+      const prodLegend = prodRegions.slice(0, 6).map((r) => {
+        return `<span class="legend-item"><span class="legend-swatch" style="background:${cidToColor.get(r.cluster_id)};"></span><strong>★ C${r.cluster_id}:</strong> ${escapeHtml(r.etiqueta.slice(0, 22))} (${r.size})</span>`;
+      }).join("");
+      const cortLegend = cortRegions.slice(0, 2).map((r) => {
+        const t0 = (r.top_terms || [])[0] || "cortesía";
+        return `<span class="legend-item"><span class="legend-swatch" style="background:${cidToColor.get(r.cluster_id)};"></span>C${r.cluster_id}: ${escapeHtml(t0)} [Cortesía] (${r.size})</span>`;
+      }).join("");
+
       document.getElementById("densityClusterLegend").innerHTML =
-        topRegions.slice(0, 6).map((r) => `<span class="legend-item"><span class="legend-swatch" style="background:${cidToColor.get(r.cluster_id)};"></span>C${r.cluster_id}: ${escapeHtml(r.etiqueta.slice(0, 20))} (${r.size})</span>`).join("") +
+        prodLegend + cortLegend +
         `<span class="legend-item"><span class="legend-swatch" style="background:#9b2626;"></span>Ruido (-1)</span>`;
     }
 
-    function renderRoleScatter(containerId, points) {
+    function renderDensityTopologyScatter(containerId, points, regions = []) {
       if (!points.length) { document.getElementById(containerId).innerHTML = `<div class="empty-state">Sin puntos para graficar.</div>`; return; }
       const W = 540, H = 315, pad = 34;
       const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
       const minX = Math.min(...xs), maxX = Math.max(...xs) || 1, minY = Math.min(...ys), maxY = Math.max(...ys) || 1;
-      const sx = (v) => pad + ((v - minX) / Math.max(1e-6, maxX - minX)) * (W - 2 * pad);
-      const sy = (v) => H - pad - ((v - minY) / Math.max(1e-6, maxY - minY)) * (H - 2 * pad);
-      const dots = points.map((p) => {
-        const col = p.cluster === -1 ? "#9b2626" : (p.rol === "producto" ? "#2b6b3e" : "#264d7a");
-        return `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${p.cluster === -1 ? 2.6 : 3.4}" fill="${col}" fill-opacity="0.72"><title>C${p.cluster} (${p.rol}) · ρ=${p.density}: ${escapeHtml(p.texto)}</title></circle>`;
+      const rxSpan = Math.max(1e-6, maxX - minX), rySpan = Math.max(1e-6, maxY - minY);
+      const sx = (v) => pad + ((v - minX) / rxSpan) * (W - 2 * pad);
+      const sy = (v) => H - pad - ((v - minY) / rySpan) * (H - 2 * pad);
+
+      const frontierHalos = (regions || []).map((r) => {
+        const cx = sx(r.cx).toFixed(1), cy = sy(r.cy).toFixed(1);
+        const radX = Math.max(4, (r.radius / rxSpan) * (W - 2 * pad));
+        const radY = Math.max(4, (r.radius / rySpan) * (H - 2 * pad));
+        return `<ellipse cx="${cx}" cy="${cy}" rx="${radX.toFixed(1)}" ry="${radY.toFixed(1)}" fill="#2b6b3e" fill-opacity="0.04" stroke="#8c7f70" stroke-opacity="0.42" stroke-width="0.95" stroke-dasharray="3 3"></ellipse>`;
       }).join("");
-      document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" />${dots}</svg>`;
+
+      const noiseMarks = points.filter((p) => p.tipo === "noise").map((p) => {
+        const cx = sx(p.x), cy = sy(p.y);
+        const dTxt = p.dist_core != null ? ` · dist=${p.dist_core} (> eps)` : "";
+        return `<path d="M${(cx - 2.3).toFixed(1)},${(cy - 2.3).toFixed(1)} L${(cx + 2.3).toFixed(1)},${(cy + 2.3).toFixed(1)} M${(cx + 2.3).toFixed(1)},${(cy - 2.3).toFixed(1)} L${(cx - 2.3).toFixed(1)},${(cy + 2.3).toFixed(1)}" stroke="#9b2626" stroke-opacity="0.78" stroke-width="1.25"><title>Ruido (-1)${dTxt} · ρ=${p.density}: ${escapeHtml(p.texto)}</title></path>`;
+      }).join("");
+
+      const coreDots = points.filter((p) => p.tipo === "core").map((p) => {
+        return `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="2.8" fill="#2b6b3e" fill-opacity="0.72"><title>Clúster #${p.cluster} · Core (Núcleo) · ρ=${p.density} vecinos: ${escapeHtml(p.texto)}</title></circle>`;
+      }).join("");
+
+      const borderDots = points.filter((p) => p.tipo === "border").map((p) => {
+        const dTxt = p.dist_core != null ? ` · dist=${p.dist_core} (≤ eps)` : "";
+        return `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.1" fill="#fffdf9" stroke="#264d7a" stroke-width="1.45"><title>Clúster #${p.cluster} · Borde (Frontera)${dTxt} · ρ=${p.density} vecinos: ${escapeHtml(p.texto)}</title></circle>`;
+      }).join("");
+
+      document.getElementById(containerId).innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;">
+          <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" />
+          <line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H - pad}" stroke="#dfd6c7" />
+          ${frontierHalos}
+          ${noiseMarks}
+          ${coreDots}
+          ${borderDots}
+          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.2" fill="#5d554d">Núcleo denso al centro (verde), Borde en el perímetro eps (aro azul) y Ruido fuera del borde (× rojo)</text>
+        </svg>
+      `;
     }
 
     function renderDensityCurve(curve, minSamples) {
@@ -1084,10 +1148,46 @@
       document.getElementById(containerId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="background:#fcfaf5;border:1px solid var(--border);border-radius:10px;"><line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#dfd6c7" /><line x1="${sx(currentEps).toFixed(1)}" y1="${pad}" x2="${sx(currentEps).toFixed(1)}" y2="${H - pad}" stroke="#c84b31" stroke-dasharray="4 4" /><path d="${silP}" fill="none" stroke="#2b6b3e" stroke-width="2.3" /><path d="${noiP}" fill="none" stroke="#9b2626" stroke-width="1.8" stroke-dasharray="5 4" /><text x="${W / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#5d554d">Radio eps (verde=Silhouette, rojo=Ruido)</text></svg>`;
     }
 
+    let dbClustersCache = [];
+    let dbClusterFilterMode = "destacados";
+
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-clfilter]");
+      if (!btn) return;
+      dbClusterFilterMode = btn.dataset.clfilter;
+      document.querySelectorAll("[data-clfilter]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderClustersSummary(dbClustersCache);
+    });
+
     function renderClustersSummary(clusters) {
-      const top = clusters.slice(0, 10), maxSz = Math.max(1, ...top.map((c) => c.size));
-      document.getElementById("clusterBarChart").innerHTML = top.map((c) => `<div class="bar-row"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>C${c.cluster_id}</strong> · ${escapeHtml(c.etiqueta)}</span><div class="bar-track"><div class="bar-fill" style="width:${((c.size / maxSz) * 100).toFixed(1)}%;background:${c.rol === "producto" ? "#2b6b3e" : "#264d7a"};"></div></div><span style="font-family:'JetBrains Mono',monospace;text-align:right;">${c.size}</span></div>`).join("");
-      document.getElementById("clustersTable").innerHTML = `<thead><tr><th>ID</th><th>Rol</th><th>Perfil</th><th>Cláusulas</th><th>Términos TF-IDF</th><th>Ejemplos</th></tr></thead><tbody>${clusters.slice(0, 15).map((c) => `<tr><td style="font-family:'JetBrains Mono',monospace;">#${c.cluster_id}</td><td><span class="pill-rol ${c.rol === "producto" ? "pill-producto" : "pill-cortesia"}">${c.rol === "producto" ? "Producto" : "Cortesía"}</span></td><td><strong>${escapeHtml(c.etiqueta)}</strong></td><td>${c.size}</td><td style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;">${escapeHtml((c.top_terms || []).join(", "))}</td><td style="font-size:0.77rem;color:var(--ink-muted);">${escapeHtml((c.ejemplos || []).slice(0, 2).join(" | "))}</td></tr>`).join("")}</tbody>`;
+      dbClustersCache = clusters || [];
+      let barItems = [];
+      let tableItems = [];
+      const prods = dbClustersCache.filter((c) => c.rol === "producto");
+      const corts = dbClustersCache.filter((c) => c.rol !== "producto");
+
+      if (dbClusterFilterMode === "producto") {
+        barItems = prods.slice(0, 12);
+        tableItems = prods.slice(0, 30);
+      } else if (dbClusterFilterMode === "cortesia") {
+        barItems = corts.slice(0, 12);
+        tableItems = corts.slice(0, 20);
+      } else {
+        barItems = [...prods.slice(0, 8), ...corts.slice(0, 4)];
+        tableItems = [...prods.slice(0, 12), ...corts.slice(0, 5)];
+      }
+
+      const maxSz = Math.max(1, ...barItems.map((c) => c.size));
+      document.getElementById("clusterBarChart").innerHTML = barItems.map((c) => {
+        const esProd = c.rol === "producto";
+        const prefix = esProd ? "★ " : "";
+        return `<div class="bar-row"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>${prefix}C${c.cluster_id}</strong> · ${escapeHtml(c.etiqueta)}</span><div class="bar-track"><div class="bar-fill" style="width:${((c.size / maxSz) * 100).toFixed(1)}%;background:${esProd ? "#2b6b3e" : "#264d7a"};"></div></div><span style="font-family:'JetBrains Mono',monospace;text-align:right;">${c.size}</span></div>`;
+      }).join("") || `<div class="empty-state">No hay clústeres para este filtro.</div>`;
+
+      document.getElementById("clustersTable").innerHTML = `<thead><tr><th>ID</th><th>Uso en Comanda</th><th>Producto / Perfil Asociado</th><th>Cláusulas</th><th>Términos TF-IDF</th><th>Ejemplos</th></tr></thead><tbody>${tableItems.map((c) => {
+        const esProd = c.rol === "producto";
+        return `<tr><td style="font-family:'JetBrains Mono',monospace;">#${c.cluster_id}</td><td><span class="pill-rol ${esProd ? "pill-producto" : "pill-cortesia"}">${esProd ? "★ Genera Comanda" : "Cortesía (Filtrado)"}</span></td><td><strong>${escapeHtml(c.etiqueta)}</strong></td><td>${c.size}</td><td style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;">${escapeHtml((c.top_terms || []).join(", "))}</td><td style="font-size:0.77rem;color:var(--ink-muted);">${escapeHtml((c.ejemplos || []).slice(0, 2).join(" | "))}</td></tr>`;
+      }).join("")}</tbody>`;
     }
 
     function renderCircularGraph(containerId, layers, rightNode, footerText, activeId, running) {

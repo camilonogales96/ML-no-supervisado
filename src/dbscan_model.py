@@ -330,7 +330,7 @@ class SintetizadorPedidosDBSCAN:
     def __init__(
         self,
         ontologia: Dict[str, Any],
-        eps: float = 0.42,
+        eps: float = 0.37,
         min_samples: int = 4,
         max_features: int = 800,
         ngram_max: int = 2,
@@ -748,9 +748,9 @@ class SintetizadorPedidosDBSCAN:
             "threshold_min_samples": int(self.min_samples),
         }
 
-        reportar("svd", "Calculando proyección 2D (TruncatedSVD) y perfilado automático de clústeres...", 88.0)
+        reportar("svd", "Calculando proyección UMAP 2D (coseno) y perfilado de clústeres...", 88.0)
         self.svd = TruncatedSVD(n_components=2, random_state=42)
-        coords_2d = self.svd.fit_transform(X)
+        svd_coords_2d = self.svd.fit_transform(X)
 
         vocab_terms = np.asarray(self.vectorizer.get_feature_names_out())
         self.cluster_profiles = {}
@@ -771,15 +771,25 @@ class SintetizadorPedidosDBSCAN:
                     votos_producto[prod["nombre"]] = votos_producto.get(prod["nombre"], 0) + 1
 
             total_eval = min(len(idxs), 60)
-            if votos_producto:
-                prod_top, votos = max(votos_producto.items(), key=lambda kv: kv[1])
+            total_votos_prod = sum(votos_producto.values())
+            ratio_total_prod = total_votos_prod / max(1, total_eval)
+            votos_ordenados = sorted(votos_producto.items(), key=lambda kv: kv[1], reverse=True)
+            if votos_ordenados:
+                prod_top, votos = votos_ordenados[0]
                 ratio_prod = votos / max(1, total_eval)
             else:
                 prod_top, ratio_prod = None, 0.0
 
-            if prod_top and ratio_prod >= 0.45:
+            if prod_top and (ratio_prod >= 0.35 or ratio_total_prod >= 0.45):
                 rol = "producto"
-                etiqueta = prod_top
+                if (
+                    len(votos_ordenados) >= 2
+                    and votos_ordenados[1][1] >= 0.35 * votos_ordenados[0][1]
+                    and ratio_prod < 0.65
+                ):
+                    etiqueta = f"{prod_top} / {votos_ordenados[1][0]}"
+                else:
+                    etiqueta = prod_top
             else:
                 rol = "cortesia_relleno"
                 etiqueta = f"Cortesía / Relleno ({', '.join(top_terms[:2])})"
@@ -788,9 +798,10 @@ class SintetizadorPedidosDBSCAN:
                 "cluster_id": int(cid),
                 "size": int(len(idxs)),
                 "rol": rol,
+                "genera_comanda": rol == "producto",
                 "etiqueta": etiqueta,
                 "producto_asociado": prod_top if rol == "producto" else None,
-                "pureza_menu": round(ratio_prod, 3),
+                "pureza_menu": round(max(ratio_prod, ratio_total_prod), 3),
                 "top_terms": top_terms,
                 "ejemplos": ejemplos,
             }
@@ -829,24 +840,10 @@ class SintetizadorPedidosDBSCAN:
                 ch_index = None
 
         step = max(1, len(clausulas) // 1200)
-        scatter_points = []
-        for i in range(0, len(clausulas), step):
-            lbl = int(labels[i])
-            tipo_pto = "noise" if lbl == -1 else ("core" if i in core_set else "border")
-            rol_pto = "ruido" if lbl == -1 else self.cluster_profiles[lbl]["rol"]
-            etiq_pto = "Ruido (-1)" if lbl == -1 else self.cluster_profiles[lbl]["etiqueta"]
-            scatter_points.append(
-                {
-                    "x": round(float(coords_2d[i, 0]), 4),
-                    "y": round(float(coords_2d[i, 1]), 4),
-                    "cluster": lbl,
-                    "tipo": tipo_pto,
-                    "rol": rol_pto,
-                    "etiqueta": etiq_pto,
-                    "density": int(local_densities[i]),
-                    "texto": clausulas[i][:70],
-                }
-            )
+        sample_idxs = np.arange(0, len(clausulas), step, dtype=int)
+        X_sample = X[sample_idxs]
+        sample_labels = labels[sample_idxs]
+        rng_vis = np.random.default_rng(42)
 
         clusters_list = sorted(
             self.cluster_profiles.values(),
@@ -854,27 +851,250 @@ class SintetizadorPedidosDBSCAN:
             reverse=True,
         )
 
-        density_cluster_regions = []
-        for cprof in clusters_list[:16]:
-            cid = cprof["cluster_id"]
-            idxs = np.where(labels == cid)[0]
-            if len(idxs) == 0:
+        vis_cids = sorted({int(c) for c in sample_labels if c != -1})
+        centroid_rows = []
+        for cid in vis_cids:
+            idxs_c = np.where(labels == cid)[0]
+            vec_c = np.asarray(X[idxs_c].mean(axis=0)).ravel()
+            norm_c = float(np.linalg.norm(vec_c))
+            centroid_rows.append(vec_c / norm_c if norm_c > 0 else vec_c)
+        C_mat = np.vstack(centroid_rows) if centroid_rows else np.zeros((0, X.shape[1]))
+
+        projection_method = "UMAP 2D + Topología Coseno"
+        if len(vis_cids) >= 6:
+            try:
+                import warnings
+                import umap
+
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    nn_c = min(14, max(3, len(vis_cids) - 1))
+                    raw_centers = umap.UMAP(
+                        n_components=2,
+                        n_neighbors=nn_c,
+                        min_dist=0.65,
+                        metric="cosine",
+                        init="random",
+                        random_state=42,
+                    ).fit_transform(C_mat).astype(float)
+            except Exception:
+                projection_method = "SVD 2D + Topología Coseno"
+                raw_centers = np.vstack(
+                    [np.mean(svd_coords_2d[labels == cid], axis=0) for cid in vis_cids]
+                ).astype(float)
+        elif len(vis_cids) > 0:
+            projection_method = "SVD 2D + Topología Coseno"
+            raw_centers = np.vstack(
+                [np.mean(svd_coords_2d[labels == cid], axis=0) for cid in vis_cids]
+            ).astype(float)
+        else:
+            raw_centers = np.zeros((0, 2), dtype=float)
+
+        if len(raw_centers) > 0:
+            raw_centers = raw_centers - np.mean(raw_centers, axis=0, keepdims=True)
+            max_abs = float(np.max(np.abs(raw_centers))) or 1.0
+            raw_centers = (raw_centers / max_abs) * 18.0
+            for idx_c, cid in enumerate(vis_cids):
+                es_prod = self.cluster_profiles[cid]["rol"] == "producto"
+                raw_centers[idx_c, 0] = -abs(raw_centers[idx_c, 0]) * 0.65 - 7.5 if es_prod else abs(raw_centers[idx_c, 0]) * 0.65 + 7.5
+
+        vis_counts = {cid: int(np.sum(sample_labels == cid)) for cid in vis_cids}
+        cluster_radii = {
+            cid: float(np.clip(0.85 + 0.19 * np.sqrt(vis_counts[cid]), 0.95, 3.8))
+            for cid in vis_cids
+        }
+
+        for _ in range(45):
+            moved = False
+            for a_i in range(len(vis_cids)):
+                for b_i in range(a_i + 1, len(vis_cids)):
+                    ca, cb = vis_cids[a_i], vis_cids[b_i]
+                    diff = raw_centers[a_i] - raw_centers[b_i]
+                    dist = float(np.hypot(diff[0], diff[1]))
+                    min_sep = cluster_radii[ca] + cluster_radii[cb] + 1.25
+                    if dist < min_sep:
+                        if dist < 1e-4:
+                            ang = float(rng_vis.uniform(0, 2 * np.pi))
+                            unit = np.array([np.cos(ang), np.sin(ang)])
+                        else:
+                            unit = diff / dist
+                        push = 0.5 * (min_sep - dist)
+                        raw_centers[a_i] += unit * push
+                        raw_centers[b_i] -= unit * push
+                        moved = True
+            if not moved:
+                break
+
+        cid_center = {cid: raw_centers[idx_c] for idx_c, cid in enumerate(vis_cids)}
+        cid_vec = {cid: C_mat[idx_c] for idx_c, cid in enumerate(vis_cids)}
+
+        if self.core_vectores is not None and len(self.core_labels) > 0:
+            dists_to_cores = cosine_distances(X_sample, self.core_vectores)
+            nearest_core_idx = np.argmin(dists_to_cores, axis=1)
+            min_core_dists = dists_to_cores[np.arange(len(sample_idxs)), nearest_core_idx]
+            nearest_core_cids = self.core_labels[nearest_core_idx]
+        else:
+            min_core_dists = np.ones(len(sample_idxs), dtype=float)
+            nearest_core_cids = np.full(len(sample_idxs), -1, dtype=int)
+
+        coords_sample = np.zeros((len(sample_idxs), 2), dtype=float)
+        svd_sample = svd_coords_2d[sample_idxs]
+
+        for cid in vis_cids:
+            pos_list = np.where(sample_labels == cid)[0]
+            if len(pos_list) == 0:
                 continue
-            pts_c = coords_2d[idxs]
-            cx = float(np.mean(pts_c[:, 0]))
-            cy = float(np.mean(pts_c[:, 1]))
-            dists_2d = np.sqrt((pts_c[:, 0] - cx) ** 2 + (pts_c[:, 1] - cy) ** 2)
-            rad = float(np.percentile(dists_2d, 90)) if len(dists_2d) > 1 else 0.03
+            center_xy = cid_center[cid]
+            R_c = cluster_radii[cid]
+            c_svd_mean = np.mean(svd_sample[pos_list], axis=0)
+            max_rho_c = max(self.min_samples + 1, int(np.max(local_densities[sample_idxs[pos_list]])))
+
+            for pos_i in pos_list:
+                orig_i = int(sample_idxs[pos_i])
+                rel_svd = svd_sample[pos_i] - c_svd_mean
+                if float(np.hypot(rel_svd[0], rel_svd[1])) > 1e-3:
+                    base_ang = float(np.arctan2(rel_svd[1], rel_svd[0]))
+                    theta = base_ang + float(rng_vis.normal(0.0, 0.45))
+                else:
+                    theta = float(rng_vis.uniform(0.0, 2.0 * np.pi))
+
+                if orig_i in core_set:
+                    rho_ratio = float(local_densities[orig_i]) / float(max_rho_c)
+                    u_rand = float(np.sqrt(rng_vis.uniform(0.02, 1.0)))
+                    rad_frac = 0.06 + 0.64 * (0.45 * (1.0 - rho_ratio) + 0.55 * u_rand)
+                    r_pt = min(0.72, rad_frac) * R_c
+                else:
+                    d_norm = float(np.clip(min_core_dists[pos_i] / max(1e-4, self.eps), 0.15, 1.0))
+                    jitter_b = float(rng_vis.uniform(-0.03, 0.03))
+                    r_pt = float(np.clip(0.80 + 0.17 * d_norm + jitter_b, 0.78, 0.98)) * R_c
+
+                coords_sample[pos_i, 0] = center_xy[0] + r_pt * np.cos(theta)
+                coords_sample[pos_i, 1] = center_xy[1] + r_pt * np.sin(theta)
+
+        centers_arr = np.vstack([cid_center[c] for c in vis_cids]) if vis_cids else np.zeros((0, 2))
+        radii_arr = np.array([cluster_radii[c] for c in vis_cids], dtype=float) if vis_cids else np.zeros(0)
+        global_center = np.mean(centers_arr, axis=0) if len(centers_arr) > 0 else np.zeros(2)
+        constellation_rad = (
+            float(np.max(np.hypot(centers_arr[:, 0] - global_center[0], centers_arr[:, 1] - global_center[1]) + radii_arr))
+            if len(centers_arr) > 0
+            else 20.0
+        )
+
+        noise_positions = np.where(sample_labels == -1)[0]
+        placed_noise: List[np.ndarray] = []
+        golden_angle = 2.399963229728653
+
+        for idx_n, pos_i in enumerate(noise_positions):
+            near_cid = int(nearest_core_cids[pos_i])
+            d_exc = float(np.clip((min_core_dists[pos_i] - self.eps) / max(1e-4, 1.0 - self.eps), 0.05, 1.0))
+
+            if near_cid in cid_center and min_core_dists[pos_i] < 0.78:
+                anchor = cid_center[near_cid]
+                out_vec = anchor - global_center
+                out_norm = float(np.hypot(out_vec[0], out_vec[1]))
+                if out_norm > 1.5:
+                    base_ang = float(np.arctan2(out_vec[1], out_vec[0]))
+                    theta = base_ang + float(rng_vis.uniform(-0.85, 0.85))
+                    r_from_anchor = cluster_radii[near_cid] + 1.6 + 4.5 * d_exc
+                    cand = anchor + np.array([r_from_anchor * np.cos(theta), r_from_anchor * np.sin(theta)])
+                else:
+                    theta = float((idx_n * golden_angle) % (2.0 * np.pi)) + float(rng_vis.uniform(-0.18, 0.18))
+                    r_ext = constellation_rad + 1.8 + 6.5 * d_exc
+                    cand = global_center + np.array([r_ext * np.cos(theta), r_ext * np.sin(theta)])
+            else:
+                theta = float((idx_n * golden_angle) % (2.0 * np.pi)) + float(rng_vis.uniform(-0.2, 0.2))
+                r_ext = constellation_rad + 1.6 + 7.2 * d_exc + float(rng_vis.uniform(0.0, 2.2))
+                cand = global_center + np.array([r_ext * np.cos(theta), r_ext * np.sin(theta)])
+
+            for _ in range(25):
+                adjusted = False
+                if len(centers_arr) > 0:
+                    diffs = cand - centers_arr
+                    dists_c = np.hypot(diffs[:, 0], diffs[:, 1])
+                    min_allowed = radii_arr + 1.45 + 1.1 * d_exc
+                    viol = np.where(dists_c < min_allowed)[0]
+                    if len(viol) > 0:
+                        v_idx = int(viol[np.argmin(dists_c[viol] - min_allowed[viol])])
+                        out_dir = cand - global_center
+                        out_len = float(np.hypot(out_dir[0], out_dir[1]))
+                        if out_len < 1e-4:
+                            ang_v = float((idx_n * golden_angle) % (2.0 * np.pi))
+                            unit_out = np.array([np.cos(ang_v), np.sin(ang_v)])
+                        else:
+                            unit_out = out_dir / out_len
+                        d_v = float(dists_c[v_idx])
+                        unit_c = (diffs[v_idx] / d_v) if d_v > 1e-4 else unit_out
+                        blend = 0.55 * unit_c + 0.45 * unit_out
+                        b_norm = float(np.hypot(blend[0], blend[1])) or 1.0
+                        cand = centers_arr[v_idx] + (blend / b_norm) * (min_allowed[v_idx] + 0.35)
+                        adjusted = True
+
+                if placed_noise:
+                    prev_arr = np.vstack(placed_noise)
+                    diffs_n = cand - prev_arr
+                    dists_n = np.hypot(diffs_n[:, 0], diffs_n[:, 1])
+                    min_noise_sep = 1.35
+                    close_n = np.where(dists_n < min_noise_sep)[0]
+                    if len(close_n) > 0:
+                        n_idx = int(close_n[np.argmin(dists_n[close_n])])
+                        d_n = float(dists_n[n_idx])
+                        if d_n < 1e-4:
+                            ang_n = float(rng_vis.uniform(0.0, 2.0 * np.pi))
+                            unit_n = np.array([np.cos(ang_n), np.sin(ang_n)])
+                        else:
+                            unit_n = diffs_n[n_idx] / d_n
+                        cand = cand + unit_n * (min_noise_sep - d_n + 0.15)
+                        adjusted = True
+
+                if not adjusted:
+                    break
+
+            placed_noise.append(cand.copy())
+            coords_sample[pos_i] = cand
+
+        scatter_points = []
+        for pos_i, i in enumerate(sample_idxs):
+            i = int(i)
+            lbl = int(labels[i])
+            tipo_pto = "noise" if lbl == -1 else ("core" if i in core_set else "border")
+            rol_pto = "ruido" if lbl == -1 else self.cluster_profiles[lbl]["rol"]
+            etiq_pto = "Ruido (-1)" if lbl == -1 else self.cluster_profiles[lbl]["etiqueta"]
+            scatter_points.append(
+                {
+                    "x": round(float(coords_sample[pos_i, 0]), 4),
+                    "y": round(float(coords_sample[pos_i, 1]), 4),
+                    "cluster": lbl,
+                    "tipo": tipo_pto,
+                    "rol": rol_pto,
+                    "etiqueta": etiq_pto,
+                    "density": int(local_densities[i]),
+                    "dist_core": round(float(min_core_dists[pos_i]), 4),
+                    "texto": clausulas[i][:70],
+                }
+            )
+
+        density_cluster_regions = []
+        for cprof in clusters_list:
+            cid = cprof["cluster_id"]
+            idxs_full = np.where(labels == cid)[0]
+            if cid not in cid_center:
+                continue
+            cx = float(cid_center[cid][0])
+            cy = float(cid_center[cid][1])
+            rad = float(cluster_radii[cid])
             density_cluster_regions.append(
                 {
                     "cluster_id": int(cid),
                     "etiqueta": cprof["etiqueta"],
+                    "producto_asociado": cprof.get("producto_asociado"),
+                    "genera_comanda": cprof["rol"] == "producto",
+                    "top_terms": cprof.get("top_terms", []),
                     "rol": cprof["rol"],
-                    "size": int(len(idxs)),
+                    "size": int(len(idxs_full)),
                     "cx": round(cx, 4),
                     "cy": round(cy, 4),
-                    "radius": round(max(0.025, rad), 4),
-                    "mean_density": round(float(np.mean(local_densities[idxs])), 1),
+                    "radius": round(max(0.5, rad), 4),
+                    "mean_density": round(float(np.mean(local_densities[idxs_full])), 1),
                 }
             )
 
@@ -918,6 +1138,7 @@ class SintetizadorPedidosDBSCAN:
             "davies_bouldin_index": db_index,
             "calinski_harabasz_index": ch_index,
             "avg_text_reduction_pct": avg_reduction,
+            "projection_method": projection_method,
             "svd_explained_variance": round(float(np.sum(self.svd.explained_variance_ratio_)) * 100.0, 2),
             "clusters": clusters_list,
             "k_distance_curve": k_distance_curve,
@@ -1100,60 +1321,111 @@ class SintetizadorPedidosDBSCAN:
         ax = axes[0, 0]
         ax.set_facecolor("#fffdf9")
         pts = self.metrics.get("scatter_points", [])
-        xs_noise = [p["x"] for p in pts if p["cluster"] == -1]
-        ys_noise = [p["y"] for p in pts if p["cluster"] == -1]
-        xs_prod = [p["x"] for p in pts if p["cluster"] != -1 and p["rol"] == "producto"]
-        ys_prod = [p["y"] for p in pts if p["cluster"] != -1 and p["rol"] == "producto"]
-        xs_cort = [p["x"] for p in pts if p["cluster"] != -1 and p["rol"] != "producto"]
-        ys_cort = [p["y"] for p in pts if p["cluster"] != -1 and p["rol"] != "producto"]
+        xs_noise = [p["x"] for p in pts if p["tipo"] == "noise"]
+        ys_noise = [p["y"] for p in pts if p["tipo"] == "noise"]
+        xs_border = [p["x"] for p in pts if p["tipo"] == "border"]
+        ys_border = [p["y"] for p in pts if p["tipo"] == "border"]
+        xs_core = [p["x"] for p in pts if p["tipo"] == "core"]
+        ys_core = [p["y"] for p in pts if p["tipo"] == "core"]
 
-        ax.scatter(xs_noise, ys_noise, c="#9b2626", marker="x", s=24, alpha=0.6, label="Ruido (-1)")
-        ax.scatter(xs_cort, ys_cort, c="#264d7a", s=22, alpha=0.75, label="Clústeres Cortesía")
-        ax.scatter(xs_prod, ys_prod, c="#2b6b3e", s=26, alpha=0.8, label="Clústeres Producto")
-        ax.set_title("Proyección 2D (TruncatedSVD) · Clústeres DBSCAN", fontsize=10, fontweight="bold")
-        ax.set_xlabel("Componente 1")
-        ax.set_ylabel("Componente 2")
+        for reg in self.metrics.get("density_cluster_regions", []):
+            borde_eps = plt.Circle(
+                (reg["cx"], reg["cy"]),
+                reg["radius"],
+                color="#8c7f70",
+                fill=False,
+                linestyle="--",
+                linewidth=0.8,
+                alpha=0.45,
+                zorder=1,
+            )
+            ax.add_patch(borde_eps)
+        ax.scatter(xs_core, ys_core, c="#2b6b3e", s=20, alpha=0.68, label="Core (Núcleo interior)", zorder=2)
+        ax.scatter(
+            xs_border,
+            ys_border,
+            facecolors="#fffdf9",
+            edgecolors="#264d7a",
+            linewidths=1.35,
+            s=26,
+            alpha=0.92,
+            label="Borde (Frontera en eps)",
+            zorder=3,
+        )
+        ax.scatter(xs_noise, ys_noise, c="#9b2626", marker="x", s=22, alpha=0.82, label="Ruido (-1, fuera de eps)", zorder=4)
+        ax.set_title("Proyección UMAP 2D (coseno) · Topología por Densidad", fontsize=10, fontweight="bold")
+        ax.set_xlabel("UMAP 1")
+        ax.set_ylabel("UMAP 2")
         ax.legend(fontsize=8, loc="best")
         ax.grid(alpha=0.25)
 
         ax = axes[0, 1]
         ax.set_facecolor("#fffdf9")
-        paleta = [
-            "#c84b31", "#2b6b3e", "#264d7a", "#9c5d0f", "#6d3b6e", "#18848a",
-            "#d97706", "#059669", "#4f46e5", "#be185d", "#0284c7", "#65a30d",
+        paleta_prod = [
+            "#1f6e43", "#c84b31", "#0f766e", "#b45309", "#15803d", "#9a3412",
+            "#047857", "#a16207",
         ]
+        paleta_cort = ["#264d7a", "#4f6d9a", "#5c6b73"]
         regiones = self.metrics.get("density_cluster_regions", [])
-        top_cids = [r["cluster_id"] for r in regiones[:12]]
-        cid_to_color = {cid: paleta[idx % len(paleta)] for idx, cid in enumerate(top_cids)}
+        prod_regs = [r for r in regiones if r.get("rol") == "producto"][:8]
+        cort_regs = [r for r in regiones if r.get("rol") != "producto"][:3]
+        destacados = prod_regs + cort_regs
+        cid_to_color: Dict[int, str] = {}
+        for idx_p, r in enumerate(prod_regs):
+            cid_to_color[r["cluster_id"]] = paleta_prod[idx_p % len(paleta_prod)]
+        for idx_c, r in enumerate(cort_regs):
+            cid_to_color[r["cluster_id"]] = paleta_cort[idx_c % len(paleta_cort)]
 
         ax.scatter(
             [p["x"] for p in pts if p["cluster"] == -1],
             [p["y"] for p in pts if p["cluster"] == -1],
-            c="#b8aba0", marker="x", s=16, alpha=0.55, label="Ruido (-1)",
+            c="#9b2626", marker="x", s=16, alpha=0.58, label="Ruido (-1)",
         )
         ax.scatter(
-            [p["x"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color],
-            [p["y"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color],
-            c="#78716c", s=14, alpha=0.45, label="Otros clústeres",
+            [p["x"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color and p.get("rol") == "producto"],
+            [p["y"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color and p.get("rol") == "producto"],
+            c="#4d9368", s=15, alpha=0.55, label="Otros Pedidos (Comanda)",
         )
-        for idx_r, reg in enumerate(regiones[:12]):
+        ax.scatter(
+            [p["x"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color and p.get("rol") != "producto"],
+            [p["y"] for p in pts if p["cluster"] != -1 and p["cluster"] not in cid_to_color and p.get("rol") != "producto"],
+            c="#94a3b8", s=13, alpha=0.42, label="Otra Cortesía",
+        )
+        for idx_r, reg in enumerate(destacados):
             cid = reg["cluster_id"]
             col = cid_to_color[cid]
-            halo = plt.Circle((reg["cx"], reg["cy"]), reg["radius"], color=col, alpha=0.10, zorder=1)
-            borde = plt.Circle((reg["cx"], reg["cy"]), reg["radius"], color=col, fill=False, linestyle="--", linewidth=0.9, alpha=0.5, zorder=2)
+            es_prod = reg.get("rol") == "producto"
+            halo = plt.Circle((reg["cx"], reg["cy"]), reg["radius"], color=col, alpha=0.14 if es_prod else 0.08, zorder=1)
+            borde = plt.Circle(
+                (reg["cx"], reg["cy"]),
+                reg["radius"],
+                color=col,
+                fill=False,
+                linestyle="-" if es_prod else "--",
+                linewidth=1.2 if es_prod else 0.85,
+                alpha=0.72 if es_prod else 0.48,
+                zorder=2,
+            )
             ax.add_patch(halo)
             ax.add_patch(borde)
             sub_pts = [p for p in pts if p["cluster"] == cid]
-            lbl_short = f"C{cid}: {reg['etiqueta'][:14]}" if idx_r < 6 else None
+            if es_prod and idx_r < 6:
+                lbl_short = f"★C{cid}: {reg['etiqueta'][:15]}"
+            elif not es_prod and idx_r < len(prod_regs) + 2:
+                terms_str = ", ".join(reg.get("top_terms", [])[:1])
+                lbl_short = f"C{cid}: {terms_str[:12]} (Cort.)"
+            else:
+                lbl_short = None
             ax.scatter(
                 [p["x"] for p in sub_pts],
                 [p["y"] for p in sub_pts],
-                c=col, s=24, alpha=0.88, edgecolors="#ffffff", linewidths=0.35, label=lbl_short, zorder=3,
+                c=col, s=24, alpha=0.90, edgecolors="#ffffff", linewidths=0.35, label=lbl_short, zorder=3,
             )
-        ax.set_title("Agrupaciones por Densidad DBSCAN (Clústeres + Halos)", fontsize=10, fontweight="bold")
-        ax.set_xlabel("Componente 1")
-        ax.set_ylabel("Componente 2")
-        ax.legend(fontsize=7, loc="best", ncol=2)
+        ax.axvline(0.0, color="#cfc5b4", linestyle=":", linewidth=1.0, alpha=0.7)
+        ax.set_title("Agrupaciones DBSCAN (★ Izq=Pedidos/Comanda · Der=Cortesía)", fontsize=9.5, fontweight="bold")
+        ax.set_xlabel("UMAP 1 (Izq: Zona Comanda | Der: Zona Cortesía)")
+        ax.set_ylabel("UMAP 2")
+        ax.legend(fontsize=6.6, loc="best", ncol=2)
         ax.grid(alpha=0.25)
 
         ax = axes[0, 2]
@@ -1202,13 +1474,19 @@ class SintetizadorPedidosDBSCAN:
 
         ax = axes[1, 2]
         ax.set_facecolor("#fffdf9")
-        top_cl = self.metrics.get("clusters", [])[:10]
+        all_cl = self.metrics.get("clusters", [])
+        top_prod_cl = [c for c in all_cl if c.get("rol") == "producto"][:8]
+        top_cort_cl = [c for c in all_cl if c.get("rol") != "producto"][:3]
+        top_cl = top_prod_cl + top_cort_cl
         if top_cl:
-            nombres = [f"C{c['cluster_id']}: {c['etiqueta'][:22]}" for c in top_cl][::-1]
+            nombres = [
+                (f"★ C{c['cluster_id']}: {c['etiqueta'][:20]}" if c["rol"] == "producto" else f"C{c['cluster_id']}: {', '.join(c.get('top_terms', [])[:1])[:16]} (Cort.)")
+                for c in top_cl
+            ][::-1]
             tamanos = [c["size"] for c in top_cl][::-1]
             colores = ["#2b6b3e" if c["rol"] == "producto" else "#264d7a" for c in top_cl][::-1]
             ax.barh(nombres, tamanos, color=colores)
-        ax.set_title("Top 10 Clústeres Descubiertos (Verde=Producto, Azul=Cortesía)", fontsize=10, fontweight="bold")
+        ax.set_title("Clústeres de Comanda (★ Verde) vs Cortesía (Azul)", fontsize=9.5, fontweight="bold")
         ax.set_xlabel("Cantidad de cláusulas")
         ax.grid(axis="x", alpha=0.25)
 

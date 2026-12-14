@@ -58,7 +58,7 @@ class DBSCANService:
             "stage_label": "Listo para entrenar DBSCAN",
             "active_node": "idle",
             "progress_pct": 0.0,
-            "eps_config": 0.42,
+            "eps_config": 0.37,
             "min_samples_config": 6,
             "max_features_config": 1000,
             "ngram_max_config": 2,
@@ -96,7 +96,7 @@ class DBSCANService:
         m = self.model.metrics
         hp = m.get("hyperparams", {})
         with self._lock:
-            self._train_state["eps_config"] = hp.get("eps", 0.42)
+            self._train_state["eps_config"] = hp.get("eps", 0.37)
             self._train_state["min_samples_config"] = hp.get("min_samples", 6)
             self._train_state["max_features_config"] = hp.get("max_features", 1000)
             self._train_state["ngram_max_config"] = hp.get("ngram_max", 2)
